@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Chamada com a Bia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root {
+        --bg: #eceff1;
+        --panel: #ffffff;
+        --panel-2: #f4f6f7;
+        --ink: #211712;
+        --muted: #6d6157;
+        --line: rgba(33, 23, 18, 0.12);
+        --accent: #b06f35;
+        --accent-strong: #96581f;
+        --accent-soft: rgba(176, 111, 53, 0.14);
+        --danger: #d93a3e;
+        --ok: #2f9e5f;
+        --warn: #d9930d;
+        --stage-bg: #0d0a09;
+        --glass: rgba(20, 14, 11, 0.72);
+        --glass-line: rgba(255, 240, 224, 0.16);
+        --glass-ink: #f7ede2;
+        --radius: 18px;
+        --bottom-pad: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17110d;
+          --panel: #221a15;
+          --panel-2: #2a2019;
+          --ink: #f5ece2;
+          --muted: #b3a08e;
+          --line: rgba(245, 236, 226, 0.13);
+          --accent: #d29a5b;
+          --accent-strong: #e2ab6d;
+          --accent-soft: rgba(210, 154, 91, 0.16);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font: inherit; cursor: pointer; }
+      input { font: inherit; }
+      [hidden] { display: none !important; }
+
+      /* ---------- Lobby ---------- */
+      #lobby {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 28px 18px calc(28px + var(--bottom-pad));
+      }
+      .lobby-inner { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 18px; margin: auto 0; }
+      .lobby-head h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 6px; }
+      .lobby-head p { margin: 0; color: var(--muted); font-size: 0.98rem; line-height: 1.45; }
+
+      .preview-card {
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: #000;
+        aspect-ratio: 4 / 3;
+        border: 1px solid var(--line);
+      }
+      .preview-card video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; background: #000; }
+      .preview-fallback {
+        position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px;
+        align-items: center; justify-content: center; text-align: center; padding: 20px;
+        color: #cbb79f; background: radial-gradient(120% 120% at 50% 20%, #2b2019 0%, #14100d 70%);
+        font-size: 0.92rem; line-height: 1.45;
+      }
+      .preview-tag {
+        position: absolute; left: 12px; bottom: 12px; z-index: 2;
+        background: rgba(10, 6, 4, 0.62); color: #f7ede2; font-size: 0.78rem; font-weight: 700;
+        padding: 5px 10px; border-radius: 999px; backdrop-filter: blur(6px);
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px;
+        display: flex; flex-direction: column; gap: 12px;
+      }
+      .card h2 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
+      .card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+
+      .btn {
+        border: 0; border-radius: 14px; font-weight: 800; font-size: 1rem;
+        padding: 14px 18px; min-height: 52px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      }
+      .btn:active { transform: scale(0.98); }
+      .btn:disabled { opacity: 0.55; cursor: default; }
+      .btn-primary { background: var(--accent); color: #fff8f0; }
+      .btn-primary:hover { background: var(--accent-strong); }
+      .btn-ghost { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); }
+      .btn-ghost:hover { border-color: var(--accent); }
+
+      .join-row { display: flex; gap: 10px; }
+      .join-row input {
+        flex: 1; min-width: 0; border-radius: 14px; border: 1px solid var(--line);
+        background: var(--panel-2); color: var(--ink);
+        padding: 12px 14px; min-height: 52px;
+        font-size: 1.15rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; text-align: center;
+      }
+      .join-row input::placeholder { letter-spacing: 0.08em; font-weight: 600; color: var(--muted); text-transform: none; font-size: 0.95rem; }
+      .join-row .btn { flex: 0 0 auto; }
+
+      .divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 0.82rem; font-weight: 700; }
+      .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+      .hint { color: var(--muted); font-size: 0.86rem; line-height: 1.5; text-align: center; margin: 0; }
+      .perm-error {
+        background: rgba(217, 58, 62, 0.1); border: 1px solid rgba(217, 58, 62, 0.35);
+        color: var(--ink); border-radius: 14px; padding: 12px 14px; font-size: 0.9rem; line-height: 1.45;
+      }
+
+      /* ---------- Chamada ---------- */
+      #call {
+        position: fixed; inset: 0; height: 100dvh;
+        background: var(--stage-bg);
+        overflow: hidden;
+        color: var(--glass-ink);
+      }
+      #stage { position: absolute; inset: 0; }
+      #stageCam, #stageScreen {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: contain; background: #000;
+      }
+      #stageCam { object-fit: cover; }
+      #stagePlaceholder {
+        position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px;
+        align-items: center; justify-content: center; text-align: center; padding: 24px;
+        background: radial-gradient(110% 110% at 50% 15%, #2c2016 0%, #0d0a09 68%);
+      }
+      .big-avatar {
+        width: 104px; height: 104px; border-radius: 50%;
+        background: var(--accent); color: #fff6ea;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2.6rem; font-weight: 800;
+        box-shadow: 0 0 0 6px rgba(210, 154, 91, 0.18);
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 5px rgba(210,154,91,0.16); } 50% { box-shadow: 0 0 0 13px rgba(210,154,91,0.05); } }
+      @media (prefers-reduced-motion: reduce) { .big-avatar { animation: none; } }
+      #stagePlaceholder p { margin: 0; color: #d8c6b2; font-size: 1rem; font-weight: 600; max-width: 300px; line-height: 1.45; }
+
+      #waitCard {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        z-index: 5; width: min(92vw, 360px);
+        background: var(--glass); border: 1px solid var(--glass-line); border-radius: 20px;
+        backdrop-filter: blur(14px); padding: 22px; text-align: center;
+        display: flex; flex-direction: column; gap: 12px; align-items: center;
+      }
+      #waitCard h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+      #waitCard p { margin: 0; color: #d8c6b2; font-size: 0.9rem; line-height: 1.5; }
+      .room-code {
+        font-size: 2rem; font-weight: 800; letter-spacing: 0.3em; text-indent: 0.3em;
+        background: rgba(255, 244, 230, 0.08); border: 1px dashed rgba(255, 240, 224, 0.35);
+        border-radius: 14px; padding: 10px 14px 10px 18px; color: #ffe9cf;
+      }
+      .btn-copy {
+        background: rgba(255, 244, 230, 0.12); color: var(--glass-ink);
+        border: 1px solid var(--glass-line); border-radius: 999px;
+        font-weight: 700; font-size: 0.88rem; padding: 9px 16px; min-height: 40px;
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .btn-copy svg { width: 16px; height: 16px; }
+
+      #shareBanner {
+        position: absolute; top: calc(64px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+        z-index: 6; background: var(--glass); border: 1px solid var(--glass-line);
+        color: var(--glass-ink); border-radius: 999px; padding: 8px 16px;
+        font-size: 0.85rem; font-weight: 700; backdrop-filter: blur(10px); white-space: nowrap;
+      }
+      #shareBanner .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); margin-right: 8px; animation: blink 1.4s infinite; }
+      @keyframes blink { 50% { opacity: 0.25; } }
+      @media (prefers-reduced-motion: reduce) { #shareBanner .dot { animation: none; } }
+
+      #topbar {
+        position: absolute; top: 0; left: 0; right: 0; z-index: 8;
+        display: flex; align-items: center; gap: 10px;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+        background: linear-gradient(to bottom, rgba(5, 3, 2, 0.55), transparent);
+      }
+      .status-pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--glass); border: 1px solid var(--glass-line); border-radius: 999px;
+        padding: 7px 13px; font-size: 0.85rem; font-weight: 700; backdrop-filter: blur(10px);
+      }
+      .status-pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); flex: 0 0 auto; }
+      .status-pill.ok .dot { background: var(--ok); }
+      .status-pill.err .dot { background: var(--danger); }
+      .top-spacer { flex: 1; }
+      .code-chip {
+        background: var(--glass); border: 1px solid var(--glass-line); color: var(--glass-ink);
+        border-radius: 999px; padding: 7px 13px; font-size: 0.85rem; font-weight: 800;
+        letter-spacing: 0.18em; backdrop-filter: blur(10px); min-height: 36px;
+      }
+      #timer {
+        background: var(--glass); border: 1px solid var(--glass-line); border-radius: 999px;
+        padding: 7px 13px; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; backdrop-filter: blur(10px);
+      }
+
+      /* Círculos das câmeras */
+      #circles { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+      .cam-circle {
+        position: absolute; width: 108px; height: 108px; border-radius: 50%;
+        pointer-events: auto; touch-action: none; cursor: grab;
+        border: 2.5px solid rgba(255, 240, 224, 0.55);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+        overflow: visible; background: #000;
+        user-select: none; -webkit-user-select: none;
+      }
+      .cam-circle:active { cursor: grabbing; }
+      .cam-circle .disc {
+        position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #1c1512;
+      }
+      .cam-circle video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .cam-circle video.mirror { transform: scaleX(-1); }
+      .cam-circle .avatar-letter {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        font-size: 2rem; font-weight: 800; color: #ffe9cf;
+        background: #463325;
+      }
+      .cam-circle .name-tag {
+        position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+        background: rgba(10, 6, 4, 0.78); color: #f7ede2; font-size: 0.7rem; font-weight: 700;
+        padding: 3px 9px; border-radius: 999px; white-space: nowrap; backdrop-filter: blur(6px);
+        display: inline-flex; align-items: center; gap: 5px;
+      }
+      .cam-circle .name-tag .mic-off-ico { width: 11px; height: 11px; display: none; }
+      .cam-circle.muted .name-tag .mic-off-ico { display: inline-block; }
+      #circleLocal { right: 14px; bottom: 118px; }
+      #circleRemote { right: 134px; bottom: 118px; }
+      @media (max-width: 560px) {
+        .cam-circle { width: 88px; height: 88px; }
+        #circleLocal { bottom: 128px; }
+        #circleRemote { right: 112px; bottom: 128px; }
+      }
+
+      /* Controles */
+      #controls {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 9;
+        display: flex; justify-content: center; align-items: center; gap: 12px;
+        padding: 14px 14px calc(16px + var(--bottom-pad));
+        background: linear-gradient(to top, rgba(5, 3, 2, 0.6), transparent);
+      }
+      .ctl {
+        width: 56px; height: 56px; min-height: 56px; border-radius: 50%;
+        border: 1px solid var(--glass-line);
+        background: var(--glass); color: var(--glass-ink);
+        display: inline-flex; align-items: center; justify-content: center;
+        backdrop-filter: blur(12px); position: relative; flex: 0 0 auto;
+        transition: background 0.15s ease, transform 0.08s ease;
+      }
+      .ctl:active { transform: scale(0.94); }
+      .ctl svg { width: 25px; height: 25px; }
+      .ctl.off { background: rgba(217, 58, 62, 0.85); border-color: rgba(255, 200, 200, 0.35); }
+      .ctl.off::after {
+        content: ""; position: absolute; left: 12px; right: 12px; top: 50%; height: 2.5px;
+        background: #fff; transform: rotate(-45deg); border-radius: 2px;
+      }
+      .ctl.active { background: var(--accent); border-color: rgba(255, 240, 224, 0.4); }
+      .ctl:disabled { opacity: 0.45; }
+      .ctl.hangup { background: var(--danger); border-color: rgba(255, 200, 200, 0.35); width: 64px; border-radius: 999px; }
+      .ctl.hangup svg { transform: rotate(135deg); }
+      .ctl-label { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: 0.62rem; font-weight: 700; color: #e8d9c6; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+
+      #soundBtn {
+        position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%); z-index: 10;
+        background: var(--accent); color: #fff8f0; border: 0; border-radius: 999px;
+        font-weight: 800; padding: 12px 20px; min-height: 48px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      }
+
+      #toast {
+        position: fixed; left: 50%; bottom: calc(104px + var(--bottom-pad)); transform: translateX(-50%) translateY(20px);
+        z-index: 50; background: rgba(16, 11, 8, 0.92); color: #f7ede2;
+        border: 1px solid var(--glass-line); border-radius: 14px;
+        padding: 12px 18px; font-size: 0.92rem; font-weight: 600; line-height: 1.4;
+        max-width: min(92vw, 420px); text-align: center;
+        opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+  </head>
+  <body>
+    <!-- ============ LOBBY ============ -->
+    <main id="lobby">
+      <div class="lobby-inner">
+        <div class="lobby-head">
+          <h1>Chamada com a Bia 🤎</h1>
+          <p>Só vocês dois: vídeo, áudio e a sua tela compartilhada, sem nada no meio do caminho.</p>
+        </div>
+
+        <div class="preview-card">
+          <video id="previewVideo" autoplay muted playsinline></video>
+          <div class="preview-fallback" id="previewFallback">
+            <span>Toque em “Ativar câmera e microfone” pra se ver aqui antes de começar.</span>
+          </div>
+          <span class="preview-tag">Você</span>
+        </div>
+
+        <div class="perm-error" id="permError" hidden></div>
+
+        <button class="btn btn-ghost" id="enableCamBtn" type="button">Ativar câmera e microfone</button>
+
+        <section class="card">
+          <h2>Começar uma sala</h2>
+          <p>Cria a sala e recebe um código. A Bia abre esta mesma página no iPhone dela e digita o código pra entrar.</p>
+          <button class="btn btn-primary" id="createBtn" type="button">Criar sala</button>
+        </section>
+
+        <div class="divider">ou</div>
+
+        <section class="card">
+          <h2>Entrar numa sala</h2>
+          <p>Recebeu um código? Digita aqui pra entrar na chamada.</p>
+          <div class="join-row">
+            <input id="codeInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+                   maxlength="6" placeholder="Código da sala" aria-label="Código da sala" />
+            <button class="btn btn-primary" id="joinBtn" type="button">Entrar</button>
+          </div>
+        </section>
+
+        <p class="hint">Compartilhar tela funciona no computador (Chrome ou Edge). No iPhone dá pra ver, ouvir e aparecer na câmera — só não dá pra compartilhar a tela de lá.</p>
+      </div>
+    </main>
+
+    <!-- ============ CHAMADA ============ -->
+    <section id="call" hidden>
+      <div id="stage">
+        <div id="stagePlaceholder">
+          <div class="big-avatar" id="stageAvatar">B</div>
+          <p id="stageText">Esperando a Bia entrar…</p>
+        </div>
+        <video id="stageCam" autoplay playsinline hidden></video>
+        <video id="stageScreen" autoplay playsinline hidden></video>
+      </div>
+
+      <div id="waitCard" hidden>
+        <h2 id="waitTitle">Sala criada</h2>
+        <div class="room-code" id="waitCode">------</div>
+        <p id="waitText">Manda esse código pra Bia. Ela abre esta página no iPhone, toca em “Entrar numa sala” e digita o código.</p>
+        <button class="btn-copy" id="copyCodeBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar código
+        </button>
+      </div>
+
+      <div id="shareBanner" hidden><span class="dot"></span><span id="shareBannerText">Você está compartilhando sua tela</span></div>
+
+      <header id="topbar">
+        <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Conectando…</span></span>
+        <span class="top-spacer"></span>
+        <span id="timer" hidden>00:00</span>
+        <button class="code-chip" id="codeChip" type="button" title="Copiar código da sala">------</button>
+      </header>
+
+      <div id="circles">
+        <div class="cam-circle" id="circleRemote">
+          <div class="disc">
+            <div class="avatar-letter" id="remoteAvatar">B</div>
+            <video id="remoteVideo" autoplay playsinline></video>
+          </div>
+          <span class="name-tag"><svg class="mic-off-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="2" y1="2" x2="22" y2="22"/></svg><span id="remoteName">Bia</span></span>
+        </div>
+        <div class="cam-circle" id="circleLocal">
+          <div class="disc">
+            <div class="avatar-letter" id="localAvatar">F</div>
+            <video id="localVideo" class="mirror" autoplay muted playsinline></video>
+          </div>
+          <span class="name-tag"><svg class="mic-off-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="2" y1="2" x2="22" y2="22"/></svg>Você</span>
+        </div>
+      </div>
+
+      <button id="soundBtn" type="button" hidden>Toque para ativar o som</button>
+
+      <nav id="controls" aria-label="Controles da chamada">
+        <button class="ctl" id="micBtn" type="button" aria-label="Silenciar microfone">
+          <span class="ctl-label">Microfone</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </button>
+        <button class="ctl" id="camBtn" type="button" aria-label="Desligar câmera">
+          <span class="ctl-label">Câmera</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>
+        </button>
+        <button class="ctl" id="shareBtn" type="button" aria-label="Compartilhar tela">
+          <span class="ctl-label">Tela</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 7v6"/><path d="m9.2 10.2 2.8-2.8 2.8 2.8"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+        </button>
+        <button class="ctl" id="flipBtn" type="button" aria-label="Trocar câmera">
+          <span class="ctl-label">Virar</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg>
+        </button>
+        <button class="ctl hangup" id="hangupBtn" type="button" aria-label="Encerrar chamada">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+      </nav>
+    </section>
+
+    <div id="toast" role="status"></div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var PREFIX = 'chamada-com-a-bia-v1-';
+        var CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+        // Servidores que ajudam a chamada a atravessar roteadores e redes
+        // diferentes (Wi-Fi de casa x 4G/5G da operadora). Só com STUN, a
+        // sinalização conecta — o código "funciona" — mas o vídeo e o áudio
+        // não atravessam a rede e a chamada nunca começa. O TURN é quem
+        // retransmite a mídia nesses casos.
+        var ICE_CONFIG = {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' },
+            { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+            { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+            { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+          ]
+        };
+
+        var state = {
+          role: null,            // 'host' | 'guest'
+          code: null,
+          peer: null,
+          localStream: null,
+          screenStream: null,
+          camCall: null,
+          screenOut: null,
+          screenIn: null,
+          remoteId: null,
+          connected: false,
+          micOn: true,
+          camOn: true,
+          sharing: false,
+          receivingScreen: false,
+          facing: 'user',
+          startAt: null,
+          timerInt: null,
+          myName: 'Fabrício',
+          otherName: 'Bia',
+          createRetries: 0,
+          openRetries: 0,
+          callAttempts: 0,
+          connectTimer: null,
+          openTimer: null
+        };
+
+        function $(id) { return document.getElementById(id); }
+        var els = {
+          lobby: $('lobby'), call: $('call'),
+          previewVideo: $('previewVideo'), previewFallback: $('previewFallback'),
+          permError: $('permError'), enableCamBtn: $('enableCamBtn'),
+          createBtn: $('createBtn'), joinBtn: $('joinBtn'), codeInput: $('codeInput'),
+          stagePlaceholder: $('stagePlaceholder'), stageAvatar: $('stageAvatar'), stageText: $('stageText'),
+          stageCam: $('stageCam'), stageScreen: $('stageScreen'),
+          waitCard: $('waitCard'), waitTitle: $('waitTitle'), waitCode: $('waitCode'), waitText: $('waitText'),
+          copyCodeBtn: $('copyCodeBtn'),
+          shareBanner: $('shareBanner'), shareBannerText: $('shareBannerText'),
+          statusPill: $('statusPill'), statusText: $('statusText'),
+          timer: $('timer'), codeChip: $('codeChip'),
+          localVideo: $('localVideo'), remoteVideo: $('remoteVideo'),
+          localAvatar: $('localAvatar'), remoteAvatar: $('remoteAvatar'), remoteName: $('remoteName'),
+          circleLocal: $('circleLocal'), circleRemote: $('circleRemote'),
+          micBtn: $('micBtn'), camBtn: $('camBtn'), shareBtn: $('shareBtn'), flipBtn: $('flipBtn'), hangupBtn: $('hangupBtn'),
+          soundBtn: $('soundBtn'), toast: $('toast')
+        };
+
+        var toastTimer = null;
+        function toast(msg, ms) {
+          els.toast.textContent = msg;
+          els.toast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, ms || 3600);
+        }
+
+        function setStatus(text, kind) {
+          els.statusText.textContent = text;
+          els.statusPill.classList.toggle('ok', kind === 'ok');
+          els.statusPill.classList.toggle('err', kind === 'err');
+        }
+
+        function setVideoStream(video, stream) {
+          if (video.srcObject !== stream) video.srcObject = stream;
+          var p = video.play && video.play();
+          if (p && p.catch) {
+            p.catch(function () {
+              if (video === els.remoteVideo || video === els.stageCam || video === els.stageScreen) {
+                els.soundBtn.hidden = false;
+              }
+            });
+          }
+        }
+
+        /* ---------- Câmera / microfone locais ---------- */
+        function getLocalStream() {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            return Promise.resolve(null);
+          }
+          return navigator.mediaDevices.getUserMedia({
+            video: { facingMode: state.facing },
+            audio: true
+          }).catch(function () {
+            // Tenta pegar vídeo e áudio separados: um pode estar bloqueado e o outro não.
+            var tracks = [];
+            function grab(constraints) {
+              return navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
+                s.getTracks().forEach(function (t) { tracks.push(t); });
+              }).catch(function () {});
+            }
+            return grab({ video: { facingMode: state.facing } })
+              .then(function () { return grab({ audio: true }); })
+              .then(function () { return tracks.length ? new MediaStream(tracks) : null; });
+          });
+        }
+
+        function applyLocalStream(stream) {
+          state.localStream = stream;
+          state.micOn = !!(stream && stream.getAudioTracks().length);
+          state.camOn = !!(stream && stream.getVideoTracks().length);
+          if (stream) {
+            setVideoStream(els.previewVideo, stream);
+            setVideoStream(els.localVideo, stream);
+            els.previewFallback.hidden = true;
+            els.enableCamBtn.hidden = true;
+            els.localAvatar.style.display = state.camOn ? 'none' : 'flex';
+          } else {
+            els.previewFallback.hidden = false;
+          }
+          syncControlStates();
+        }
+
+        function ensureLocalStream() {
+          if (state.localStream) return Promise.resolve(state.localStream);
+          return getLocalStream().then(function (stream) {
+            applyLocalStream(stream);
+            if (!stream) {
+              els.permError.hidden = false;
+              els.permError.textContent = 'Não consegui acessar a câmera e o microfone. Confere se o navegador tem permissão e toca em “Ativar câmera e microfone” pra tentar de novo.';
+            }
+            return stream;
+          });
+        }
+
+        els.enableCamBtn.addEventListener('click', function () {
+          els.permError.hidden = true;
+          ensureLocalStream().then(function (stream) {
+            if (stream) toast('Câmera e microfone ativados.');
+          });
+        });
+
+        /* ---------- Sala ---------- */
+        function genCode() {
+          var code = '';
+          for (var i = 0; i < 6; i++) {
+            code += CODE_CHARS.charAt(Math.floor(Math.random() * CODE_CHARS.length));
+          }
+          return code;
+        }
+
+        function peerAvailable() {
+          if (typeof Peer === 'undefined') {
+            toast('Não consegui carregar o serviço de chamada. Confere a internet e recarrega a página.');
+            return false;
+          }
+          return true;
+        }
+
+        function enterCallUI() {
+          els.lobby.hidden = true;
+          els.call.hidden = false;
+          // Deixa o código no endereço da página: se o link for repassado
+          // com esse final, o código já entra preenchido do outro lado.
+          if (state.code) {
+            try { history.replaceState(null, '', '#' + state.code); } catch (e) {}
+          }
+          els.codeChip.textContent = state.code || '------';
+          els.waitCode.textContent = state.code || '------';
+          els.remoteName.textContent = state.otherName;
+          els.remoteAvatar.textContent = state.otherName.charAt(0);
+          els.stageAvatar.textContent = state.otherName.charAt(0);
+          els.localAvatar.textContent = state.myName.charAt(0);
+          if (state.localStream) setVideoStream(els.localVideo, state.localStream);
+          syncControlStates();
+          updateStage();
+        }
+
+        function createRoom() {
+          if (!peerAvailable()) return;
+          els.createBtn.disabled = true;
+          ensureLocalStream().then(function () {
+            state.role = 'host';
+            state.myName = 'Fabrício';
+            state.otherName = 'Bia';
+            state.code = genCode();
+            state.createRetries = 0;
+            state.openRetries = 0;
+            openHostPeer();
+          });
+        }
+
+        function openHostPeer() {
+          var peer = new Peer(PREFIX + state.code, { config: ICE_CONFIG, debug: 0 });
+          state.peer = peer;
+          var opened = false;
+          clearTimeout(state.openTimer);
+          state.openTimer = setTimeout(function () {
+            if (opened || state.peer !== peer) return;
+            // O serviço de chamada não respondeu: destrói e tenta de novo.
+            try { peer.destroy(); } catch (e) {}
+            if (state.openRetries < 3) {
+              state.openRetries++;
+              openHostPeer();
+            } else {
+              state.peer = null;
+              els.createBtn.disabled = false;
+              toast('Não consegui falar com o serviço de chamada. Confere a internet e toca em “Criar sala” de novo.');
+            }
+          }, 12000);
+          peer.on('open', function () {
+            opened = true;
+            clearTimeout(state.openTimer);
+            els.createBtn.disabled = false;
+            enterCallUI();
+            setStatus('Aguardando…', '');
+            els.stageText.textContent = 'Esperando a Bia entrar…';
+            els.waitTitle.textContent = 'Sala criada';
+            els.waitText.textContent = 'Manda o link desta página pra Bia junto com esse código. Ela abre no iPhone, toca em “Entrar numa sala” e digita o código.';
+            els.waitCard.hidden = false;
+          });
+          wirePeerCommon(peer);
+        }
+
+        function joinRoom() {
+          if (!peerAvailable()) return;
+          var code = (els.codeInput.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (code.length < 4) {
+            toast('Digita o código da sala pra entrar.');
+            els.codeInput.focus();
+            return;
+          }
+          els.joinBtn.disabled = true;
+          ensureLocalStream().then(function () {
+            state.role = 'guest';
+            state.myName = 'Bia';
+            state.otherName = 'Fabrício';
+            state.code = code;
+            state.callAttempts = 0;
+            var peer = new Peer('bia-guest-' + Math.random().toString(36).slice(2, 10), { config: ICE_CONFIG, debug: 0 });
+            state.peer = peer;
+            var opened = false;
+            clearTimeout(state.openTimer);
+            state.openTimer = setTimeout(function () {
+              if (opened || state.peer !== peer) return;
+              // O serviço de chamada não respondeu: não fica travado na tela.
+              try { peer.destroy(); } catch (e) {}
+              state.peer = null;
+              els.joinBtn.disabled = false;
+              toast('Não consegui falar com o serviço de chamada. Confere a internet e toca em “Entrar” de novo.');
+            }, 12000);
+            peer.on('open', function () {
+              opened = true;
+              clearTimeout(state.openTimer);
+              els.joinBtn.disabled = false;
+              enterCallUI();
+              setStatus('Conectando…', '');
+              els.stageText.textContent = 'Conectando com o Fabrício…';
+              els.waitTitle.textContent = 'Entrando na sala…';
+              els.waitText.textContent = 'Se o código estiver certo, a chamada começa assim que ele atender do outro lado.';
+              els.waitCard.hidden = false;
+              placeGuestCall();
+            });
+            wirePeerCommon(peer);
+          });
+        }
+
+        // A convidada é quem liga. Se a ligação não virar vídeo em 15s
+        // (rede atravessando roteador, sala ainda registrando do outro
+        // lado), tenta de novo sozinha em vez de ficar travada.
+        function placeGuestCall() {
+          if (!state.peer || state.connected || state.role !== 'guest') return;
+          state.callAttempts++;
+          var call = null;
+          try {
+            call = state.peer.call(PREFIX + state.code, state.localStream || undefined, {
+              metadata: { kind: 'cam', name: state.myName }
+            });
+          } catch (e) { call = null; }
+          if (!call) { scheduleGuestRetry(); return; }
+          wireCamCall(call);
+          setStatus('Conectando…', '');
+          clearTimeout(state.connectTimer);
+          state.connectTimer = setTimeout(function () {
+            if (!state.connected) scheduleGuestRetry();
+          }, 15000);
+        }
+
+        function scheduleGuestRetry() {
+          clearTimeout(state.connectTimer);
+          if (state.role !== 'guest' || state.connected) return;
+          if (state.callAttempts >= 4) {
+            toast('Não consegui conectar com a sala. Confere se o código está certo e se a sala já foi criada do outro lado, e tenta de novo.');
+            leaveCall(true);
+            return;
+          }
+          setStatus('Tentando de novo…', '');
+          if (state.camCall) {
+            var old = state.camCall;
+            state.camCall = null;
+            try { old.close(); } catch (e) {}
+          }
+          state.connectTimer = setTimeout(function () { placeGuestCall(); }, 2500);
+        }
+
+        // Vigia o estado real da conexão de mídia (ICE). É ele que diz se
+        // o vídeo tem caminho entre os dois aparelhos ou se travou.
+        function watchIce(call) {
+          var pc = call.peerConnection;
+          if (!pc || !pc.addEventListener) return;
+          pc.addEventListener('iceconnectionstatechange', function () {
+            if (state.camCall !== call) return;
+            var s = pc.iceConnectionState;
+            if (s === 'failed') {
+              if (!state.connected && state.role === 'guest') {
+                scheduleGuestRetry();
+              } else if (state.connected) {
+                setStatus('Conexão caiu', 'err');
+                try { call.close(); } catch (e) {}
+              }
+            } else if (s === 'disconnected' && state.connected) {
+              setStatus('Conexão fraca…', '');
+            } else if ((s === 'connected' || s === 'completed') && state.connected) {
+              setStatus('Conectado', 'ok');
+            }
+          });
+        }
+
+        function wirePeerCommon(peer) {
+          peer.on('call', function (call) {
+            var kind = (call.metadata && call.metadata.kind) || 'cam';
+            if (kind === 'screen') {
+              call.answer();
+              wireScreenIn(call);
+            } else {
+              call.answer(state.localStream || undefined);
+              wireCamCall(call);
+            }
+          });
+          peer.on('error', function (err) {
+            var type = err && err.type;
+            if (type === 'unavailable-id' && state.role === 'host' && state.createRetries < 4) {
+              // Código já em uso: gera outro e tenta de novo.
+              state.createRetries++;
+              try { peer.destroy(); } catch (e) {}
+              state.code = genCode();
+              openHostPeer();
+              return;
+            }
+            if (type === 'peer-unavailable') {
+              if (state.role === 'guest' && !state.connected) {
+                // A sala pode ainda estar sendo registrada do outro lado:
+                // tenta de novo algumas vezes antes de desistir.
+                scheduleGuestRetry();
+                return;
+              }
+              toast('Não achei uma sala com esse código. Confere o código e tenta de novo.');
+              return;
+            }
+            if (type === 'network' || type === 'server-error') {
+              setStatus('Sem conexão', 'err');
+              toast('A conexão com o serviço de chamada caiu. Confere a internet.');
+              return;
+            }
+            if (type === 'browser-incompatible') {
+              toast('Este navegador não suporta chamada de vídeo.');
+            }
+          });
+          peer.on('disconnected', function () {
+            if (state.peer === peer) {
+              setStatus('Reconectando…', '');
+              try { peer.reconnect(); } catch (e) {}
+            }
+          });
+        }
+
+        /* ---------- Chamada de câmera ---------- */
+        function wireCamCall(call) {
+          var prev = state.camCall;
+          state.camCall = call;
+          state.remoteId = call.peer;
+          if (prev && prev !== call) {
+            try { prev.close(); } catch (e) {}
+          }
+          watchIce(call);
+          call.on('stream', function (remoteStream) {
+            clearTimeout(state.connectTimer);
+            setVideoStream(els.remoteVideo, remoteStream);
+            setVideoStream(els.stageCam, remoteStream);
+            var hasVideo = remoteStream.getVideoTracks().length > 0;
+            els.remoteAvatar.style.display = hasVideo ? 'none' : 'flex';
+            if (!state.connected) {
+              state.connected = true;
+              els.waitCard.hidden = true;
+              setStatus('Conectado', 'ok');
+              startTimer();
+              requestWakeLock();
+              toast(state.otherName + ' entrou na chamada.');
+            }
+            updateStage();
+          });
+          call.on('close', function () { if (state.camCall === call) onRemoteLeft(); });
+          call.on('error', function () { if (state.camCall === call) onRemoteLeft(); });
+        }
+
+        function onRemoteLeft() {
+          if (!state.connected && !state.camCall) return;
+          state.connected = false;
+          state.camCall = null;
+          stopTimer();
+          setStatus('Aguardando…', '');
+          els.stageText.textContent = state.role === 'host'
+            ? state.otherName + ' saiu. A sala continua aberta — é só entrar de novo com o mesmo código.'
+            : 'A chamada caiu. Volta e entra de novo com o código.';
+          els.remoteAvatar.style.display = 'flex';
+          setVideoStream(els.remoteVideo, null);
+          if (state.receivingScreen) stopReceivingScreen();
+          updateStage();
+        }
+
+        /* ---------- Compartilhamento de tela ---------- */
+        function wireScreenIn(call) {
+          state.screenIn = call;
+          call.on('stream', function (screenStream) {
+            state.receivingScreen = true;
+            setVideoStream(els.stageScreen, screenStream);
+            els.shareBannerText.textContent = state.otherName + ' está compartilhando a tela';
+            els.shareBanner.hidden = false;
+            updateStage();
+          });
+          call.on('close', function () { stopReceivingScreen(); });
+          call.on('error', function () { stopReceivingScreen(); });
+        }
+
+        function stopReceivingScreen() {
+          state.receivingScreen = false;
+          state.screenIn = null;
+          setVideoStream(els.stageScreen, null);
+          if (!state.sharing) els.shareBanner.hidden = true;
+          updateStage();
+        }
+
+        function startShare() {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+            toast('Compartilhar tela não funciona neste aparelho. No iPhone dá pra assistir, mas a tela só é compartilhada do computador.');
+            return;
+          }
+          if (!state.remoteId) {
+            toast('Espera ' + (state.otherName === 'Bia' ? 'a Bia' : 'ele') + ' entrar na chamada pra compartilhar a tela.');
+            return;
+          }
+          navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).then(function (stream) {
+            state.screenStream = stream;
+            state.sharing = true;
+            var vt = stream.getVideoTracks()[0];
+            if (vt) vt.addEventListener('ended', function () { stopShare(); });
+            state.screenOut = state.peer.call(state.remoteId, stream, {
+              metadata: { kind: 'screen', name: state.myName }
+            });
+            els.shareBannerText.textContent = 'Você está compartilhando sua tela';
+            els.shareBanner.hidden = false;
+            syncControlStates();
+            toast('Sua tela está sendo compartilhada. Se a imagem do streaming ficar preta do outro lado, é a proteção contra cópia do serviço de vídeo.');
+          }).catch(function () {
+            // Usuário cancelou a escolha da tela: não faz nada.
+          });
+        }
+
+        function stopShare() {
+          if (state.screenOut) { try { state.screenOut.close(); } catch (e) {} state.screenOut = null; }
+          if (state.screenStream) {
+            state.screenStream.getTracks().forEach(function (t) { t.stop(); });
+            state.screenStream = null;
+          }
+          state.sharing = false;
+          if (!state.receivingScreen) els.shareBanner.hidden = true;
+          syncControlStates();
+        }
+
+        /* ---------- Palco ---------- */
+        function updateStage() {
+          if (state.receivingScreen) {
+            els.stageScreen.hidden = false;
+            els.stageCam.hidden = true;
+            els.stagePlaceholder.hidden = true;
+          } else if (state.connected) {
+            els.stageScreen.hidden = true;
+            els.stageCam.hidden = false;
+            els.stagePlaceholder.hidden = true;
+          } else {
+            els.stageScreen.hidden = true;
+            els.stageCam.hidden = true;
+            els.stagePlaceholder.hidden = false;
+          }
+        }
+
+        /* ---------- Controles ---------- */
+        function syncControlStates() {
+          els.micBtn.classList.toggle('off', !state.micOn);
+          els.micBtn.setAttribute('aria-label', state.micOn ? 'Silenciar microfone' : 'Ativar microfone');
+          els.camBtn.classList.toggle('off', !state.camOn);
+          els.camBtn.setAttribute('aria-label', state.camOn ? 'Desligar câmera' : 'Ligar câmera');
+          els.shareBtn.classList.toggle('active', state.sharing);
+          els.circleLocal.classList.toggle('muted', !state.micOn);
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+            els.shareBtn.disabled = true;
+            els.shareBtn.title = 'Compartilhar tela não funciona neste aparelho';
+          }
+        }
+
+        els.micBtn.addEventListener('click', function () {
+          if (!state.localStream) { toast('O microfone não está ativo nesta chamada.'); return; }
+          var tracks = state.localStream.getAudioTracks();
+          if (!tracks.length) { toast('Nenhum microfone foi encontrado.'); return; }
+          state.micOn = !state.micOn;
+          tracks.forEach(function (t) { t.enabled = state.micOn; });
+          syncControlStates();
+        });
+
+        els.camBtn.addEventListener('click', function () {
+          if (!state.localStream) { toast('A câmera não está ativa nesta chamada.'); return; }
+          var tracks = state.localStream.getVideoTracks();
+          if (!tracks.length) { toast('Nenhuma câmera foi encontrada.'); return; }
+          state.camOn = !state.camOn;
+          tracks.forEach(function (t) { t.enabled = state.camOn; });
+          els.localAvatar.style.display = state.camOn ? 'none' : 'flex';
+          syncControlStates();
+        });
+
+        els.shareBtn.addEventListener('click', function () {
+          if (state.sharing) stopShare(); else startShare();
+        });
+
+        els.flipBtn.addEventListener('click', function () {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+          state.facing = state.facing === 'user' ? 'environment' : 'user';
+          navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing } }).then(function (s) {
+            var newTrack = s.getVideoTracks()[0];
+            if (!newTrack) return;
+            if (state.localStream) {
+              var old = state.localStream.getVideoTracks()[0];
+              if (old) { state.localStream.removeTrack(old); old.stop(); }
+              state.localStream.addTrack(newTrack);
+              setVideoStream(els.localVideo, state.localStream);
+              setVideoStream(els.previewVideo, state.localStream);
+            } else {
+              state.localStream = s;
+            }
+            els.localVideo.classList.toggle('mirror', state.facing === 'user');
+            if (state.camCall && state.camCall.peerConnection) {
+              var senders = state.camCall.peerConnection.getSenders();
+              for (var i = 0; i < senders.length; i++) {
+                if (senders[i].track && senders[i].track.kind === 'video') {
+                  senders[i].replaceTrack(newTrack).catch(function () {});
+                  break;
+                }
+              }
+            }
+            state.camOn = true;
+            els.localAvatar.style.display = 'none';
+            syncControlStates();
+          }).catch(function () {
+            toast('Não consegui trocar a câmera.');
+          });
+        });
+
+        els.hangupBtn.addEventListener('click', function () { leaveCall(false); });
+        els.createBtn.addEventListener('click', createRoom);
+        els.joinBtn.addEventListener('click', joinRoom);
+        els.codeInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') joinRoom(); });
+        els.codeInput.addEventListener('input', function () {
+          els.codeInput.value = els.codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        });
+
+        function copyCode() {
+          var code = state.code || '';
+          if (!code) return;
+          function done() { toast('Código ' + code + ' copiado.'); }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(done).catch(function () { fallbackCopy(code); done(); });
+          } else { fallbackCopy(code); done(); }
+        }
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        els.copyCodeBtn.addEventListener('click', copyCode);
+        els.codeChip.addEventListener('click', copyCode);
+
+        els.soundBtn.addEventListener('click', function () {
+          [els.remoteVideo, els.stageCam, els.stageScreen].forEach(function (v) {
+            if (v.srcObject) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+          });
+          els.soundBtn.hidden = true;
+        });
+
+        function leaveCall(silent) {
+          stopShare();
+          if (state.screenIn) { try { state.screenIn.close(); } catch (e) {} state.screenIn = null; }
+          if (state.camCall) { try { state.camCall.close(); } catch (e) {} state.camCall = null; }
+          if (state.peer) { try { state.peer.destroy(); } catch (e) {} state.peer = null; }
+          if (state.localStream) {
+            state.localStream.getTracks().forEach(function (t) { t.stop(); });
+            state.localStream = null;
+          }
+          state.connected = false;
+          state.receivingScreen = false;
+          state.remoteId = null;
+          clearTimeout(state.connectTimer);
+          clearTimeout(state.openTimer);
+          stopTimer();
+          setVideoStream(els.remoteVideo, null);
+          setVideoStream(els.stageCam, null);
+          setVideoStream(els.stageScreen, null);
+          els.waitCard.hidden = true;
+          els.shareBanner.hidden = true;
+          els.call.hidden = true;
+          els.lobby.hidden = false;
+          els.previewFallback.hidden = false;
+          els.enableCamBtn.hidden = false;
+          els.createBtn.disabled = false;
+          els.joinBtn.disabled = false;
+          setStatus('Conectando…', '');
+          if (!silent) toast('Chamada encerrada.');
+        }
+
+        /* ---------- Timer / wake lock ---------- */
+        function startTimer() {
+          state.startAt = Date.now();
+          els.timer.hidden = false;
+          els.timer.textContent = '00:00';
+          clearInterval(state.timerInt);
+          state.timerInt = setInterval(function () {
+            var s = Math.floor((Date.now() - state.startAt) / 1000);
+            var m = Math.floor(s / 60), h = Math.floor(m / 60);
+            s = s % 60; m = m % 60;
+            function pad(n) { return (n < 10 ? '0' : '') + n; }
+            els.timer.textContent = h > 0 ? h + ':' + pad(m) + ':' + pad(s) : pad(m) + ':' + pad(s);
+          }, 1000);
+        }
+        function stopTimer() {
+          clearInterval(state.timerInt);
+          state.timerInt = null;
+          els.timer.hidden = true;
+        }
+
+        var wakeLock = null;
+        function requestWakeLock() {
+          if (navigator.wakeLock && navigator.wakeLock.request) {
+            navigator.wakeLock.request('screen').then(function (wl) { wakeLock = wl; }).catch(function () {});
+          }
+        }
+
+        /* ---------- Arrastar os círculos ---------- */
+        function makeDraggable(el) {
+          var startX, startY, origLeft, origTop, dragging = false;
+          el.addEventListener('pointerdown', function (e) {
+            var rect = el.getBoundingClientRect();
+            el.style.left = rect.left + 'px';
+            el.style.top = rect.top + 'px';
+            el.style.right = 'auto';
+            el.style.bottom = 'auto';
+            startX = e.clientX; startY = e.clientY;
+            origLeft = rect.left; origTop = rect.top;
+            dragging = true;
+            el.setPointerCapture(e.pointerId);
+            e.preventDefault();
+          });
+          el.addEventListener('pointermove', function (e) {
+            if (!dragging) return;
+            var w = el.offsetWidth, h = el.offsetHeight;
+            var left = origLeft + (e.clientX - startX);
+            var top = origTop + (e.clientY - startY);
+            left = Math.max(4, Math.min(left, window.innerWidth - w - 4));
+            top = Math.max(4, Math.min(top, window.innerHeight - h - 4));
+            el.style.left = left + 'px';
+            el.style.top = top + 'px';
+          });
+          function end() { dragging = false; }
+          el.addEventListener('pointerup', end);
+          el.addEventListener('pointercancel', end);
+        }
+        makeDraggable(els.circleLocal);
+        makeDraggable(els.circleRemote);
+
+        window.addEventListener('beforeunload', function () {
+          if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
+        });
+
+        // Se a página abrir com o código no endereço (ex.: #K7X2P9),
+        // já deixa o código preenchido pra entrar com um toque.
+        (function () {
+          var m = (window.location.hash || '').toUpperCase().match(/[A-Z0-9]{6}/);
+          if (m) {
+            els.codeInput.value = m[0];
+            toast('Código ' + m[0] + ' preenchido. É só tocar em Entrar.');
+          }
+        })();
+
+        // Tenta mostrar a prévia assim que a página abre; se o navegador
+        // segurar a permissão, o botão "Ativar câmera" resolve com um toque.
+        ensureLocalStream();
+        syncControlStates();
+      })();
+    </script>
+  </body>
+</html>
