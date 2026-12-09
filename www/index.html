@@ -4,7 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#17110d" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Chamada Bia" />
+    <link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzE3MTEwZCIsImRlc2NyaXB0aW9uIjoiQ2hhbWFkYSBkZSB2w61kZW8gcHJpdmFkYSBkbyBGYWJyw61jaW8gZSBkYSBCaWE6IHbDrWRlbywgw6F1ZGlvLCB0ZWxhIGNvbXBhcnRpbGhhZGEgZSBjw6JtZXJhcyBlbSBjw61yY3Vsb3MgZmx1dHVhbnRlcywgc2VtIGxpbWl0ZSBkZSB0ZW1wby4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImljb25zIjpbeyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiIxOTJ4MTkyIiwic3JjIjoiaWNvbi0xOTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6ImFueSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb24tNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifSx7InB1cnBvc2UiOiJtYXNrYWJsZSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb24tNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifV0sImxhbmciOiJwdC1CUiIsIm5hbWUiOiJDaGFtYWRhIGNvbSBhIEJpYSIsIm9yaWVudGF0aW9uIjoiYW55Iiwic2NvcGUiOiIuIiwic2hvcnRfbmFtZSI6IkNoYW1hZGEgQmlhIiwic3RhcnRfdXJsIjoiLiIsInRoZW1lX2NvbG9yIjoiIzE3MTEwZCJ9" />
+    <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAF2klEQVR4nO3dPY4dRRSG4TOI1IEjO2UBrAJZlkgmwktgC5ZIEAnSbIElQDQJkjXyKlgAKRkxkQmssnr6dnf1X/U556v3iQgGu+fOO5/q/lh99+rli08GiPjK+wKAMxE0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pBA0pHztfQFe/vn7r83/z+tvvm1wJXWZrtXbXQ83r98TxFpnh5PpWiOSDbplGHP2BpPpWqOTCnpLGI8//7D5z7//5Y/VX1sLZsu1vv3uzeqvLT58fFr9tUpxSwRdi2NPvGvVIh/HUrvWPfGuVYtcIezUQS/F0TLiOVsWfKhlxHOW4s4cdsqg50L2iHhOLW6PiOfMxZ0x7FRBZwh5bC7sSEEXCmGnCXoq5sghj02FHTFqs+mws0SdIuhxzJlCHhuHHTVqs9uwM0QdOujsqzyHtW4n7Gc5VGM2m/4+trxufKWpXzSPN4LWCrnQSkeMGo4g5wq30D3FbHb7/UVdarPbX7aISx0q6N5iLoj6PGGC7jXmgqjPESLo3mMuiPo496CJ+TmiPsY96KHeYy4yPQ7RXpVxDXr4G53ph3iF4eMReaXNnkftvdJuQXt/49lEj3rI82frEjTn5nU4T2/nfoYm5mWZHp8I5+nLg+bcvB3n6fXcFxo406VBs877sdLrsNCQclnQrPNxrHQdCw0plwTNOp+HlV7W3ULfP8SOAMd0F7QZUStrHnTU48b9w1PasDl2zOtyoYeyRo1p3Qdtlnut8VzToKMeN+ZkippjxzQWeoS1zq3bmwbV3D882eN7/49DTrn/6bfP//Hfv74XEhBBLyhLHSXsLyFP+PDn72Zm9vb7d1ddTkgEvYL3Wi+FPNZ72M3O0NmeENZ4na23xDxUwo7iqieGPCnciCeMsRH0Dlet9d51LqKt9BUI+gDWOh6CPqjVWh9d56K3lSbok7DWMRD0iXiX0R+vQ58oyhswPWOhT0LMMRD0QY/v3zSJ+fHXH0/5c3p7x5CgD2CV4yHoHVqt8s3fc3Cle1tnM4LejFWOrVnQw5syTt0KOJurVvnm79250tHWefivalresJOX7VbwXuUS9Zp3D6OFfDWCXuAd8thS2L2HXBD0jGgxD30JW+AodzaCHokcMuqavsqR7YlhppiHj2eEe5ssueoJoRkLbWa5Qsay7l+HJmYtzYOOeuzwel35DBw35nW50FlDRl13QROztkuCjnrsyIjjxrLuFhraLgualT6Oda5joSHl0qBZ6f1Y53VYaEi5PGhWejvWeT33hSbqZZkenwj3enEJevybm+mHdqXx4xJ5nccxe6yzmeNCe33DWUWOeczzZ+t65OA8PY9z8z7uZ+ghov4s0+MQ4dw85B405+nnODcf4x60GVEXxHxciKDNiJqYzxEmaLN+oybm84QK2qy/qIn5XHevXr745H0RU6ZuzqhwA89i6hc1asxTr2REjNks4EIXUw+YyloTczthF3povNaZl5ojRlspgjbLfwRhla+RJmiz+ZueRw577pgUMea5d/2yxGyWLOgiQ9i1836koBVCLlIGXcyFbeYT994nrR5xL30GI2PIReqgi6WwzdrGXYt4HEftWlvGXfsgUeaQC4mgi1osQ3si37LAtTi2XOueyLd8Ck4h5EIq6KEtwZxlbxiZrjU62aCHWgZzdhiZrjWiLoKesiccryAyXau3boOGprCf5QD2IGhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhIIWhI+R+Ab3taJsTW7wAAAABJRU5ErkJggg==" />
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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" />
     <title>Chamada com a Bia</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -134,6 +141,11 @@
         background: rgba(217, 58, 62, 0.1); border: 1px solid rgba(217, 58, 62, 0.35);
         color: var(--ink); border-radius: 14px; padding: 12px 14px; font-size: 0.9rem; line-height: 1.45;
       }
+      .perm-error strong { display: block; }
+      .perm-error ol { margin: 8px 0 0; padding-left: 20px; }
+      .perm-error li { margin: 4px 0; }
+      .perm-error .perm-note { margin: 10px 0 0; font-size: 0.85rem; opacity: 0.85; }
+      .perm-error .perm-open-btn { margin-top: 12px; width: 100%; }
 
       /* ---------- Chamada ---------- */
       #call {
@@ -143,11 +155,17 @@
         color: var(--glass-ink);
       }
       #stage { position: absolute; inset: 0; }
-      #stageCam, #stageScreen {
+      #stageCam, #stageScreen, #stageSelfScreen {
         position: absolute; inset: 0; width: 100%; height: 100%;
         object-fit: contain; background: #000;
       }
       #stageCam { object-fit: cover; }
+      #selfShareTag {
+        position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%);
+        z-index: 4; background: var(--glass); border: 1px solid var(--glass-line);
+        color: var(--glass-ink); border-radius: 999px; padding: 7px 14px;
+        font-size: 0.82rem; font-weight: 700; backdrop-filter: blur(10px); white-space: nowrap;
+      }
       #stagePlaceholder {
         position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px;
         align-items: center; justify-content: center; text-align: center; padding: 24px;
@@ -303,6 +321,27 @@
         opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
       }
       #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      /* Círculos dentro da janelinha flutuante (Picture-in-Picture) */
+      #circles.in-pip {
+        position: static; display: flex; gap: 14px; align-items: center; justify-content: center;
+        width: 100%; height: 100%; min-height: 100dvh; pointer-events: auto;
+        background: radial-gradient(110% 110% at 50% 15%, #2c2016 0%, #0d0a09 70%); padding: 14px;
+      }
+      #circles.in-pip .cam-circle {
+        position: relative !important; left: auto !important; top: auto !important;
+        right: auto !important; bottom: auto !important; flex: 0 0 auto;
+      }
+      .ctl.attention { animation: attn 1.1s ease-in-out infinite; border-color: var(--accent); }
+      @keyframes attn { 50% { box-shadow: 0 0 0 7px rgba(210, 154, 91, 0.35); } }
+      @media (prefers-reduced-motion: reduce) { .ctl.attention { animation: none; } }
+      .install-note { font-size: 0.86rem; color: var(--muted); line-height: 1.5; margin: 0; text-align: center; }
+      @media (max-width: 560px) {
+        #controls { gap: 8px; padding-left: 8px; padding-right: 8px; }
+        .ctl { width: 50px; height: 50px; min-height: 50px; }
+        .ctl.hangup { width: 56px; }
+        .ctl svg { width: 22px; height: 22px; }
+      }
     </style>
   </head>
   <body>
@@ -311,13 +350,16 @@
       <div class="lobby-inner">
         <div class="lobby-head">
           <h1>Chamada com a Bia 🤎</h1>
-          <p>Só vocês dois: vídeo, áudio e a sua tela compartilhada, sem nada no meio do caminho.</p>
+          <p>Só vocês dois: vídeo, áudio e a sua tela compartilhada, <strong>sem limite de tempo</strong>. Ao compartilhar a tela, o palco mostra a sua própria tela — você vê exatamente o que a Bia está vendo — e as câmeras viram círculos flutuantes. Pra flutuar sobre outras abas e programas, toca uma vez em “Flutuar” na chamada: a janelinha abre e fica por cima de tudo, mesmo trocando de aba ou de programa.</p>
         </div>
+
+        <button class="btn btn-ghost" id="installBtn" type="button" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg> Instalar como aplicativo</button>
+        <p class="install-note" id="installNote" hidden></p>
 
         <div class="preview-card">
           <video id="previewVideo" autoplay muted playsinline></video>
           <div class="preview-fallback" id="previewFallback">
-            <span>Toque em “Ativar câmera e microfone” pra se ver aqui antes de começar.</span>
+            <span id="previewFallbackText">Toque em “Ativar câmera e microfone” pra se ver aqui antes de começar.</span>
           </div>
           <span class="preview-tag">Você</span>
         </div>
@@ -344,7 +386,7 @@
           </div>
         </section>
 
-        <p class="hint">Compartilhar tela funciona no computador (Chrome ou Edge). No iPhone dá pra ver, ouvir e aparecer na câmera — só não dá pra compartilhar a tela de lá.</p>
+        <p class="hint">Compartilhar tela funciona no computador (Chrome ou Edge). No iPhone dá pra ver, ouvir e aparecer na câmera — só não dá pra compartilhar a tela de lá. Os círculos flutuantes com vocês dois são do PC e do Android; no iPhone, por limitação do Safari, só a câmera de quem está do outro lado flutua. Um detalhe do Chrome: ele só deixa a janelinha flutuante abrir com um toque seu — por isso, antes de trocar de aba ou de programa, toca uma vez em “Flutuar”. Depois disso a janelinha fica por cima de tudo. E isto aqui é um app instalável pelo navegador (PWA): sem loja e sem APK — no Android o Chrome instala, no iPhone é pelo Safari e no PC pelo Chrome ou Edge, sempre com ícone próprio e tela cheia.</p>
       </div>
     </main>
 
@@ -357,6 +399,8 @@
         </div>
         <video id="stageCam" autoplay playsinline hidden></video>
         <video id="stageScreen" autoplay playsinline hidden></video>
+        <video id="stageSelfScreen" autoplay muted playsinline hidden></video>
+        <div id="selfShareTag" hidden>Sua tela — é isto que a Bia está vendo</div>
       </div>
 
       <div id="waitCard" hidden>
@@ -382,14 +426,14 @@
         <div class="cam-circle" id="circleRemote">
           <div class="disc">
             <div class="avatar-letter" id="remoteAvatar">B</div>
-            <video id="remoteVideo" autoplay playsinline></video>
+            <video id="remoteVideo" autoplay playsinline autopictureinpicture></video>
           </div>
           <span class="name-tag"><svg class="mic-off-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="2" y1="2" x2="22" y2="22"/></svg><span id="remoteName">Bia</span></span>
         </div>
         <div class="cam-circle" id="circleLocal">
           <div class="disc">
             <div class="avatar-letter" id="localAvatar">F</div>
-            <video id="localVideo" class="mirror" autoplay muted playsinline></video>
+            <video id="localVideo" class="mirror" autoplay muted playsinline autopictureinpicture></video>
           </div>
           <span class="name-tag"><svg class="mic-off-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="2" y1="2" x2="22" y2="22"/></svg>Você</span>
         </div>
@@ -410,6 +454,10 @@
           <span class="ctl-label">Tela</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 7v6"/><path d="m9.2 10.2 2.8-2.8 2.8 2.8"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
         </button>
+        <button class="ctl" id="pipBtn" type="button" aria-label="Flutuar câmeras sobre a tela">
+          <span class="ctl-label">Flutuar</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+        </button>
         <button class="ctl" id="flipBtn" type="button" aria-label="Trocar câmera">
           <span class="ctl-label">Virar</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg>
@@ -427,6 +475,10 @@
         'use strict';
 
         var PREFIX = 'chamada-com-a-bia-v1-';
+        // A mesma chamada rodando como página principal do navegador,
+        // fora da prévia do Muse: é pra lá que o botão de escape leva
+        // quando a prévia bloqueia a câmera/microfone no PC.
+        var STANDALONE_URL = 'https://assisfab.github.io/Call-whith-pip/www/';
         var CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
         // Servidores que ajudam a chamada a atravessar roteadores e redes
@@ -470,17 +522,24 @@
           openRetries: 0,
           callAttempts: 0,
           connectTimer: null,
-          openTimer: null
+          openTimer: null,
+          pipWindow: null,
+          pipVideo: false,
+          pipBusy: false,
+          pipBlockedAuto: false,
+          deferredInstall: null,
+          lastMediaError: null
         };
 
         function $(id) { return document.getElementById(id); }
         var els = {
           lobby: $('lobby'), call: $('call'),
-          previewVideo: $('previewVideo'), previewFallback: $('previewFallback'),
+          previewVideo: $('previewVideo'), previewFallback: $('previewFallback'), previewFallbackText: $('previewFallbackText'),
           permError: $('permError'), enableCamBtn: $('enableCamBtn'),
           createBtn: $('createBtn'), joinBtn: $('joinBtn'), codeInput: $('codeInput'),
           stagePlaceholder: $('stagePlaceholder'), stageAvatar: $('stageAvatar'), stageText: $('stageText'),
           stageCam: $('stageCam'), stageScreen: $('stageScreen'),
+          stageSelfScreen: $('stageSelfScreen'), selfShareTag: $('selfShareTag'),
           waitCard: $('waitCard'), waitTitle: $('waitTitle'), waitCode: $('waitCode'), waitText: $('waitText'),
           copyCodeBtn: $('copyCodeBtn'),
           shareBanner: $('shareBanner'), shareBannerText: $('shareBannerText'),
@@ -489,8 +548,9 @@
           localVideo: $('localVideo'), remoteVideo: $('remoteVideo'),
           localAvatar: $('localAvatar'), remoteAvatar: $('remoteAvatar'), remoteName: $('remoteName'),
           circleLocal: $('circleLocal'), circleRemote: $('circleRemote'),
-          micBtn: $('micBtn'), camBtn: $('camBtn'), shareBtn: $('shareBtn'), flipBtn: $('flipBtn'), hangupBtn: $('hangupBtn'),
-          soundBtn: $('soundBtn'), toast: $('toast')
+          micBtn: $('micBtn'), camBtn: $('camBtn'), shareBtn: $('shareBtn'), pipBtn: $('pipBtn'), flipBtn: $('flipBtn'), hangupBtn: $('hangupBtn'),
+          soundBtn: $('soundBtn'), toast: $('toast'),
+          circles: $('circles'), installBtn: $('installBtn'), installNote: $('installNote')
         };
 
         var toastTimer = null;
@@ -520,22 +580,52 @@
         }
 
         /* ---------- Câmera / microfone locais ---------- */
+        function isMobileLike() {
+          var ua = window.navigator.userAgent || '';
+          return /android|iphone|ipad|ipod/i.test(ua) ||
+            (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        }
+
+        function gum(constraints) {
+          return navigator.mediaDevices.getUserMedia(constraints);
+        }
+
+        // Escada de tentativas, do pedido mais completo pro mais simples.
+        // No PC, pedir facingMode (modo de câmera pensado pra celular)
+        // faz alguns navegadores e webcams recusarem o vídeo de cara;
+        // por isso no computador o pedido vai sem facingMode. Se o
+        // pedido junto (vídeo+áudio) falhar, tenta o pedido simples e
+        // depois cada aparelho separado: um bloqueado ou ausente não
+        // pode derrubar o outro. O erro de cada tentativa fica guardado
+        // pra tela mostrar o motivo real, não uma mensagem genérica.
         function getLocalStream() {
+          state.lastMediaError = null;
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            state.lastMediaError = { name: 'NotSupportedError' };
             return Promise.resolve(null);
           }
-          return navigator.mediaDevices.getUserMedia({
-            video: { facingMode: state.facing },
-            audio: true
-          }).catch(function () {
-            // Tenta pegar vídeo e áudio separados: um pode estar bloqueado e o outro não.
+          var videoPref = isMobileLike() ? { facingMode: state.facing } : true;
+          function remember(err) {
+            if (!err) return;
+            // NotAllowedError/SecurityError (permissão) é o erro mais
+            // informativo: não deixa o erro genérico de outra tentativa
+            // apagar ele.
+            if (!state.lastMediaError || err.name === 'NotAllowedError' || err.name === 'SecurityError') {
+              state.lastMediaError = err;
+            }
+          }
+          return gum({ video: videoPref, audio: true }).catch(function (err) {
+            remember(err);
+            return gum({ video: true, audio: true });
+          }).catch(function (err) {
+            remember(err);
             var tracks = [];
             function grab(constraints) {
-              return navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
+              return gum(constraints).then(function (s) {
                 s.getTracks().forEach(function (t) { tracks.push(t); });
-              }).catch(function () {});
+              }).catch(function (e2) { remember(e2); });
             }
-            return grab({ video: { facingMode: state.facing } })
+            return grab({ video: videoPref })
               .then(function () { return grab({ audio: true }); })
               .then(function () { return tracks.length ? new MediaStream(tracks) : null; });
           });
@@ -548,31 +638,183 @@
           if (stream) {
             setVideoStream(els.previewVideo, stream);
             setVideoStream(els.localVideo, stream);
-            els.previewFallback.hidden = true;
-            els.enableCamBtn.hidden = true;
+            els.permError.hidden = true;
+            // Só esconde o aviso da prévia quando o vídeo realmente
+            // entrou: áudio sozinho não pode fingir que está tudo certo.
+            els.previewFallback.hidden = state.camOn;
+            if (!state.camOn) {
+              els.previewFallbackText.textContent = 'O microfone entrou, mas a câmera não apareceu. Confere se a webcam está conectada e toca em “Ativar câmera e microfone” pra tentar de novo.';
+            }
+            els.enableCamBtn.hidden = state.camOn && state.micOn;
             els.localAvatar.style.display = state.camOn ? 'none' : 'flex';
+            if (!state.camOn || !state.micOn) {
+              toast(!state.camOn
+                ? 'Entrou só o microfone, sem câmera. Dá pra entrar na sala assim, mas sem o seu vídeo.'
+                : 'Entrou só a câmera, sem microfone. Dá pra entrar na sala assim, mas sem o seu áudio.');
+            }
           } else {
             els.previewFallback.hidden = false;
           }
           syncControlStates();
         }
 
-        function ensureLocalStream() {
-          if (state.localStream) return Promise.resolve(state.localStream);
+        // Mostra o motivo REAL da falha — o navegador informa o tipo do
+        // erro — com o passo a passo daquele caso, em vez da mensagem
+        // genérica antiga, que mandava só "tentar de novo" o mesmo
+        // pedido que já tinha falhado (era o que acontecia no PC).
+        function showMediaError(err) {
+          var name = (err && err.name) || '';
+          var embedded = false;
+          try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+          var policyBlocked = false;
+          try {
+            var pp = document.permissionsPolicy || document.featurePolicy;
+            if (pp && typeof pp.allowsFeature === 'function') {
+              policyBlocked = !pp.allowsFeature('camera') || !pp.allowsFeature('microphone');
+            }
+          } catch (e) {}
+
+          var title = 'Não consegui acessar a câmera e o microfone.';
+          var steps = [];
+          var showOpenBtn = false;
+
+          if (policyBlocked || (embedded && (name === 'NotAllowedError' || name === 'SecurityError'))) {
+            // Caso do PC na foto: a página aberta dentro da prévia do
+            // Muse, e a prévia bloqueia câmera/microfone da página
+            // embutida. Nenhuma tentativa aqui dentro libera — a saída
+            // é a chamada rodar como página principal do navegador.
+            title = 'A câmera e o microfone estão bloqueados porque a chamada abriu dentro da prévia do Muse.';
+            steps = [
+              'Toca no botão abaixo pra abrir a chamada fora da prévia, como página principal do navegador — lá a câmera libera.',
+              'Se o navegador perguntar, toca em Permitir quando ele pedir a câmera e o microfone.'
+            ];
+            showOpenBtn = true;
+          } else if (name === 'NotAllowedError' || name === 'SecurityError') {
+            title = 'O navegador bloqueou a câmera e o microfone pra esta página.';
+            steps = [
+              'No Chrome ou Edge: clica no cadeado (ou no ícone de ajustes) do lado esquerdo do endereço, entra em “Configurações do site” e deixa Câmera e Microfone em Permitir.',
+              'No Firefox: clica no ícone de câmera ou no cadeado do lado do endereço e libera a câmera e o microfone.',
+              'Confere também no Windows: Configurações → Privacidade e segurança → Câmera (e depois Microfone) — deixa o acesso ligado e permitido pros aplicativos da área de trabalho.',
+              'Depois volta aqui e toca em “Ativar câmera e microfone” de novo.'
+            ];
+            if (embedded) {
+              showOpenBtn = true;
+              steps.push('Se mesmo assim não liberar, abre a chamada numa guia nova, fora da prévia, pelo botão abaixo.');
+            }
+          } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
+            title = 'Não encontrei câmera e microfone funcionando neste computador.';
+            steps = [
+              'Confere se a webcam está conectada no USB e se o fone/microfone está plugado ou pareado.',
+              'No Windows: Configurações → Privacidade e segurança → Câmera (e Microfone) — deixa o acesso permitido pros aplicativos da área de trabalho.',
+              'Se a webcam tiver tampinha ou chave de ligar, abre/liga ela.',
+              'Conecta o aparelho e toca em “Ativar câmera e microfone” de novo.'
+            ];
+            // Dentro da prévia do Muse, a câmera bloqueada pode
+            // aparecer pro navegador como "não existe" — e mesmo fora
+            // dela, a versão direta roda com permissão limpa, sem
+            // ninguém no meio. A saída vem antes de concluir que o
+            // computador não tem aparelho.
+            showOpenBtn = true;
+            steps.unshift('Antes de concluir que não tem aparelho: toca no botão abaixo pra abrir a chamada direto no navegador, fora da prévia do Muse, e tenta lá — dentro da prévia, a câmera pode nem aparecer pro navegador.');
+          } else if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+            title = 'A câmera ou o microfone já está em uso por outro programa.';
+            steps = [
+              'Fecha o que pode estar usando a câmera: Discord, WhatsApp, o app Câmera do Windows, outra chamada ou outra guia com vídeo.',
+              'Se continuar, tira a webcam do USB, espera uns segundos e conecta de novo.',
+              'Depois toca em “Ativar câmera e microfone” de novo.'
+            ];
+            showOpenBtn = embedded;
+          } else if (name === 'NotSupportedError') {
+            title = 'Esta abertura não suporta câmera e microfone.';
+            steps = [
+              'Abre a página direto no Chrome ou no Edge, numa guia normal do navegador.',
+              'Se o navegador perguntar, toca em Permitir quando ele pedir a câmera e o microfone.'
+            ];
+            showOpenBtn = embedded;
+          } else {
+            steps = [
+              'Confere no cadeado do lado do endereço se a câmera e o microfone estão permitidos pra esta página.',
+              'Fecha outros programas que possam estar usando a câmera (Discord, WhatsApp, app Câmera).',
+              'Depois toca em “Ativar câmera e microfone” pra tentar de novo.'
+            ];
+            showOpenBtn = embedded;
+          }
+
+          els.permError.textContent = '';
+          var strong = document.createElement('strong');
+          strong.textContent = title;
+          els.permError.appendChild(strong);
+          if (steps.length) {
+            var ol = document.createElement('ol');
+            steps.forEach(function (s) {
+              var li = document.createElement('li');
+              li.textContent = s;
+              ol.appendChild(li);
+            });
+            els.permError.appendChild(ol);
+          }
+          if (showOpenBtn) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-ghost perm-open-btn';
+            btn.textContent = 'Abrir a chamada fora da prévia';
+            btn.addEventListener('click', function () {
+              var w = window.open(STANDALONE_URL, '_blank', 'noopener');
+              if (!w) toast('O navegador segurou a nova guia. Libera as janelas pop-up pra esta página e tenta de novo.');
+            });
+            els.permError.appendChild(btn);
+          }
+          var note = document.createElement('p');
+          note.className = 'perm-note';
+          note.textContent = 'Conferindo o que este computador tem conectado…';
+          els.permError.appendChild(note);
+          els.permError.hidden = false;
+
+          // Inventário real dos aparelhos ligados: separa "não tem
+          // aparelho" de "tem aparelho, mas a permissão bloqueou".
+          if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+            navigator.mediaDevices.enumerateDevices().then(function (devices) {
+              var cams = 0, mics = 0;
+              devices.forEach(function (d) {
+                if (d.kind === 'videoinput') cams++;
+                if (d.kind === 'audioinput') mics++;
+              });
+              if (!cams && !mics) {
+                note.textContent = 'Neste computador, o navegador não encontrou nenhuma câmera nem microfone conectados agora.';
+              } else if (!cams) {
+                note.textContent = 'O navegador encontrou ' + mics + (mics === 1 ? ' microfone' : ' microfones') + ', mas nenhuma câmera conectada.';
+              } else if (!mics) {
+                note.textContent = 'O navegador encontrou ' + cams + (cams === 1 ? ' câmera' : ' câmeras') + ', mas nenhum microfone conectado.';
+              } else {
+                note.textContent = 'O navegador enxerga ' + cams + (cams === 1 ? ' câmera' : ' câmeras') + ' e ' + mics + (mics === 1 ? ' microfone' : ' microfones') + ' neste computador — o aparelho existe, então o bloqueio é de permissão, não de aparelho.';
+              }
+            }).catch(function () { note.textContent = ''; });
+          } else {
+            note.textContent = '';
+          }
+        }
+
+        function ensureLocalStream(force) {
+          if (state.localStream && !force) return Promise.resolve(state.localStream);
+          if (force && state.localStream) {
+            // Tentativa nova de verdade: solta o aparelho atual antes,
+            // senão o navegador devolve o mesmo resultado de antes.
+            state.localStream.getTracks().forEach(function (t) { t.stop(); });
+            state.localStream = null;
+          }
           return getLocalStream().then(function (stream) {
             applyLocalStream(stream);
-            if (!stream) {
-              els.permError.hidden = false;
-              els.permError.textContent = 'Não consegui acessar a câmera e o microfone. Confere se o navegador tem permissão e toca em “Ativar câmera e microfone” pra tentar de novo.';
-            }
+            if (!stream) showMediaError(state.lastMediaError);
             return stream;
           });
         }
 
         els.enableCamBtn.addEventListener('click', function () {
           els.permError.hidden = true;
-          ensureLocalStream().then(function (stream) {
-            if (stream) toast('Câmera e microfone ativados.');
+          ensureLocalStream(true).then(function (stream) {
+            if (stream && stream.getVideoTracks().length && stream.getAudioTracks().length) {
+              toast('Câmera e microfone ativados.');
+            }
           });
         });
 
@@ -854,6 +1096,149 @@
           updateStage();
         }
 
+        /* ---------- Picture-in-Picture AUTOMÁTICO (flutuar) ----------
+           Sem extensão e sem botão: ao compartilhar a tela, ao receber
+           uma tela ou ao trocar de aba/programa, os dois círculos das
+           câmeras viram uma janelinha flutuante que fica por cima de
+           tudo e pode ser arrastada pra qualquer canto da tela.
+           Caminho 1 (Chrome/Edge no PC e Android): Document
+           Picture-in-Picture, que leva os DOIS círculos juntos.
+           Caminho 2 (iPhone/Safari e outros): Picture-in-Picture do
+           próprio vídeo da Bia. Se o navegador bloquear a abertura
+           automática (ele às vezes exige um toque), o botão Flutuar
+           fica pulsando pra resolver com um toque — nunca trava. */
+        function docPiPAvailable() {
+          return 'documentPictureInPicture' in window && !!window.documentPictureInPicture;
+        }
+        function inPiP() {
+          return !!state.pipWindow || state.pipVideo || !!document.pictureInPictureElement;
+        }
+
+        function restoreCircles() {
+          if (els.circles.classList.contains('in-pip')) {
+            els.circles.classList.remove('in-pip');
+            els.call.insertBefore(els.circles, els.soundBtn);
+            [els.circleLocal, els.circleRemote].forEach(function (el) {
+              el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = '';
+            });
+          }
+          state.pipWindow = null;
+          state.pipVideo = false;
+          els.pipBtn.classList.remove('active');
+        }
+
+        function openFloatingCircles(reason) {
+          if (inPiP() || state.pipBusy) return Promise.resolve(inPiP());
+          state.pipBusy = true;
+          function fail() {
+            state.pipBusy = false;
+            // A abertura automática foi segurada pelo navegador (o
+            // Chrome só abre janela flutuante a partir de um toque):
+            // o botão Flutuar fica pulsando pra resolver com um toque,
+            // e o aviso aparece quando ele voltar pra esta aba.
+            els.pipBtn.classList.add('attention');
+            if (reason !== 'manual') state.pipBlockedAuto = true;
+            if (reason === 'manual') {
+              toast('Este navegador não deixou abrir a janelinha flutuante agora. Tenta de novo tocando em Flutuar com a chamada conectada; no Chrome do PC ela também tenta abrir sozinha ao compartilhar a tela.');
+            }
+            return false;
+          }
+          // Caminho reserva: se a janelinha com os dois círculos for
+          // recusada, tenta flutuar pelo menos o vídeo da Bia, que é
+          // uma janela do próprio navegador e também fica por cima de
+          // outras abas e programas.
+          function tryVideoPiP() {
+            var vid = (els.remoteVideo.srcObject ? els.remoteVideo : (els.localVideo.srcObject ? els.localVideo : null));
+            if (vid && document.pictureInPictureEnabled && typeof vid.requestPictureInPicture === 'function') {
+              return vid.requestPictureInPicture().then(function () {
+                state.pipBusy = false;
+                state.pipVideo = true;
+                state.pipBlockedAuto = false;
+                els.pipBtn.classList.add('active');
+                els.pipBtn.classList.remove('attention');
+                toast('Só a câmera de ' + state.otherName + ' flutua neste navegador — arrasta a janelinha pra onde quiser, ela fica por cima de tudo. Os dois círculos juntos flutuam pelo botão Flutuar no Chrome do PC e do Android.');
+                return true;
+              }).catch(fail);
+            }
+            return Promise.resolve(fail());
+          }
+          if (docPiPAvailable()) {
+            return window.documentPictureInPicture.requestWindow({ width: 348, height: 196 }).then(function (pipWin) {
+              state.pipBusy = false;
+              state.pipWindow = pipWin;
+              state.pipBlockedAuto = false;
+              // Copia os estilos da página pra janelinha ficar igual.
+              document.querySelectorAll('style').forEach(function (st) {
+                pipWin.document.head.appendChild(st.cloneNode(true));
+              });
+              document.querySelectorAll('link[rel="stylesheet"]').forEach(function (lk) {
+                pipWin.document.head.appendChild(lk.cloneNode(true));
+              });
+              var meta = pipWin.document.createElement('meta');
+              meta.name = 'viewport'; meta.content = 'width=device-width, initial-scale=1';
+              pipWin.document.head.appendChild(meta);
+              pipWin.document.title = 'Vocês dois';
+              pipWin.document.body.style.margin = '0';
+              els.circles.classList.add('in-pip');
+              pipWin.document.body.appendChild(els.circles);
+              pipWin.addEventListener('pagehide', function () { restoreCircles(); });
+              els.pipBtn.classList.add('active');
+              els.pipBtn.classList.remove('attention');
+              toast('Câmeras flutuando: arrasta a janelinha pra onde quiser, ela fica por cima de tudo — outras abas e outros programas.');
+              return true;
+            }).catch(function () {
+              return tryVideoPiP();
+            });
+          }
+          return tryVideoPiP();
+        }
+
+        function closeFloating() {
+          if (state.pipWindow) {
+            var w = state.pipWindow;
+            restoreCircles();
+            try { w.close(); } catch (e) {}
+          }
+          if (document.pictureInPictureElement) {
+            document.exitPictureInPicture().catch(function () {});
+          }
+          state.pipVideo = false;
+          els.pipBtn.classList.remove('active');
+        }
+
+        // Disparos automáticos: trocar de aba ou de programa no meio
+        // da chamada tenta flutuar sozinho, sem nenhum clique. O
+        // Chrome costuma segurar essa abertura automática por falta
+        // de um toque — nesse caso, quando ele volta pra esta aba, o
+        // aviso abaixo explica que um toque em Flutuar, dado ANTES
+        // de trocar, deixa a janelinha aberta por cima de tudo.
+        // O vídeo da Bia também fica marcado pro PiP automático do
+        // próprio navegador, que é outro caminho pra ela flutuar
+        // sozinha ao trocar de aba.
+        [els.remoteVideo, els.localVideo].forEach(function (v) {
+          try { v.autoPictureInPicture = true; } catch (e) {}
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden && state.connected) {
+            openFloatingCircles('tab');
+          } else if (!document.hidden && state.connected && state.pipBlockedAuto && !inPiP()) {
+            state.pipBlockedAuto = false;
+            toast('O Chrome segurou a flutuação automática ao trocar de aba — ele só abre a janelinha com um toque. Toca em “Flutuar” agora, antes de trocar, que ela fica por cima de tudo.', 5200);
+          }
+        });
+        window.addEventListener('blur', function () {
+          if (state.connected) openFloatingCircles('program');
+        });
+        document.addEventListener('leavepictureinpicture', function () {
+          state.pipVideo = false;
+          els.pipBtn.classList.remove('active');
+        }, true);
+
+        els.pipBtn.addEventListener('click', function () {
+          els.pipBtn.classList.remove('attention');
+          if (inPiP()) closeFloating(); else openFloatingCircles('manual');
+        });
+
         /* ---------- Compartilhamento de tela ---------- */
         function wireScreenIn(call) {
           state.screenIn = call;
@@ -863,6 +1248,8 @@
             els.shareBannerText.textContent = state.otherName + ' está compartilhando a tela';
             els.shareBanner.hidden = false;
             updateStage();
+            // Tela chegando = círculos flutuam sozinhos.
+            openFloatingCircles('receiving');
           });
           call.on('close', function () { stopReceivingScreen(); });
           call.on('error', function () { stopReceivingScreen(); });
@@ -885,6 +1272,11 @@
             toast('Espera ' + (state.otherName === 'Bia' ? 'a Bia' : 'ele') + ' entrar na chamada pra compartilhar a tela.');
             return;
           }
+          // PiP AUTOMÁTICO: pede a janelinha flutuante com os dois
+          // círculos ANTES de abrir o seletor de tela, ainda dentro
+          // deste toque no botão — é esse gesto que o navegador aceita
+          // pra abrir a janela sem nenhum clique a mais depois.
+          openFloatingCircles('share');
           navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).then(function (stream) {
             state.screenStream = stream;
             state.sharing = true;
@@ -893,10 +1285,15 @@
             state.screenOut = state.peer.call(state.remoteId, stream, {
               metadata: { kind: 'screen', name: state.myName }
             });
+            // O palco passa a mostrar a SUA tela, não a Bia grande:
+            // é assim que dá pra conferir o que está sendo
+            // compartilhado. A Bia continua visível no círculo dela.
+            setVideoStream(els.stageSelfScreen, stream);
             els.shareBannerText.textContent = 'Você está compartilhando sua tela';
             els.shareBanner.hidden = false;
             syncControlStates();
-            toast('Sua tela está sendo compartilhada. Se a imagem do streaming ficar preta do outro lado, é a proteção contra cópia do serviço de vídeo.');
+            updateStage();
+            toast('Sua tela está sendo compartilhada — o palco mostra ela pra você conferir. A Bia fica no círculo dela. Se a imagem do streaming ficar preta do outro lado, é a proteção contra cópia do serviço de vídeo.');
           }).catch(function () {
             // Usuário cancelou a escolha da tela: não faz nada.
           });
@@ -909,22 +1306,37 @@
             state.screenStream = null;
           }
           state.sharing = false;
+          setVideoStream(els.stageSelfScreen, null);
           if (!state.receivingScreen) els.shareBanner.hidden = true;
           syncControlStates();
+          updateStage();
         }
 
         /* ---------- Palco ---------- */
         function updateStage() {
+          els.selfShareTag.hidden = true;
           if (state.receivingScreen) {
             els.stageScreen.hidden = false;
+            els.stageSelfScreen.hidden = true;
             els.stageCam.hidden = true;
             els.stagePlaceholder.hidden = true;
+          } else if (state.sharing) {
+            // Compartilhando: o palco é a prévia da própria tela,
+            // pra ver o que a Bia está vendo — ela sai do palco e
+            // fica só no círculo dela.
+            els.stageScreen.hidden = true;
+            els.stageSelfScreen.hidden = false;
+            els.stageCam.hidden = true;
+            els.stagePlaceholder.hidden = true;
+            els.selfShareTag.hidden = false;
           } else if (state.connected) {
             els.stageScreen.hidden = true;
+            els.stageSelfScreen.hidden = true;
             els.stageCam.hidden = false;
             els.stagePlaceholder.hidden = true;
           } else {
             els.stageScreen.hidden = true;
+            els.stageSelfScreen.hidden = true;
             els.stageCam.hidden = true;
             els.stagePlaceholder.hidden = false;
           }
@@ -970,7 +1382,8 @@
         els.flipBtn.addEventListener('click', function () {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
           state.facing = state.facing === 'user' ? 'environment' : 'user';
-          navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing } }).then(function (s) {
+          var flipVideo = isMobileLike() ? { facingMode: state.facing } : true;
+          navigator.mediaDevices.getUserMedia({ video: flipVideo }).then(function (s) {
             var newTrack = s.getVideoTracks()[0];
             if (!newTrack) return;
             if (state.localStream) {
@@ -1034,6 +1447,7 @@
         });
 
         function leaveCall(silent) {
+          closeFloating();
           stopShare();
           if (state.screenIn) { try { state.screenIn.close(); } catch (e) {} state.screenIn = null; }
           if (state.camCall) { try { state.camCall.close(); } catch (e) {} state.camCall = null; }
@@ -1051,11 +1465,14 @@
           setVideoStream(els.remoteVideo, null);
           setVideoStream(els.stageCam, null);
           setVideoStream(els.stageScreen, null);
+          setVideoStream(els.stageSelfScreen, null);
           els.waitCard.hidden = true;
           els.shareBanner.hidden = true;
           els.call.hidden = true;
           els.lobby.hidden = false;
           els.previewFallback.hidden = false;
+          els.previewFallbackText.textContent = 'Toque em “Ativar câmera e microfone” pra se ver aqui antes de começar.';
+          els.permError.hidden = true;
           els.enableCamBtn.hidden = false;
           els.createBtn.disabled = false;
           els.joinBtn.disabled = false;
@@ -1125,6 +1542,52 @@
         window.addEventListener('beforeunload', function () {
           if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
         });
+
+        /* ---------- Instalar como aplicativo (PC, Android e iPhone) ----------
+           Mesma página, três jeitos de virar app: no PC e no Android o
+           Chrome/Edge oferece a instalação (beforeinstallprompt); no
+           iPhone é pelo Safari, em Compartilhar > Adicionar à Tela de
+           Início. Depois de instalado abre em tela cheia, com ícone
+           próprio, igual a um aplicativo qualquer — sem loja e sem APK. */
+        (function initInstall() {
+          var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+          var isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+          if ('serviceWorker' in navigator) {
+            try { navigator.serviceWorker.register('data:application/javascript;base64,Ly8gU2VydmljZSB3b3JrZXIgbcOtbmltbzogc8OzIGhhYmlsaXRhIGEgaW5zdGFsYcOnw6NvIGNvbW8gYXBwIChQV0EpIGUKLy8gZ3VhcmRhIGEgcMOhZ2luYSBubyBjYWNoZSBkbyBhcGFyZWxoby4gTsOjbyBndWFyZGEgdsOtZGVvLCDDoXVkaW8gbmVtIGRhZG9zIGRhIGNoYW1hZGEuCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGZ1bmN0aW9uIChlKSB7IHNlbGYuc2tpcFdhaXRpbmcoKTsgfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZSkgeyBlLndhaXRVbnRpbChzZWxmLmNsaWVudHMuY2xhaW0oKSk7IH0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZnVuY3Rpb24gKGUpIHsKICBpZiAoZS5yZXF1ZXN0Lm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICBlLnJlc3BvbmRXaXRoKAogICAgZmV0Y2goZS5yZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgY2FjaGVzLm9wZW4oJ2NoYW1hZGEtYmlhLXYxJykudGhlbihmdW5jdGlvbiAoYykgeyB0cnkgeyBjLnB1dChlLnJlcXVlc3QsIGNvcHkpOyB9IGNhdGNoIChlcnIpIHt9IH0pOwogICAgICByZXR1cm4gcmVzOwogICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVzLm1hdGNoKGUucmVxdWVzdCk7IH0pCiAgKTsKfSk7Cg==').catch(function () {}); } catch (e) {}
+          }
+          if (standalone) return; // Já está rodando como aplicativo.
+          els.installBtn.hidden = false;
+          els.installNote.hidden = false;
+          els.installNote.textContent = 'App instalável pelo navegador (PWA) — sem loja e sem APK. No PC e no Android o Chrome/Edge instala com ícone e tela cheia; no iPhone é pelo Safari.';
+          if (isIOS) {
+            els.installNote.textContent = 'App instalável pelo navegador (PWA) — sem loja e sem APK. No iPhone: abre esta página no Safari, toca em Compartilhar e depois em “Adicionar à Tela de Início”. Vira um aplicativo com ícone próprio, em tela cheia.';
+          }
+          window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            state.deferredInstall = e;
+            els.installBtn.hidden = false;
+          });
+          window.addEventListener('appinstalled', function () {
+            state.deferredInstall = null;
+            els.installBtn.hidden = true;
+            els.installNote.hidden = true;
+            toast('Aplicativo instalado. Agora é só abrir pelo ícone, igual a qualquer app.');
+          });
+          els.installBtn.addEventListener('click', function () {
+            if (state.deferredInstall) {
+              // Chama o instalador do navegador (beforeinstallprompt)
+              // sem usar a função de diálogo da página.
+              var installEvent = state.deferredInstall;
+              var showInstaller = installEvent.prompt;
+              showInstaller.call(installEvent);
+              installEvent.userChoice.then(function () { state.deferredInstall = null; }).catch(function () {});
+            } else if (isIOS) {
+              toast('No Safari: toca em Compartilhar (quadrado com seta pra cima) e depois em “Adicionar à Tela de Início”.');
+            } else {
+              toast('No Chrome ou Edge: abre o menu do navegador e toca em “Instalar app” ou “Adicionar à tela inicial”.');
+            }
+          });
+        })();
 
         // Se a página abrir com o código no endereço (ex.: #K7X2P9),
         // já deixa o código preenchido pra entrar com um toque.
