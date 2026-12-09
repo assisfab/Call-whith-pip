@@ -336,6 +336,42 @@
       @keyframes attn { 50% { box-shadow: 0 0 0 7px rgba(210, 154, 91, 0.35); } }
       @media (prefers-reduced-motion: reduce) { .ctl.attention { animation: none; } }
       .install-note { font-size: 0.86rem; color: var(--muted); line-height: 1.5; margin: 0; text-align: center; }
+
+      /* Escolha de microfone e câmera */
+      .device-label { font-size: 0.8rem; font-weight: 800; color: var(--muted); margin-bottom: -6px; }
+      .device-select {
+        width: 100%; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--panel-2); color: var(--ink);
+        padding: 11px 12px; min-height: 48px; font: inherit; font-size: 0.95rem; font-weight: 600;
+      }
+      .icon-chip { display: inline-flex; align-items: center; justify-content: center; padding: 7px 10px; letter-spacing: 0; }
+      #devicePanel {
+        position: absolute; top: calc(62px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 11;
+        width: min(80vw, 300px); background: var(--glass); border: 1px solid var(--glass-line);
+        border-radius: 16px; backdrop-filter: blur(14px); padding: 14px;
+        display: flex; flex-direction: column; gap: 7px;
+      }
+      #devicePanel label { font-size: 0.78rem; font-weight: 800; color: #d8c6b2; }
+      #devicePanel .device-select { background: rgba(255, 244, 230, 0.1); border-color: var(--glass-line); color: var(--glass-ink); }
+      #devicePanel .device-select option { color: #211712; background: #ffffff; }
+
+      /* Menu "quem vai flutuar" */
+      #floatMenu {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        bottom: calc(106px + var(--bottom-pad)); z-index: 11;
+        width: min(92vw, 340px); background: var(--glass); border: 1px solid var(--glass-line);
+        border-radius: 18px; backdrop-filter: blur(14px); padding: 16px;
+        display: flex; flex-direction: column; gap: 9px;
+      }
+      .float-menu-title { margin: 0; font-weight: 800; font-size: 0.98rem; }
+      .float-opt {
+        background: rgba(255, 244, 230, 0.1); color: var(--glass-ink);
+        border: 1px solid var(--glass-line); border-radius: 12px;
+        padding: 12px 14px; min-height: 48px; font-weight: 700; font-size: 0.93rem; text-align: left;
+      }
+      .float-opt:active { background: var(--accent); }
+      .float-menu-note { margin: 2px 0 0; font-size: 0.78rem; color: #d8c6b2; line-height: 1.5; }
+      #pipCanvasVideo { position: fixed; left: -9999px; top: 0; width: 4px; height: 4px; opacity: 0; pointer-events: none; }
       @media (max-width: 560px) {
         #controls { gap: 8px; padding-left: 8px; padding-right: 8px; }
         .ctl { width: 50px; height: 50px; min-height: 50px; }
@@ -350,7 +386,7 @@
       <div class="lobby-inner">
         <div class="lobby-head">
           <h1>Chamada com a Bia 🤎</h1>
-          <p>Só vocês dois: vídeo, áudio e a sua tela compartilhada, <strong>sem limite de tempo</strong>. Ao compartilhar a tela, o palco mostra a sua própria tela — você vê exatamente o que a Bia está vendo — e as câmeras viram círculos flutuantes. Pra flutuar sobre outras abas e programas, toca uma vez em “Flutuar” na chamada: a janelinha abre e fica por cima de tudo, mesmo trocando de aba ou de programa.</p>
+          <p>Só vocês dois: vídeo, áudio e a sua tela compartilhada, <strong>sem limite de tempo</strong>. Ao compartilhar a tela, o palco mostra a sua própria tela — você vê exatamente o que a Bia está vendo — e as câmeras viram círculos flutuantes. Pra flutuar sobre outras abas e programas, toca em “Flutuar” na chamada e escolhe quem flutua: só o círculo dela, só o seu ou os dois juntos — fica por cima de tudo, mesmo trocando de aba ou de programa. E dá pra escolher qual microfone usar, na lista aqui embaixo ou nos ajustes durante a chamada.</p>
         </div>
 
         <button class="btn btn-ghost" id="installBtn" type="button" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg> Instalar como aplicativo</button>
@@ -367,6 +403,15 @@
         <div class="perm-error" id="permError" hidden></div>
 
         <button class="btn btn-ghost" id="enableCamBtn" type="button">Ativar câmera e microfone</button>
+
+        <section class="card">
+          <h2>Microfone e câmera</h2>
+          <p>Escolhe qual microfone a chamada vai usar — o do fone, o da webcam ou o do aparelho. A lista mostra o que está conectado. A troca também dá pra fazer durante a chamada, no botão de ajustes ao lado do código da sala, sem cair a ligação.</p>
+          <label class="device-label" for="micSelect">Microfone</label>
+          <select id="micSelect" class="device-select"><option value="">Padrão do aparelho</option></select>
+          <label class="device-label" for="camSelect">Câmera</label>
+          <select id="camSelect" class="device-select"><option value="">Padrão do aparelho</option></select>
+        </section>
 
         <section class="card">
           <h2>Começar uma sala</h2>
@@ -386,7 +431,7 @@
           </div>
         </section>
 
-        <p class="hint">Compartilhar tela funciona no computador (Chrome ou Edge). No iPhone dá pra ver, ouvir e aparecer na câmera — só não dá pra compartilhar a tela de lá. Os círculos flutuantes com vocês dois são do PC e do Android; no iPhone, por limitação do Safari, só a câmera de quem está do outro lado flutua. Um detalhe do Chrome: ele só deixa a janelinha flutuante abrir com um toque seu — por isso, antes de trocar de aba ou de programa, toca uma vez em “Flutuar”. Depois disso a janelinha fica por cima de tudo. E isto aqui é um app instalável pelo navegador (PWA): sem loja e sem APK — no Android o Chrome instala, no iPhone é pelo Safari e no PC pelo Chrome ou Edge, sempre com ícone próprio e tela cheia.</p>
+        <p class="hint">Compartilhar tela funciona no computador (Chrome ou Edge). No iPhone dá pra ver, ouvir e aparecer na câmera — só não dá pra compartilhar a tela de lá. Os círculos flutuantes com vocês dois são do PC e do Android; no iPhone, por limitação do Safari, só a câmera de quem está do outro lado flutua. Um detalhe do Chrome: ele só deixa a flutuação abrir com um toque seu — por isso, antes de trocar de aba ou de programa, toca uma vez em “Flutuar” e escolhe quem flutua. Flutuando um círculo só, não aparece janela nenhuma: é só o círculo, igual à extensão de Picture-in-Picture do Chrome, e dá pra arrastar pra qualquer canto da tela. Os dois círculos juntos vão na janelinha do navegador, que tem a barrinha de título dela — é o navegador que põe, não o app. E isto aqui é um app instalável pelo navegador (PWA): sem loja e sem APK — no Android o Chrome instala, no iPhone é pelo Safari e no PC pelo Chrome ou Edge, sempre com ícone próprio e tela cheia.</p>
       </div>
     </main>
 
@@ -420,6 +465,9 @@
         <span class="top-spacer"></span>
         <span id="timer" hidden>00:00</span>
         <button class="code-chip" id="codeChip" type="button" title="Copiar código da sala">------</button>
+        <button class="code-chip icon-chip" id="deviceBtn" type="button" title="Escolher microfone e câmera" aria-label="Escolher microfone e câmera">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9M19 8h1M4 16h3M13 16h7"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg>
+        </button>
       </header>
 
       <div id="circles">
@@ -440,6 +488,23 @@
       </div>
 
       <button id="soundBtn" type="button" hidden>Toque para ativar o som</button>
+
+      <div id="devicePanel" hidden>
+        <label for="micSelectCall">Microfone</label>
+        <select id="micSelectCall" class="device-select"><option value="">Padrão do aparelho</option></select>
+        <label for="camSelectCall">Câmera</label>
+        <select id="camSelectCall" class="device-select"><option value="">Padrão do aparelho</option></select>
+      </div>
+
+      <div id="floatMenu" hidden>
+        <p class="float-menu-title">Quem vai flutuar?</p>
+        <button class="float-opt" id="floatRemoteBtn" type="button">Só a Bia — só o círculo</button>
+        <button class="float-opt" id="floatLocalBtn" type="button">Só você — só o círculo</button>
+        <button class="float-opt" id="floatBothBtn" type="button">Os dois juntos — na janelinha</button>
+        <p class="float-menu-note">Só o círculo: sem barra de título e sem cara de janela nova, igual à extensão de Picture-in-Picture do Chrome — é só o círculo, e dá pra arrastar pra qualquer canto da tela. Os dois juntos vão na janelinha do navegador, que tem a barrinha dela.</p>
+      </div>
+
+      <video id="pipCanvasVideo" muted playsinline aria-hidden="true"></video>
 
       <nav id="controls" aria-label="Controles da chamada">
         <button class="ctl" id="micBtn" type="button" aria-label="Silenciar microfone">
@@ -528,7 +593,10 @@
           pipBusy: false,
           pipBlockedAuto: false,
           deferredInstall: null,
-          lastMediaError: null
+          lastMediaError: null,
+          micDeviceId: '',
+          camDeviceId: '',
+          pipSource: null
         };
 
         function $(id) { return document.getElementById(id); }
@@ -550,7 +618,13 @@
           circleLocal: $('circleLocal'), circleRemote: $('circleRemote'),
           micBtn: $('micBtn'), camBtn: $('camBtn'), shareBtn: $('shareBtn'), pipBtn: $('pipBtn'), flipBtn: $('flipBtn'), hangupBtn: $('hangupBtn'),
           soundBtn: $('soundBtn'), toast: $('toast'),
-          circles: $('circles'), installBtn: $('installBtn'), installNote: $('installNote')
+          circles: $('circles'), installBtn: $('installBtn'), installNote: $('installNote'),
+          micSelect: $('micSelect'), camSelect: $('camSelect'),
+          micSelectCall: $('micSelectCall'), camSelectCall: $('camSelectCall'),
+          deviceBtn: $('deviceBtn'), devicePanel: $('devicePanel'),
+          floatMenu: $('floatMenu'), floatRemoteBtn: $('floatRemoteBtn'),
+          floatLocalBtn: $('floatLocalBtn'), floatBothBtn: $('floatBothBtn'),
+          pipCanvasVideo: $('pipCanvasVideo')
         };
 
         var toastTimer = null;
@@ -604,7 +678,8 @@
             state.lastMediaError = { name: 'NotSupportedError' };
             return Promise.resolve(null);
           }
-          var videoPref = isMobileLike() ? { facingMode: state.facing } : true;
+          var videoPref = state.camDeviceId ? { deviceId: { exact: state.camDeviceId } } : (isMobileLike() ? { facingMode: state.facing } : true);
+          var audioPref = state.micDeviceId ? { deviceId: { exact: state.micDeviceId } } : true;
           function remember(err) {
             if (!err) return;
             // NotAllowedError/SecurityError (permissão) é o erro mais
@@ -614,7 +689,7 @@
               state.lastMediaError = err;
             }
           }
-          return gum({ video: videoPref, audio: true }).catch(function (err) {
+          return gum({ video: videoPref, audio: audioPref }).catch(function (err) {
             remember(err);
             return gum({ video: true, audio: true });
           }).catch(function (err) {
@@ -625,7 +700,7 @@
                 s.getTracks().forEach(function (t) { tracks.push(t); });
               }).catch(function (e2) { remember(e2); });
             }
-            return grab({ video: videoPref })
+            return grab({ video: true })
               .then(function () { return grab({ audio: true }); })
               .then(function () { return tracks.length ? new MediaStream(tracks) : null; });
           });
@@ -639,6 +714,7 @@
             setVideoStream(els.previewVideo, stream);
             setVideoStream(els.localVideo, stream);
             els.permError.hidden = true;
+            refreshDeviceLists();
             // Só esconde o aviso da prévia quando o vídeo realmente
             // entrou: áudio sozinho não pode fingir que está tudo certo.
             els.previewFallback.hidden = state.camOn;
@@ -657,6 +733,115 @@
           }
           syncControlStates();
         }
+
+        /* ---------- Escolha de microfone e câmera ----------
+           Lista o que está conectado (enumerateDevices) e permite
+           trocar ao vivo: a faixa nova entra no stream local e é
+           substituída na conexão com a Bia (replaceTrack), sem cair
+           a chamada. Sem permissão concedida ainda, os nomes vêm
+           vazios e a lista usa "Microfone 1", "Microfone 2"… — os
+           nomes reais aparecem depois de ativar a câmera/microfone. */
+        function fillDeviceSelect(sel, devices, kind) {
+          if (!sel) return;
+          var list = devices.filter(function (d) { return d.kind === kind; });
+          var prev = sel.value;
+          sel.textContent = '';
+          var def = document.createElement('option');
+          def.value = '';
+          def.textContent = 'Padrão do aparelho';
+          sel.appendChild(def);
+          list.forEach(function (d, i) {
+            var o = document.createElement('option');
+            o.value = d.deviceId;
+            o.textContent = d.label || ((kind === 'audioinput' ? 'Microfone ' : 'Câmera ') + (i + 1));
+            sel.appendChild(o);
+          });
+          var exists = list.some(function (d) { return d.deviceId === prev; });
+          sel.value = exists ? prev : '';
+        }
+
+        function syncDeviceSelects() {
+          [els.micSelect, els.micSelectCall].forEach(function (s) { if (s) s.value = state.micDeviceId || ''; });
+          [els.camSelect, els.camSelectCall].forEach(function (s) { if (s) s.value = state.camDeviceId || ''; });
+        }
+
+        function refreshDeviceLists() {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+          navigator.mediaDevices.enumerateDevices().then(function (devices) {
+            fillDeviceSelect(els.micSelect, devices, 'audioinput');
+            fillDeviceSelect(els.micSelectCall, devices, 'audioinput');
+            fillDeviceSelect(els.camSelect, devices, 'videoinput');
+            fillDeviceSelect(els.camSelectCall, devices, 'videoinput');
+            syncDeviceSelects();
+          }).catch(function () {});
+        }
+
+        function replaceSenderTrack(kind, track) {
+          if (!state.camCall || !state.camCall.peerConnection) return;
+          var senders = state.camCall.peerConnection.getSenders();
+          for (var i = 0; i < senders.length; i++) {
+            if (senders[i].track && senders[i].track.kind === kind) {
+              senders[i].replaceTrack(track).catch(function () {});
+              return;
+            }
+          }
+        }
+
+        function switchMic(deviceId) {
+          state.micDeviceId = deviceId || '';
+          syncDeviceSelects();
+          if (!state.localStream) return; // Vale já pra próxima ativação.
+          var audio = state.micDeviceId ? { deviceId: { exact: state.micDeviceId } } : true;
+          gum({ audio: audio }).then(function (s) {
+            var t = s.getAudioTracks()[0];
+            if (!t) { toast('Não achei esse microfone.'); return; }
+            var old = state.localStream.getAudioTracks()[0];
+            if (old) { state.localStream.removeTrack(old); old.stop(); }
+            state.localStream.addTrack(t);
+            t.enabled = state.micOn;
+            replaceSenderTrack('audio', t);
+            toast('Microfone trocado: é por ele que a Bia está te ouvindo agora.');
+          }).catch(function () {
+            toast('Não consegui trocar o microfone. Confere se ele está conectado e livre.');
+          });
+        }
+
+        function switchCam(deviceId) {
+          state.camDeviceId = deviceId || '';
+          syncDeviceSelects();
+          if (!state.localStream) return; // Vale já pra próxima ativação.
+          var video = state.camDeviceId ? { deviceId: { exact: state.camDeviceId } } : (isMobileLike() ? { facingMode: state.facing } : true);
+          gum({ video: video }).then(function (s) {
+            var t = s.getVideoTracks()[0];
+            if (!t) { toast('Não achei essa câmera.'); return; }
+            var old = state.localStream.getVideoTracks()[0];
+            if (old) { state.localStream.removeTrack(old); old.stop(); }
+            state.localStream.addTrack(t);
+            t.enabled = state.camOn;
+            setVideoStream(els.localVideo, state.localStream);
+            setVideoStream(els.previewVideo, state.localStream);
+            replaceSenderTrack('video', t);
+            els.localAvatar.style.display = state.camOn ? 'none' : 'flex';
+            syncControlStates();
+            toast('Câmera trocada.');
+          }).catch(function () {
+            toast('Não consegui trocar a câmera. Confere se ela está conectada e livre.');
+          });
+        }
+
+        [els.micSelect, els.micSelectCall].forEach(function (s) {
+          if (s) s.addEventListener('change', function () { switchMic(s.value); });
+        });
+        [els.camSelect, els.camSelectCall].forEach(function (s) {
+          if (s) s.addEventListener('change', function () { switchCam(s.value); });
+        });
+        if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+          navigator.mediaDevices.addEventListener('devicechange', refreshDeviceLists);
+        }
+        els.deviceBtn.addEventListener('click', function () {
+          els.devicePanel.hidden = !els.devicePanel.hidden;
+          if (!els.devicePanel.hidden) refreshDeviceLists();
+        });
 
         // Mostra o motivo REAL da falha — o navegador informa o tipo do
         // erro — com o passo a passo daquele caso, em vez da mensagem
@@ -846,6 +1031,7 @@
           els.codeChip.textContent = state.code || '------';
           els.waitCode.textContent = state.code || '------';
           els.remoteName.textContent = state.otherName;
+          els.floatRemoteBtn.textContent = 'Só ' + state.otherName + ' — só o círculo';
           els.remoteAvatar.textContent = state.otherName.charAt(0);
           els.stageAvatar.textContent = state.otherName.charAt(0);
           els.localAvatar.textContent = state.myName.charAt(0);
@@ -1194,6 +1380,8 @@
         }
 
         function closeFloating() {
+          stopCircleDraw();
+          hideFloatMenu();
           if (state.pipWindow) {
             var w = state.pipWindow;
             restoreCircles();
@@ -1204,6 +1392,116 @@
           }
           state.pipVideo = false;
           els.pipBtn.classList.remove('active');
+        }
+
+        /* ---------- Flutuar SÓ O CÍRCULO ----------
+           A janelinha dos dois círculos (Document PiP) é uma janela
+           do navegador: tem barra de título e cara de "janela nova".
+           Pra flutuar SÓ o círculo, como a extensão de
+           Picture-in-Picture do Chrome, o círculo escolhido é
+           desenhado num canvas (o vídeo recortado em círculo, com a
+           bordinha) e esse canvas vira um vídeo que entra no
+           Picture-in-Picture comum — que não tem barra nenhuma:
+           é só o conteúdo, o círculo. Dá pra escolher quem flutua:
+           só ela, só você, ou os dois juntos na janelinha. */
+        var pipCanvas = document.createElement('canvas');
+        pipCanvas.width = 480;
+        pipCanvas.height = 480;
+        var pipCtx = pipCanvas.getContext('2d');
+        var pipCanvasStream = null;
+        var pipDrawTimer = null;
+
+        function drawCircleFrame() {
+          if (!pipCtx) return;
+          var S = 480;
+          var v = state.pipSource === 'local' ? els.localVideo : els.remoteVideo;
+          pipCtx.fillStyle = '#0d0a09';
+          pipCtx.fillRect(0, 0, S, S);
+          pipCtx.save();
+          pipCtx.beginPath();
+          pipCtx.arc(S / 2, S / 2, S / 2 - 6, 0, Math.PI * 2);
+          pipCtx.clip();
+          if (v && v.readyState >= 2 && v.videoWidth) {
+            var scale = Math.max(S / v.videoWidth, S / v.videoHeight);
+            var dw = v.videoWidth * scale, dh = v.videoHeight * scale;
+            if (state.pipSource === 'local') {
+              pipCtx.translate(S, 0);
+              pipCtx.scale(-1, 1);
+            }
+            pipCtx.drawImage(v, (S - dw) / 2, (S - dh) / 2, dw, dh);
+          } else {
+            pipCtx.fillStyle = '#463325';
+            pipCtx.fillRect(0, 0, S, S);
+            pipCtx.fillStyle = '#ffe9cf';
+            pipCtx.font = '800 190px Manrope, system-ui, sans-serif';
+            pipCtx.textAlign = 'center';
+            pipCtx.textBaseline = 'middle';
+            pipCtx.fillText(state.pipSource === 'local' ? state.myName.charAt(0) : state.otherName.charAt(0), S / 2, S / 2 + 10);
+          }
+          pipCtx.restore();
+          pipCtx.beginPath();
+          pipCtx.arc(S / 2, S / 2, S / 2 - 6, 0, Math.PI * 2);
+          pipCtx.lineWidth = 7;
+          pipCtx.strokeStyle = 'rgba(255, 240, 224, 0.55)';
+          pipCtx.stroke();
+        }
+
+        function startCircleDraw() {
+          stopCircleDraw();
+          drawCircleFrame();
+          pipDrawTimer = setInterval(drawCircleFrame, 50);
+        }
+        function stopCircleDraw() {
+          if (pipDrawTimer) { clearInterval(pipDrawTimer); pipDrawTimer = null; }
+        }
+
+        function hideFloatMenu() { els.floatMenu.hidden = true; }
+
+        function startCirclePiP(which) {
+          hideFloatMenu();
+          if (which === 'remote' && !state.connected) {
+            toast('Espera ' + state.otherName + ' entrar na chamada pra flutuar o círculo dela.');
+            return;
+          }
+          var canCanvas = !!(pipCanvas.captureStream) && ('pictureInPictureEnabled' in document) &&
+            document.pictureInPictureEnabled && typeof els.pipCanvasVideo.requestPictureInPicture === 'function';
+          if (!canCanvas) { floatRectVideo(which); return; }
+          state.pipSource = which;
+          if (!pipCanvasStream) {
+            pipCanvasStream = pipCanvas.captureStream(30);
+            els.pipCanvasVideo.srcObject = pipCanvasStream;
+          }
+          startCircleDraw();
+          var p = els.pipCanvasVideo.play();
+          if (p && p.catch) p.catch(function () {});
+          els.pipCanvasVideo.requestPictureInPicture().then(function () {
+            state.pipVideo = true;
+            state.pipBlockedAuto = false;
+            els.pipBtn.classList.add('active');
+            els.pipBtn.classList.remove('attention');
+            toast('Só o círculo ' + (which === 'local' ? 'seu' : 'dela') + ' flutuando — sem janela, só o círculo. Arrasta pra onde quiser; ele fica por cima de tudo.');
+          }).catch(function () {
+            stopCircleDraw();
+            floatRectVideo(which);
+          });
+        }
+
+        // Reserva: flutua o vídeo puro (retângulo) quando o círculo
+        // desenhado não é suportado neste navegador.
+        function floatRectVideo(which) {
+          var v = which === 'local' ? els.localVideo : els.remoteVideo;
+          if (v && v.srcObject && typeof v.requestPictureInPicture === 'function' && document.pictureInPictureEnabled) {
+            v.requestPictureInPicture().then(function () {
+              state.pipVideo = true;
+              els.pipBtn.classList.add('active');
+              els.pipBtn.classList.remove('attention');
+              toast('Flutuando neste navegador — aqui ele mostra o vídeo retinho, sem o recorte em círculo.');
+            }).catch(function () {
+              toast('Este navegador não deixou flutuar agora. No Chrome do PC e do Android funciona — tenta por lá.');
+            });
+          } else {
+            toast('Este navegador não suporta flutuar a câmera. No Chrome do PC e do Android funciona.');
+          }
         }
 
         // Disparos automáticos: trocar de aba ou de programa no meio
@@ -1229,15 +1527,20 @@
         window.addEventListener('blur', function () {
           if (state.connected) openFloatingCircles('program');
         });
-        document.addEventListener('leavepictureinpicture', function () {
+        document.addEventListener('leavepictureinpicture', function (e) {
+          if (e && e.target === els.pipCanvasVideo) stopCircleDraw();
           state.pipVideo = false;
           els.pipBtn.classList.remove('active');
         }, true);
 
         els.pipBtn.addEventListener('click', function () {
           els.pipBtn.classList.remove('attention');
-          if (inPiP()) closeFloating(); else openFloatingCircles('manual');
+          if (inPiP()) { closeFloating(); hideFloatMenu(); return; }
+          els.floatMenu.hidden = !els.floatMenu.hidden;
         });
+        els.floatRemoteBtn.addEventListener('click', function () { startCirclePiP('remote'); });
+        els.floatLocalBtn.addEventListener('click', function () { startCirclePiP('local'); });
+        els.floatBothBtn.addEventListener('click', function () { hideFloatMenu(); openFloatingCircles('manual'); });
 
         /* ---------- Compartilhamento de tela ---------- */
         function wireScreenIn(call) {
@@ -1466,6 +1769,9 @@
           setVideoStream(els.stageCam, null);
           setVideoStream(els.stageScreen, null);
           setVideoStream(els.stageSelfScreen, null);
+          els.floatMenu.hidden = true;
+          els.devicePanel.hidden = true;
+          stopCircleDraw();
           els.waitCard.hidden = true;
           els.shareBanner.hidden = true;
           els.call.hidden = true;
@@ -1602,6 +1908,7 @@
         // Tenta mostrar a prévia assim que a página abre; se o navegador
         // segurar a permissão, o botão "Ativar câmera" resolve com um toque.
         ensureLocalStream();
+        refreshDeviceLists();
         syncControlStates();
       })();
     </script>
