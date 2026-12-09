@@ -322,7 +322,9 @@
       }
       #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-      /* Círculos dentro da janelinha flutuante (Picture-in-Picture) */
+      /* Vídeos dentro da janelinha flutuante (Picture-in-Picture):
+         no PiP não tem círculo — o vídeo vai enquadrado, retangular,
+         pequeno mas visível. Os círculos só existem dentro da aba. */
       #circles.in-pip {
         position: static; display: flex; gap: 14px; align-items: center; justify-content: center;
         width: 100%; height: 100%; min-height: 100dvh; pointer-events: auto;
@@ -331,8 +333,9 @@
       #circles.in-pip .cam-circle {
         position: relative !important; left: auto !important; top: auto !important;
         right: auto !important; bottom: auto !important; flex: 0 0 auto;
-        width: 84px; height: 84px;
+        width: 150px; height: 112px; border-radius: 12px; border-width: 2px;
       }
+      #circles.in-pip .cam-circle .disc { border-radius: 10px; }
       .ctl.attention { animation: attn 1.1s ease-in-out infinite; border-color: var(--accent); }
       @keyframes attn { 50% { box-shadow: 0 0 0 7px rgba(210, 154, 91, 0.35); } }
       @media (prefers-reduced-motion: reduce) { .ctl.attention { animation: none; } }
@@ -346,6 +349,8 @@
         padding: 11px 12px; min-height: 48px; font: inherit; font-size: 0.95rem; font-weight: 600;
       }
       .icon-chip { display: inline-flex; align-items: center; justify-content: center; padding: 7px 10px; letter-spacing: 0; }
+      #deviceBtn { gap: 7px; padding: 7px 13px; }
+      @media (max-width: 480px) { #deviceBtn .device-btn-label { display: none; } #deviceBtn { padding: 7px 10px; } }
       #devicePanel {
         position: absolute; top: calc(62px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 11;
         width: min(80vw, 300px); background: var(--glass); border: 1px solid var(--glass-line);
@@ -387,7 +392,7 @@
       <div class="lobby-inner">
         <div class="lobby-head">
           <h1>Chamada com a Bia 🤎</h1>
-          <p>Só vocês dois: vídeo, áudio e a sua tela compartilhada, <strong>sem limite de tempo</strong>. Ao compartilhar a tela, o palco mostra a sua própria tela — você vê exatamente o que a Bia está vendo — e as câmeras viram círculos flutuantes. Pra flutuar sobre outras abas e programas, toca em “Flutuar” na chamada e escolhe quem flutua: só o círculo dela, só o seu ou os dois juntos — fica por cima de tudo, mesmo trocando de aba ou de programa. E dá pra escolher qual microfone usar, na lista aqui embaixo ou nos ajustes durante a chamada.</p>
+          <p>Só vocês dois: vídeo, áudio e a sua tela compartilhada, <strong>sem limite de tempo</strong>. Ao compartilhar a tela, o palco mostra a sua própria tela — você vê exatamente o que a Bia está vendo — e as câmeras viram círculos flutuantes. Pra flutuar sobre outras abas e programas, toca em “Flutuar” na chamada e escolhe quem flutua: só ela, só você ou os dois juntos — fica por cima de tudo, mesmo trocando de aba ou de programa. Na janelinha flutuante o vídeo vai enquadrado, retangular e pequeno, sem o círculo — o círculo é só dentro da aba. E dá pra escolher qual microfone usar, na lista aqui embaixo ou nos ajustes durante a chamada.</p>
         </div>
 
         <button class="btn btn-ghost" id="installBtn" type="button" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg> Instalar como aplicativo</button>
@@ -407,7 +412,7 @@
 
         <section class="card">
           <h2>Microfone e câmera</h2>
-          <p>Escolhe qual microfone a chamada vai usar — o do fone, o da webcam ou o do aparelho. A lista mostra o que está conectado. A troca também dá pra fazer durante a chamada, no botão de ajustes ao lado do código da sala, sem cair a ligação.</p>
+          <p>Escolhe qual microfone a chamada vai usar — o do fone, o da webcam ou o do aparelho. A lista mostra o que está conectado. A troca também dá pra fazer durante a chamada, a qualquer momento, no botão “Aparelhos” ao lado do código da sala — troca ao vivo, sem cair a ligação.</p>
           <label class="device-label" for="micSelect">Microfone</label>
           <select id="micSelect" class="device-select"><option value="">Padrão do aparelho</option></select>
           <label class="device-label" for="camSelect">Câmera</label>
@@ -432,7 +437,7 @@
           </div>
         </section>
 
-        <p class="hint">Compartilhar tela funciona no computador (Chrome ou Edge). No iPhone dá pra ver, ouvir e aparecer na câmera — só não dá pra compartilhar a tela de lá. Os círculos flutuantes com vocês dois são do PC e do Android; no iPhone, por limitação do Safari, só a câmera de quem está do outro lado flutua. Um detalhe do Chrome: ele só deixa a flutuação abrir com um toque seu — por isso, antes de trocar de aba ou de programa, toca uma vez em “Flutuar” e escolhe quem flutua. Flutuando um círculo só, ele abre pequeno: um quadradinho discreto com o círculo dentro e o resto escuro — o Chrome não deixa a janelinha flutuante ser circular nem transparente, então o círculo precisa ir dentro desse quadradinho, mas o tamanho total é pequeno, e dá pra arrastar pra qualquer canto da tela e puxar a borda se quiser maior. Os dois círculos juntos vão na janelinha do navegador, que tem a barrinha de título dela — é o navegador que põe, não o app — e ela também abre pequena. E isto aqui é um app instalável pelo navegador (PWA): sem loja e sem APK — no Android o Chrome instala, no iPhone é pelo Safari e no PC pelo Chrome ou Edge, sempre com ícone próprio e tela cheia.</p>
+        <p class="hint">Compartilhar tela funciona no computador (Chrome ou Edge). No iPhone dá pra ver, ouvir e aparecer na câmera — só não dá pra compartilhar a tela de lá. A flutuação com vocês dois é do PC e do Android; no iPhone, por limitação do Safari, só a câmera de quem está do outro lado flutua. Um detalhe do Chrome: ele só deixa a flutuação abrir com um toque seu — por isso, antes de trocar de aba ou de programa, toca uma vez em “Flutuar” e escolhe quem flutua. Flutuando, o vídeo vai enquadrado, retangular e pequeno — sem círculo, que só existe dentro da aba — num tamanho que dá pra ver bem sem tampar o que você está olhando junto com a Bia. Dá pra arrastar a janelinha pra qualquer canto da tela e puxar a borda se quiser maior ou menor. Os dois juntos vão na janelinha do navegador, que tem a barrinha de título dela — é o navegador que põe, não o app — e ela também abre pequena, com os dois vídeos enquadrados lado a lado. E isto aqui é um app instalável pelo navegador (PWA): sem loja e sem APK — no Android o Chrome instala, no iPhone é pelo Safari e no PC pelo Chrome ou Edge, sempre com ícone próprio e tela cheia.</p>
       </div>
     </main>
 
@@ -468,6 +473,7 @@
         <button class="code-chip" id="codeChip" type="button" title="Copiar código da sala">------</button>
         <button class="code-chip icon-chip" id="deviceBtn" type="button" title="Escolher microfone e câmera" aria-label="Escolher microfone e câmera">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9M19 8h1M4 16h3M13 16h7"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg>
+          <span class="device-btn-label">Aparelhos</span>
         </button>
       </header>
 
@@ -499,10 +505,10 @@
 
       <div id="floatMenu" hidden>
         <p class="float-menu-title">Quem vai flutuar?</p>
-        <button class="float-opt" id="floatRemoteBtn" type="button">Só a Bia — só o círculo</button>
-        <button class="float-opt" id="floatLocalBtn" type="button">Só você — só o círculo</button>
+        <button class="float-opt" id="floatRemoteBtn" type="button">Só a Bia</button>
+        <button class="float-opt" id="floatLocalBtn" type="button">Só você</button>
         <button class="float-opt" id="floatBothBtn" type="button">Os dois juntos — na janelinha</button>
-        <p class="float-menu-note">Só o círculo: o Chrome não deixa a janelinha flutuante ser circular nem transparente, então o círculo vai dentro de um quadradinho pequeno, com o resto escuro — e ele já abre pequeno, discreto no canto da tela. Dá pra arrastar pra qualquer canto e puxar a borda da janelinha se quiser maior. Os dois juntos vão na janelinha do navegador, que tem a barrinha dela e também abre pequena.</p>
+        <p class="float-menu-note">Na janelinha flutuante o vídeo vai enquadrado, retangular e pequeno — sem o círculo, que fica só dentro da aba. Pequeno o bastante pra não atrapalhar o que você está vendo junto com ela, e dá pra arrastar pra qualquer canto e puxar a borda se quiser maior ou menor. Os dois juntos vão na janelinha do navegador, que tem a barrinha dela e também abre pequena.</p>
       </div>
 
       <video id="pipCanvasVideo" muted playsinline aria-hidden="true"></video>
@@ -779,13 +785,20 @@
 
         function replaceSenderTrack(kind, track) {
           if (!state.camCall || !state.camCall.peerConnection) return;
-          var senders = state.camCall.peerConnection.getSenders();
+          var pc = state.camCall.peerConnection;
+          var senders = pc.getSenders();
           for (var i = 0; i < senders.length; i++) {
             if (senders[i].track && senders[i].track.kind === kind) {
               senders[i].replaceTrack(track).catch(function () {});
               return;
             }
           }
+          // A chamada começou sem faixa desse tipo (ex.: entrou sem
+          // microfone e escolheu um no meio da chamada): não existe
+          // sender pra substituir, então a faixa nova é ADICIONADA à
+          // conexão e a renegociação leva ela pro outro lado — a
+          // ligação não cai.
+          try { pc.addTrack(track, state.localStream); } catch (e) {}
         }
 
         function switchMic(deviceId) {
@@ -801,7 +814,7 @@
             state.localStream.addTrack(t);
             t.enabled = state.micOn;
             replaceSenderTrack('audio', t);
-            toast('Microfone trocado: é por ele que a Bia está te ouvindo agora.');
+            toast('Microfone trocado: é por ele que ' + state.otherName + ' está te ouvindo agora.');
           }).catch(function () {
             toast('Não consegui trocar o microfone. Confere se ele está conectado e livre.');
           });
@@ -1032,7 +1045,7 @@
           els.codeChip.textContent = state.code || '------';
           els.waitCode.textContent = state.code || '------';
           els.remoteName.textContent = state.otherName;
-          els.floatRemoteBtn.textContent = 'Só ' + state.otherName + ' — só o círculo';
+          els.floatRemoteBtn.textContent = 'Só ' + state.otherName;
           els.remoteAvatar.textContent = state.otherName.charAt(0);
           els.stageAvatar.textContent = state.otherName.charAt(0);
           els.localAvatar.textContent = state.myName.charAt(0);
@@ -1285,11 +1298,12 @@
 
         /* ---------- Picture-in-Picture AUTOMÁTICO (flutuar) ----------
            Sem extensão e sem botão: ao compartilhar a tela, ao receber
-           uma tela ou ao trocar de aba/programa, os dois círculos das
-           câmeras viram uma janelinha flutuante que fica por cima de
-           tudo e pode ser arrastada pra qualquer canto da tela.
+           uma tela ou ao trocar de aba/programa, as câmeras viram uma
+           janelinha flutuante que fica por cima de tudo e pode ser
+           arrastada pra qualquer canto da tela — nela, os vídeos vão
+           enquadrados e retangulares, sem o círculo da aba.
            Caminho 1 (Chrome/Edge no PC e Android): Document
-           Picture-in-Picture, que leva os DOIS círculos juntos.
+           Picture-in-Picture, que leva os DOIS vídeos juntos.
            Caminho 2 (iPhone/Safari e outros): Picture-in-Picture do
            próprio vídeo da Bia. Se o navegador bloquear a abertura
            automática (ele às vezes exige um toque), o botão Flutuar
@@ -1330,7 +1344,7 @@
             }
             return false;
           }
-          // Caminho reserva: se a janelinha com os dois círculos for
+          // Caminho reserva: se a janelinha com os dois vídeos for
           // recusada, tenta flutuar pelo menos o vídeo da Bia, que é
           // uma janela do próprio navegador e também fica por cima de
           // outras abas e programas.
@@ -1343,14 +1357,14 @@
                 state.pipBlockedAuto = false;
                 els.pipBtn.classList.add('active');
                 els.pipBtn.classList.remove('attention');
-                toast('Só a câmera de ' + state.otherName + ' flutua neste navegador — arrasta a janelinha pra onde quiser, ela fica por cima de tudo. Os dois círculos juntos flutuam pelo botão Flutuar no Chrome do PC e do Android.');
+                toast('Só a câmera de ' + state.otherName + ' flutua neste navegador — vídeo enquadrado e pequeno; arrasta a janelinha pra onde quiser, ela fica por cima de tudo. Os dois juntos flutuam pelo botão Flutuar no Chrome do PC e do Android.');
                 return true;
               }).catch(fail);
             }
             return Promise.resolve(fail());
           }
           if (docPiPAvailable()) {
-            return window.documentPictureInPicture.requestWindow({ width: 252, height: 140 }).then(function (pipWin) {
+            return window.documentPictureInPicture.requestWindow({ width: 356, height: 172 }).then(function (pipWin) {
               state.pipBusy = false;
               state.pipWindow = pipWin;
               state.pipBlockedAuto = false;
@@ -1381,7 +1395,7 @@
         }
 
         function closeFloating() {
-          stopCircleDraw();
+          stopPipDraw();
           hideFloatMenu();
           if (state.pipWindow) {
             var w = state.pipWindow;
@@ -1395,82 +1409,72 @@
           els.pipBtn.classList.remove('active');
         }
 
-        /* ---------- Flutuar SÓ O CÍRCULO ----------
-           A janelinha dos dois círculos (Document PiP) é uma janela
+        /* ---------- Flutuar UMA PESSOA SÓ ----------
+           A janelinha dos dois juntos (Document PiP) é uma janela
            do navegador: tem barra de título e cara de "janela nova".
-           Pra flutuar SÓ o círculo, como a extensão de
-           Picture-in-Picture do Chrome, o círculo escolhido é
-           desenhado num canvas (o vídeo recortado em círculo, com a
-           bordinha) e esse canvas vira um vídeo que entra no
-           Picture-in-Picture comum — que não tem barra nenhuma:
-           é só o conteúdo, o círculo. Dá pra escolher quem flutua:
+           Pra flutuar UMA pessoa só, como a extensão de
+           Picture-in-Picture do Chrome, o vídeo escolhido é
+           desenhado num canvas — enquadrado, retangular, preenchendo
+           o quadro inteiro, SEM o recorte em círculo (o círculo é
+           só dentro da aba) — e esse canvas vira um vídeo que entra
+           no Picture-in-Picture comum, que não tem barra nenhuma:
+           é só o vídeo enquadrado. Dá pra escolher quem flutua:
            só ela, só você, ou os dois juntos na janelinha.
-           O Chrome NÃO deixa a janela do PiP ser circular nem
-           transparente: o círculo vai dentro de um quadradinho com
-           o resto escuro. O tamanho com que a janelinha ABRE é
-           proporcional ao tamanho do vídeo — por isso o canvas é
-           pequeno (200×200): a janelinha nasce pequena, um
-           quadradinho discreto no canto, e quem quiser maior
-           arrasta o canto dela pra aumentar. */
+           O tamanho com que a janelinha ABRE é proporcional ao
+           tamanho do vídeo — por isso o canvas é 320×240: a
+           janelinha nasce pequena, mas não minúscula, sem tampar
+           o conteúdo que está sendo visto junto; quem quiser maior
+           ou menor arrasta o canto dela. */
         var pipCanvas = document.createElement('canvas');
-        pipCanvas.width = 200;
-        pipCanvas.height = 200;
+        pipCanvas.width = 320;
+        pipCanvas.height = 240;
         var pipCtx = pipCanvas.getContext('2d');
         var pipCanvasStream = null;
         var pipDrawTimer = null;
 
-        function drawCircleFrame() {
+        function drawPipFrame() {
           if (!pipCtx) return;
-          var S = pipCanvas.width;
-          var ring = Math.max(3, Math.round(S * 0.014));
-          var inset = ring + 2;
+          var W = pipCanvas.width, H = pipCanvas.height;
           var v = state.pipSource === 'local' ? els.localVideo : els.remoteVideo;
-          pipCtx.fillStyle = '#0d0a09';
-          pipCtx.fillRect(0, 0, S, S);
-          pipCtx.save();
-          pipCtx.beginPath();
-          pipCtx.arc(S / 2, S / 2, S / 2 - inset, 0, Math.PI * 2);
-          pipCtx.clip();
           if (v && v.readyState >= 2 && v.videoWidth) {
-            var scale = Math.max(S / v.videoWidth, S / v.videoHeight);
+            // Enquadrado: o vídeo preenche o quadro retangular
+            // inteiro (recorte central, como object-fit: cover),
+            // sem círculo e sem sobra escura nas bordas.
+            var scale = Math.max(W / v.videoWidth, H / v.videoHeight);
             var dw = v.videoWidth * scale, dh = v.videoHeight * scale;
+            pipCtx.save();
             if (state.pipSource === 'local') {
-              pipCtx.translate(S, 0);
+              pipCtx.translate(W, 0);
               pipCtx.scale(-1, 1);
             }
-            pipCtx.drawImage(v, (S - dw) / 2, (S - dh) / 2, dw, dh);
+            pipCtx.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh);
+            pipCtx.restore();
           } else {
             pipCtx.fillStyle = '#463325';
-            pipCtx.fillRect(0, 0, S, S);
+            pipCtx.fillRect(0, 0, W, H);
             pipCtx.fillStyle = '#ffe9cf';
-            pipCtx.font = '800 ' + Math.round(S * 0.4) + 'px Manrope, system-ui, sans-serif';
+            pipCtx.font = '800 ' + Math.round(H * 0.45) + 'px Manrope, system-ui, sans-serif';
             pipCtx.textAlign = 'center';
             pipCtx.textBaseline = 'middle';
-            pipCtx.fillText(state.pipSource === 'local' ? state.myName.charAt(0) : state.otherName.charAt(0), S / 2, S / 2 + Math.round(S * 0.02));
+            pipCtx.fillText(state.pipSource === 'local' ? state.myName.charAt(0) : state.otherName.charAt(0), W / 2, H / 2 + 2);
           }
-          pipCtx.restore();
-          pipCtx.beginPath();
-          pipCtx.arc(S / 2, S / 2, S / 2 - inset, 0, Math.PI * 2);
-          pipCtx.lineWidth = ring;
-          pipCtx.strokeStyle = 'rgba(255, 240, 224, 0.55)';
-          pipCtx.stroke();
         }
 
-        function startCircleDraw() {
-          stopCircleDraw();
-          drawCircleFrame();
-          pipDrawTimer = setInterval(drawCircleFrame, 50);
+        function startPipDraw() {
+          stopPipDraw();
+          drawPipFrame();
+          pipDrawTimer = setInterval(drawPipFrame, 50);
         }
-        function stopCircleDraw() {
+        function stopPipDraw() {
           if (pipDrawTimer) { clearInterval(pipDrawTimer); pipDrawTimer = null; }
         }
 
         function hideFloatMenu() { els.floatMenu.hidden = true; }
 
-        function startCirclePiP(which) {
+        function startFramePiP(which) {
           hideFloatMenu();
           if (which === 'remote' && !state.connected) {
-            toast('Espera ' + state.otherName + ' entrar na chamada pra flutuar o círculo dela.');
+            toast('Espera ' + state.otherName + ' entrar na chamada pra flutuar o vídeo dela.');
             return;
           }
           var canCanvas = !!(pipCanvas.captureStream) && ('pictureInPictureEnabled' in document) &&
@@ -1481,7 +1485,7 @@
             pipCanvasStream = pipCanvas.captureStream(30);
             els.pipCanvasVideo.srcObject = pipCanvasStream;
           }
-          startCircleDraw();
+          startPipDraw();
           var p = els.pipCanvasVideo.play();
           if (p && p.catch) p.catch(function () {});
           els.pipCanvasVideo.requestPictureInPicture().then(function () {
@@ -1489,15 +1493,15 @@
             state.pipBlockedAuto = false;
             els.pipBtn.classList.add('active');
             els.pipBtn.classList.remove('attention');
-            toast('Só o círculo ' + (which === 'local' ? 'seu' : 'dela') + ' flutuando, num quadradinho pequeno — o Chrome não deixa a janelinha ser redonda nem transparente, então o círculo vai dentro dele, com o resto escuro. Arrasta pra onde quiser; ele fica por cima de tudo.');
+            toast((which === 'local' ? 'Você' : state.otherName) + ' flutuando: vídeo enquadrado, retangular e pequeno, sem tampar o que você está vendo. Arrasta pra onde quiser; fica por cima de tudo.');
           }).catch(function () {
-            stopCircleDraw();
+            stopPipDraw();
             floatRectVideo(which);
           });
         }
 
-        // Reserva: flutua o vídeo puro (retângulo) quando o círculo
-        // desenhado não é suportado neste navegador.
+        // Reserva: flutua o vídeo puro direto quando o vídeo
+        // desenhado no canvas não é suportado neste navegador.
         function floatRectVideo(which) {
           var v = which === 'local' ? els.localVideo : els.remoteVideo;
           if (v && v.srcObject && typeof v.requestPictureInPicture === 'function' && document.pictureInPictureEnabled) {
@@ -1505,7 +1509,7 @@
               state.pipVideo = true;
               els.pipBtn.classList.add('active');
               els.pipBtn.classList.remove('attention');
-              toast('Flutuando neste navegador — aqui ele mostra o vídeo retinho, sem o recorte em círculo.');
+              toast('Flutuando: vídeo enquadrado e pequeno, por cima de tudo.');
             }).catch(function () {
               toast('Este navegador não deixou flutuar agora. No Chrome do PC e do Android funciona — tenta por lá.');
             });
@@ -1538,7 +1542,7 @@
           if (state.connected) openFloatingCircles('program');
         });
         document.addEventListener('leavepictureinpicture', function (e) {
-          if (e && e.target === els.pipCanvasVideo) stopCircleDraw();
+          if (e && e.target === els.pipCanvasVideo) stopPipDraw();
           state.pipVideo = false;
           els.pipBtn.classList.remove('active');
         }, true);
@@ -1548,8 +1552,8 @@
           if (inPiP()) { closeFloating(); hideFloatMenu(); return; }
           els.floatMenu.hidden = !els.floatMenu.hidden;
         });
-        els.floatRemoteBtn.addEventListener('click', function () { startCirclePiP('remote'); });
-        els.floatLocalBtn.addEventListener('click', function () { startCirclePiP('local'); });
+        els.floatRemoteBtn.addEventListener('click', function () { startFramePiP('remote'); });
+        els.floatLocalBtn.addEventListener('click', function () { startFramePiP('local'); });
         els.floatBothBtn.addEventListener('click', function () { hideFloatMenu(); openFloatingCircles('manual'); });
 
         /* ---------- Compartilhamento de tela ---------- */
@@ -1781,7 +1785,7 @@
           setVideoStream(els.stageSelfScreen, null);
           els.floatMenu.hidden = true;
           els.devicePanel.hidden = true;
-          stopCircleDraw();
+          stopPipDraw();
           els.waitCard.hidden = true;
           els.shareBanner.hidden = true;
           els.call.hidden = true;
