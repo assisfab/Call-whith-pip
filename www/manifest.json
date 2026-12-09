@@ -1,0 +1,32 @@
+{
+  "background_color": "#17110d",
+  "description": "Chamada de vídeo privada do Fabrício e da Bia: vídeo, áudio, tela compartilhada e câmeras em círculos flutuantes, sem limite de tempo.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Chamada com a Bia",
+  "orientation": "any",
+  "scope": ".",
+  "short_name": "Chamada Bia",
+  "start_url": ".",
+  "theme_color": "#17110d"
+}
