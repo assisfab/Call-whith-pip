@@ -1,6 +1,6 @@
 {
-  "background_color": "#17110d",
-  "description": "Chamada de vídeo privada do Fabrício e da Bia: vídeo, áudio, tela compartilhada e câmeras em círculos flutuantes, sem limite de tempo.",
+  "background_color": "#faf3e8",
+  "description": "My MB Call — chamada de vídeo privada do Fabrício e da Bia.",
   "display": "standalone",
   "icons": [
     {
@@ -23,10 +23,10 @@
     }
   ],
   "lang": "pt-BR",
-  "name": "Chamada com a Bia",
+  "name": "My MB Call",
   "orientation": "any",
   "scope": ".",
-  "short_name": "Chamada Bia",
+  "short_name": "My MB Call",
   "start_url": ".",
-  "theme_color": "#17110d"
+  "theme_color": "#faf3e8"
 }
