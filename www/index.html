@@ -1084,6 +1084,45 @@
         .card { padding: 17px; }
       }
 
+      /* Compartilhar a tela já no lobby / esperando: a tela fica
+         pronta e vai sozinha quando o outro entrar. */
+      .btn-share-early {
+        width: 100%; min-height: 56px; border-radius: 20px;
+        background: rgba(255,253,248,.9); color: var(--choco-2);
+        border: 1.5px solid rgba(169,116,74,.5); font-size: 1.02rem;
+        box-shadow: 0 10px 22px rgba(74,43,22,.12);
+      }
+      .btn-share-early:hover { border-color: var(--caramel); background: #fff8ec; }
+      .btn-share-early.active {
+        background: linear-gradient(135deg, #9a6238, #6e4127); color: #fff6e8;
+        border-color: rgba(216,176,122,.8);
+      }
+      .btn-share-early svg { width: 21px; height: 21px; flex: 0 0 auto; }
+      .share-early-note { text-align: center; font-size: .86rem; }
+      #previewScreen {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: contain; object-position: center; background: #0d0a09;
+        transform: none; z-index: 2;
+      }
+      .preview-bar { z-index: 4; }
+      .pre-toggle.active { background: var(--accent); border-color: rgba(255,240,224,.55); }
+      #waitShareBtn {
+        width: 100%; min-height: 52px; border-radius: 16px;
+        background: rgba(255,244,230,.12); color: var(--glass-ink);
+        border: 1px solid rgba(216,176,122,.55);
+        font-family: var(--font-title); font-weight: 700; font-size: 1rem;
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      }
+      #waitShareBtn svg { width: 20px; height: 20px; }
+      #waitShareBtn.active { background: var(--accent); }
+      .phrase-hint {
+        color: #9a6a1a !important; font-weight: 700; font-size: .86rem !important;
+        background: rgba(217,147,13,.1); border: 1px solid rgba(217,147,13,.35);
+        border-radius: 14px; padding: 10px 12px;
+      }
+      .room-card .room-ready-actions { display: flex; flex-direction: column; gap: 12px; }
+      #roomReady, #roomSetup { display: flex; flex-direction: column; gap: 12px; }
+      #roomReady[hidden], #roomSetup[hidden] { display: none !important; }
     </style>
   </head>
   <body>
@@ -1343,6 +1382,8 @@
               </div>
             </div>
             <button class="btn btn-hero" id="enterRoomBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg><span>Entrar na nossa sala</span></button>
+            <button class="btn btn-share-early" id="lobbyShareBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 7v6"/><path d="m9.2 10.2 2.8-2.8 2.8 2.8"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span id="lobbyShareLabel">Compartilhar minha tela já</span></button>
+            <p class="share-early-note" id="lobbyShareNote">Pode escolher a tela antes do outro entrar: você confere a prévia aqui e, quando chegar na sala, a tela já vai compartilhada sozinha — sem clicar de novo.</p>
             <p class="room-note" id="roomReadyNote">Quem chegar primeiro espera dentro da sala. Se alguém cair ou sair por um momento, volta pra mesma sala com um toque — nada de sala nova.</p>
             <div class="room-links">
               <button class="link-btn" id="changePhraseBtn" type="button">Trocar a frase secreta</button>
@@ -1355,29 +1396,30 @@
               <div class="room-seal"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg></div>
               <div>
                 <h2>Criar a sala fixa de vocês</h2>
-                <p>Uma frase secreta só de vocês, uma vez em cada aparelho. Depois disso, entrar é um toque — sem código novo nunca.</p>
+                <p>Uma palavrinha secreta só de vocês, uma vez em cada aparelho. Depois disso, entrar é um toque — sem código novo nunca.</p>
               </div>
             </div>
             <ol class="setup-steps">
               <li><b>1</b>Escolhe quem você é</li>
-              <li><b>2</b>Combinem a mesma frase</li>
+              <li><b>2</b>Combinem a mesma palavrinha</li>
               <li><b>3</b>Depois é só tocar e entrar</li>
             </ol>
             <div class="who-row" role="group" aria-label="Quem é você">
               <button class="who-btn" id="whoFabricio" type="button" aria-pressed="true"><span class="who-letter">F</span>Sou o Fabrício</button>
               <button class="who-btn" id="whoBia" type="button" aria-pressed="false"><span class="who-letter">B</span>Sou a Bia</button>
             </div>
-            <label class="device-label" for="phraseInput">Frase secreta de vocês</label>
+            <label class="device-label" for="phraseInput">Palavra secreta de vocês (curtinha pode)</label>
             <div class="phrase-wrap">
               <input id="phraseInput" type="password" autocomplete="off" autocapitalize="none"
-                     autocorrect="off" spellcheck="false" placeholder="Ex.: nosso café de domingo na varanda" aria-label="Frase secreta de vocês" />
+                     autocorrect="off" spellcheck="false" placeholder="Ex.: dengo" aria-label="Palavra secreta de vocês" />
               <button class="phrase-eye" id="phraseEye" type="button" aria-label="Mostrar ou esconder a frase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
             <div class="strength" aria-hidden="true">
               <div class="strength-bars" id="strengthBars"><span></span><span></span><span></span><span></span></div>
-              <span class="strength-label" id="strengthLabel">Frase curta</span>
+              <span class="strength-label" id="strengthLabel">Curtinha pode</span>
             </div>
-            <p>Usa uma frase com várias palavras, fácil de vocês lembrarem e difícil de adivinhar. Ela não sai deste aparelho: o endereço da sala é calculado a partir dela, e só quem sabe a frase encontra a sala.</p>
+            <p>Pode ser <b>uma palavra só</b>, curtinha mesmo — o que só vocês dois sabem. Ela não sai deste aparelho: o endereço da sala é calculado a partir dela, e só quem sabe a palavra encontra a sala.</p>
+            <p class="phrase-hint" id="phraseHint" hidden></p>
             <p class="setup-error" id="setupError" hidden></p>
             <button class="btn btn-hero" id="saveRoomBtn" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg><span id="saveRoomLabel">Criar e entrar na nossa sala</span></button>
             <div class="room-links"><button class="link-btn" id="cancelSetupBtn" type="button" hidden>Voltar sem trocar a frase</button></div>
@@ -1395,14 +1437,16 @@
 
         <div class="preview-card area-preview rise rise-3">
           <video id="previewVideo" autoplay muted playsinline disablepictureinpicture></video>
+          <video id="previewScreen" autoplay muted playsinline disablepictureinpicture hidden></video>
           <div class="preview-fallback" id="previewFallback">
             <span id="previewFallbackText">Toque em “Ativar câmera e microfone” pra se ver aqui antes de começar.</span>
           </div>
           <div class="preview-bar">
             <button class="pre-toggle" id="preMicBtn" type="button" aria-label="Silenciar microfone antes de entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
             <button class="pre-toggle" id="preCamBtn" type="button" aria-label="Desligar câmera antes de entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg></button>
+            <button class="pre-toggle" id="preShareBtn" type="button" aria-label="Compartilhar minha tela já, antes do outro entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 7v6"/><path d="m9.2 10.2 2.8-2.8 2.8 2.8"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></button>
             <span class="mic-level" id="micLevel" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
-            <span class="bar-label">Você</span>
+            <span class="bar-label" id="previewBarLabel">Você</span>
           </div>
         </div>
 
@@ -1443,7 +1487,8 @@
           <span class="wait-chip" id="waitMicChip"><span class="dot"></span>Microfone ligado</span>
           <span class="wait-chip" id="waitCamChip"><span class="dot"></span>Câmera ligada</span>
         </div>
-        <p class="wait-note">Pode sair e voltar quando quiser: a sala continua sendo a mesma, e quem ficou esperando continua aqui.</p>
+        <button id="waitShareBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 7v6"/><path d="m9.2 10.2 2.8-2.8 2.8 2.8"/><path d="M8 21h8"/><path d="M12 17v4"/></svg><span id="waitShareLabel">Compartilhar minha tela já</span></button>
+        <p class="wait-note">Não precisa esperar o outro entrar pra compartilhar: escolhe a tela agora, confere a prévia, e já vai compartilhada quando chegar. Pode sair e voltar quando quiser: a sala continua sendo a mesma.</p>
       </div>
 
       <div id="shareBanner" hidden><span class="dot"></span><span id="shareBannerText">Você está compartilhando sua tela</span></div>
@@ -1613,7 +1658,10 @@
           enterRoomBtn: $('enterRoomBtn'), changePhraseBtn: $('changePhraseBtn'), forgetRoomBtn: $('forgetRoomBtn'),
           whoFabricio: $('whoFabricio'), whoBia: $('whoBia'),
           phraseInput: $('phraseInput'), phraseEye: $('phraseEye'),
-          strengthBars: $('strengthBars'), strengthLabel: $('strengthLabel'),
+          strengthBars: $('strengthBars'), strengthLabel: $('strengthLabel'), phraseHint: $('phraseHint'),
+          lobbyShareBtn: $('lobbyShareBtn'), lobbyShareLabel: $('lobbyShareLabel'), lobbyShareNote: $('lobbyShareNote'),
+          preShareBtn: $('preShareBtn'), previewScreen: $('previewScreen'), previewBarLabel: $('previewBarLabel'),
+          waitShareBtn: $('waitShareBtn'), waitShareLabel: $('waitShareLabel'),
           setupError: $('setupError'), saveRoomBtn: $('saveRoomBtn'), saveRoomLabel: $('saveRoomLabel'),
           cancelSetupBtn: $('cancelSetupBtn'),
           preMicBtn: $('preMicBtn'), preCamBtn: $('preCamBtn'), micLevel: $('micLevel'),
@@ -2060,25 +2108,51 @@
             .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
             .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
         }
+        // Palavrinha curta libera a sala: mínimo de 4 caracteres,
+        // sem exigir frase gigante nem várias palavras. O medidor
+        // é só um toque visual — nunca trava o botão.
+        var OBVIOUS_PHRASES = ['1234','12345','123456','1234567','12345678','senha','amor','teamo','bia','fabricio','mymb','mbmb','casal','beijo','linda','lindo','gata','gato','princesa','principe','deus','jesus','familia','casa','coracao','saudade','namoro','aniversario','0000','1111','2222','3333','4444','5555','6666','7777','8888','9999','abcd','qwerty','teste','admin'];
+        function phraseIsObvious(normalized) {
+          var compact = normalized.replace(/ /g, '');
+          if (!compact) return false;
+          if (OBVIOUS_PHRASES.indexOf(compact) !== -1) return true;
+          if (/^(.)\1+$/.test(compact)) return true;
+          if (/^\d{4,6}$/.test(compact)) return true;
+          return false;
+        }
         function phraseStrength(phrase) {
           var n = normalizePhrase(phrase);
+          var compact = n.replace(/ /g, '');
           var words = n ? n.split(' ').length : 0;
           var score = 0;
-          if (n.length >= 10) score++;
-          if (words >= 3) score++;
-          if (n.length >= 18) score++;
-          if (words >= 4 && n.length >= 24) score++;
-          return { score: score, words: words, length: n.length };
+          if (compact.length >= 4) score++;
+          if (compact.length >= 8 || words >= 2) score++;
+          if (compact.length >= 14 || words >= 3) score++;
+          if (compact.length >= 22 || words >= 4) score++;
+          return { score: score, words: words, length: compact.length, obvious: phraseIsObvious(n) };
         }
         function deriveRoomHash(phrase) {
           var normalized = normalizePhrase(phrase);
-          var material = 'my-mb-call:sala-fixa:v1:' + normalized;
-          if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
-            return crypto.subtle.digest('SHA-256', new TextEncoder().encode(material)).then(function (buf) {
-              var hex = '';
-              new Uint8Array(buf).forEach(function (b) { hex += ('0' + b.toString(16)).slice(-2); });
-              return hex.slice(0, 40);
-            }).catch(function () { return fallbackHash(material); });
+          var material = 'my-mb-call:sala-fixa:v2:' + normalized;
+          // PBKDF2 com muitas voltas: como a palavra pode ser
+          // curtinha, o cálculo lento é quem dificulta testar
+          // milhares de palpites pra achar o endereço da sala.
+          // Pros dois aparelhos caírem na mesma sala, os dois
+          // precisam estar nesta versão ao digitar a palavra.
+          if (window.crypto && crypto.subtle && crypto.subtle.importKey && crypto.subtle.deriveBits && window.TextEncoder) {
+            var enc = new TextEncoder();
+            return crypto.subtle.importKey('raw', enc.encode(material), 'PBKDF2', false, ['deriveBits'])
+              .then(function (key) {
+                return crypto.subtle.deriveBits(
+                  { name: 'PBKDF2', salt: enc.encode('my-mb-call:sala-fixa:salt:v2'), iterations: 310000, hash: 'SHA-256' },
+                  key, 160);
+              })
+              .then(function (buf) {
+                var hex = '';
+                new Uint8Array(buf).forEach(function (b) { hex += ('0' + b.toString(16)).slice(-2); });
+                return hex.slice(0, 40);
+              })
+              .catch(function () { return fallbackHash(material); });
           }
           return Promise.resolve(fallbackHash(material));
         }
@@ -2137,6 +2211,7 @@
           els.lobbyRoomStateText.textContent = ready
             ? 'Sala fixa pronta · você é ' + (state.who === 'bia' ? 'a Bia' : 'o Fabrício')
             : 'Crie a sala fixa uma vez só';
+          syncShareUI();
           if (ready) {
             els.roomReadyText.textContent = 'Oi, ' + state.myName + '. ' +
               (state.otherName === 'Bia' ? 'A Bia' : 'O Fabrício') +
@@ -2147,12 +2222,22 @@
           var st = phraseStrength(els.phraseInput.value);
           var bars = els.strengthBars.children;
           for (var i = 0; i < bars.length; i++) bars[i].classList.toggle('on', i < st.score);
-          els.strengthLabel.textContent = ['Frase curta', 'Fraca', 'Boa', 'Forte', 'Perfeita 🤎'][st.score];
+          els.strengthLabel.textContent = st.obvious && st.length >= 4
+            ? 'Óbvia, mas libera'
+            : ['Curtinha pode', 'Vale assim 🤎', 'Boa', 'Forte', 'Perfeita 🤎'][st.score];
+          if (els.phraseHint) {
+            if (st.obvious && st.length >= 4) {
+              els.phraseHint.textContent = 'Só um toque: essa é bem óbvia de alguém tentar adivinhar. Se quiser, troca por uma que só vocês sabem — mas libera do mesmo jeito, sem travar.';
+              els.phraseHint.hidden = false;
+            } else {
+              els.phraseHint.hidden = true;
+            }
+          }
         }
         function saveRoomAndEnter() {
           var st = phraseStrength(els.phraseInput.value);
-          if (st.length < 10 || st.words < 3) {
-            els.setupError.textContent = 'Usa uma frase com pelo menos 3 palavras — uma lembrança de vocês dois funciona perfeito e é difícil de adivinhar.';
+          if (st.length < 4) {
+            els.setupError.textContent = 'Coloca pelo menos 4 letrinhas — uma palavrinha só de vocês já libera a sala.';
             els.setupError.hidden = false;
             els.phraseInput.focus();
             return;
@@ -2192,12 +2277,16 @@
           els.stageAvatar.textContent = 'MB';
           els.localAvatar.textContent = state.myName.charAt(0);
           if (state.localStream) setVideoStream(els.localVideo, state.localStream);
+          if (state.sharing && state.screenStream) setVideoStream(els.stageSelfScreen, state.screenStream);
           syncControlStates();
+          syncShareUI();
           updateStage();
         }
         function setWaitingUI(mode) {
           if (state.connected) { els.waitCard.hidden = true; return; }
-          els.waitCard.hidden = false;
+          // Compartilhando já esperando: a prévia da tela ocupa o
+          // palco e o cartão de espera sai da frente.
+          els.waitCard.hidden = !!state.sharing;
           if (mode === 'entrando') {
             els.waitTitle.textContent = 'Entrando na nossa sala…';
             els.waitText.textContent = 'Um instante, abrindo a porta.';
@@ -2294,6 +2383,9 @@
               }
               call.answer(state.localStream || undefined);
               wireCamCall(call);
+              // Ela chegou: se a tela já estava escolhida esperando,
+              // vai agora mesmo, sem esperar o vídeo da câmera.
+              if (state.sharing) { sendScreenToRemote(); syncShareUI(); }
             }
           });
           peer.on('connection', function (conn) { wireData(conn); });
@@ -2620,6 +2712,12 @@
               showPresence(state.otherName + ' entrou na sala 🤎');
               sendState();
               if (!state.dataConn) setTimeout(connectData, 1200);
+              // Tela escolhida antes do outro entrar vai agora, sozinha.
+              if (state.sharing && sendScreenToRemote()) {
+                toast('Sua tela já foi compartilhada com ' + (state.otherName === 'Bia' ? 'a Bia' : 'ele') + ' — sem precisar clicar de novo. 🤎');
+                if (!inPiP()) openFloatingCircles('share');
+              }
+              syncShareUI();
             }
             ensureSingleCircles();
             updateStage();
@@ -2646,12 +2744,18 @@
           remoteAnalyser = null;
           ensureSingleCircles();
           if (state.receivingScreen) stopReceivingScreen();
+          // A tela escolhida continua pronta: só a ligação dela
+          // cai. Quando o outro voltar, ela vai de novo sozinha.
+          if (state.screenOut) { try { state.screenOut.close(); } catch (e) {} state.screenOut = null; }
+          state.remoteId = null;
+          syncShareUI();
           updateStage();
           if (!state.inRoom) return;
           setWaitingUI('aguardando');
           if (wasConnected) {
             toast(state.otherName + ' saiu ou a conexão caiu. Você continua na sala — quando ' +
-              (state.otherName === 'Bia' ? 'ela' : 'ele') + ' voltar com um toque, a chamada se refaz sozinha.', 5600);
+              (state.otherName === 'Bia' ? 'ela' : 'ele') + ' voltar com um toque, a chamada se refaz sozinha.' +
+              (state.sharing ? ' Sua tela continua pronta e volta compartilhada junto.' : ''), 5600);
           }
           if (state.seat === 'b') scheduleCallRetry(2500);
         }
@@ -3230,20 +3334,93 @@
             });
           });
         }
+        function shareSupported() {
+          return !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+        }
+        // Um lugar só sincroniza todos os botões de tela: lobby,
+        // prévia, cartão de espera e controles da chamada.
+        function syncShareUI() {
+          var supported = shareSupported();
+          var sharing = !!state.sharing;
+          var other = state.otherName === 'Bia' ? 'a Bia' : 'ele';
+          els.shareBtn.classList.toggle('active', sharing);
+          els.shareBtn.setAttribute('aria-label', sharing ? 'Parar de compartilhar a tela' : 'Compartilhar tela');
+          if (els.lobbyShareBtn) {
+            els.lobbyShareBtn.hidden = !supported;
+            els.lobbyShareBtn.classList.toggle('active', sharing);
+            els.lobbyShareLabel.textContent = sharing ? 'Parar de compartilhar a tela' : 'Compartilhar minha tela já';
+          }
+          if (els.lobbyShareNote) {
+            els.lobbyShareNote.hidden = !supported;
+            els.lobbyShareNote.textContent = sharing
+              ? (state.connected
+                  ? 'Você está compartilhando sua tela — a prévia aqui embaixo mostra o que ' + other + ' está vendo.'
+                  : 'Tela pronta 🤎 A prévia aqui embaixo mostra o que ' + other + ' vai ver assim que entrar na sala. É só entrar e esperar — vai compartilhada sozinha.')
+              : 'Pode escolher a tela antes de ' + other + ' entrar: você confere a prévia aqui e, quando chegar na sala, a tela já vai compartilhada sozinha — sem clicar de novo.';
+          }
+          if (els.preShareBtn) {
+            els.preShareBtn.hidden = !supported;
+            els.preShareBtn.classList.toggle('active', sharing);
+            els.preShareBtn.setAttribute('aria-label', sharing ? 'Parar de compartilhar a tela' : 'Compartilhar minha tela já, antes do outro entrar');
+          }
+          if (els.previewScreen) els.previewScreen.hidden = !sharing;
+          if (sharing) els.previewFallback.hidden = true;
+          else els.previewFallback.hidden = !!(state.localStream && state.localStream.getVideoTracks().length && state.camOn);
+          if (els.previewBarLabel) els.previewBarLabel.textContent = sharing ? 'Sua tela' : 'Você';
+          if (els.waitShareBtn) {
+            els.waitShareBtn.hidden = !supported;
+            els.waitShareBtn.classList.toggle('active', sharing);
+            els.waitShareLabel.textContent = sharing ? 'Parar de compartilhar a tela' : 'Compartilhar minha tela já';
+          }
+          if (sharing) {
+            els.shareBannerText.textContent = state.connected
+              ? 'Você está compartilhando sua tela'
+              : 'Tela pronta — ' + other + ' vê assim que entrar';
+            els.shareBanner.hidden = false;
+            els.selfShareTag.textContent = state.connected
+              ? 'Sua tela — é isto que ' + other + ' está vendo'
+              : 'Sua tela pronta — é isto que ' + other + ' vai ver quando entrar';
+          } else if (!state.receivingScreen) {
+            els.shareBanner.hidden = true;
+          }
+          if (state.inRoom && !state.connected) els.waitCard.hidden = sharing;
+        }
+        // Manda a tela já escolhida pro outro lado. Só chama quando
+        // ele realmente chegou (chamada de câmera conectada, ou
+        // ligação recebida no assento A) — antes disso a tela fica
+        // armada localmente, com prévia, esperando.
+        function sendScreenToRemote() {
+          if (!state.sharing || !state.screenStream || !state.peer || state.peer.disconnected) return false;
+          if (!state.remoteId || state.screenOut) return !!state.screenOut;
+          if (!state.connected && !(state.seat === 'a' && state.camCall)) return false;
+          var out = null;
+          try {
+            out = state.peer.call(state.remoteId, state.screenStream, {
+              metadata: { kind: 'screen', name: state.myName }
+            });
+          } catch (e) { out = null; }
+          if (!out) return false;
+          state.screenOut = out;
+          out.on('close', function () { if (state.screenOut === out) { state.screenOut = null; syncShareUI(); } });
+          out.on('error', function () { if (state.screenOut === out) { state.screenOut = null; syncShareUI(); } });
+          return true;
+        }
+        function toggleShare() {
+          if (state.sharing) stopShare(); else startShare();
+        }
         function startShare() {
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          if (!shareSupported()) {
             toast('Compartilhar tela não funciona neste aparelho. No iPhone dá pra assistir, mas a tela só é compartilhada do computador.');
             return;
           }
-          if (!state.remoteId) {
-            toast('Espera ' + (state.otherName === 'Bia' ? 'a Bia' : 'ele') + ' entrar na chamada pra compartilhar a tela.');
-            return;
-          }
-          // PiP AUTOMÁTICO: pede a janelinha flutuante com os dois
-          // círculos ANTES de abrir o seletor de tela, ainda dentro
-          // deste toque no botão — é esse gesto que o navegador aceita
-          // pra abrir a janela sem nenhum clique a mais depois.
-          openFloatingCircles('share');
+          if (state.sharing || state.sharePickerOpen) return;
+          // PiP AUTOMÁTICO (só já conectado): pede a janelinha
+          // flutuante com os dois círculos ANTES de abrir o seletor
+          // de tela, ainda dentro deste toque — é esse gesto que o
+          // navegador aceita pra abrir a janela sem clique a mais.
+          // Antes dela entrar não há o que flutuar: a prévia local
+          // na tela já resolve, e a tela vai sozinha quando ela chegar.
+          if (state.connected) openFloatingCircles('share');
           state.sharePickerOpen = true;
           requestDisplay().then(function (stream) {
             state.sharePickerOpen = false;
@@ -3251,18 +3428,20 @@
             state.sharing = true;
             var vt = stream.getVideoTracks()[0];
             if (vt) vt.addEventListener('ended', function () { stopShare(); });
-            state.screenOut = state.peer.call(state.remoteId, stream, {
-              metadata: { kind: 'screen', name: state.myName }
-            });
-            // O palco passa a mostrar a SUA tela, não a Bia grande:
-            // é assim que dá pra conferir o que está sendo
-            // compartilhado. A Bia continua visível no círculo dela.
+            // Prévia local sempre: no lobby e no palco da espera.
             setVideoStream(els.stageSelfScreen, stream);
-            els.shareBannerText.textContent = 'Você está compartilhando sua tela';
-            els.shareBanner.hidden = false;
+            if (els.previewScreen) setVideoStream(els.previewScreen, stream);
+            var sent = sendScreenToRemote();
+            syncShareUI();
             syncControlStates();
             updateStage();
-            toast('Sua tela está sendo compartilhada — o palco mostra ela pra você conferir. A Bia fica no círculo dela. Se a imagem do streaming ficar preta do outro lado, é a proteção contra cópia do serviço de vídeo.');
+            if (sent || state.connected) {
+              toast('Sua tela está sendo compartilhada — o palco mostra ela pra você conferir. A Bia fica no círculo dela. Se a imagem do streaming ficar preta do outro lado, é a proteção contra cópia do serviço de vídeo.');
+            } else if (state.inRoom) {
+              toast('Tela pronta 🤎 Você confere a prévia aqui; quando ' + (state.otherName === 'Bia' ? 'a Bia' : 'ele') + ' entrar na sala, ela já vai compartilhada sozinha — sem clicar de novo.', 5600);
+            } else {
+              toast('Tela pronta 🤎 Confere a prévia aqui embaixo e entra na sala: quando ' + (state.otherName === 'Bia' ? 'a Bia' : 'ele') + ' chegar, a tela já vai compartilhada sozinha.', 5600);
+            }
           }).catch(function () {
             state.sharePickerOpen = false;
             // Usuário cancelou a escolha da tela: não faz nada.
@@ -3275,11 +3454,14 @@
             state.screenStream.getTracks().forEach(function (t) { t.stop(); });
             state.screenStream = null;
           }
+          var wasSharing = state.sharing;
           state.sharing = false;
           setVideoStream(els.stageSelfScreen, null);
-          if (!state.receivingScreen) els.shareBanner.hidden = true;
+          if (els.previewScreen) setVideoStream(els.previewScreen, null);
+          syncShareUI();
           syncControlStates();
           updateStage();
+          if (wasSharing && state.inRoom && !state.connected) setWaitingUI('aguardando');
         }
 
         /* ---------- Palco ---------- */
@@ -3353,6 +3535,7 @@
             els.shareBtn.disabled = true;
             els.shareBtn.title = 'Compartilhar tela não funciona neste aparelho';
           }
+          syncShareUI();
           updateMicAlert();
           sendState();
         }
@@ -3379,9 +3562,10 @@
           toast(state.camOn ? 'Câmera ligada.' : 'Câmera desligada — fica só o seu áudio.');
         });
 
-        els.shareBtn.addEventListener('click', function () {
-          if (state.sharing) stopShare(); else startShare();
-        });
+        els.shareBtn.addEventListener('click', toggleShare);
+        if (els.lobbyShareBtn) els.lobbyShareBtn.addEventListener('click', toggleShare);
+        if (els.preShareBtn) els.preShareBtn.addEventListener('click', toggleShare);
+        if (els.waitShareBtn) els.waitShareBtn.addEventListener('click', toggleShare);
 
         els.flipBtn.addEventListener('click', function () {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
@@ -3432,9 +3616,9 @@
           els.roomReady.hidden = true;
           els.roomSetup.hidden = false;
           els.cancelSetupBtn.hidden = false;
-          els.saveRoomLabel.textContent = 'Salvar a nova frase e entrar';
+          els.saveRoomLabel.textContent = 'Salvar a nova palavra e entrar';
           els.phraseInput.focus();
-          toast('Combinem a frase nova e troquem nos dois aparelhos — a sala passa a ser a da frase nova.', 5200);
+          toast('Combinem a palavrinha nova e troquem nos dois aparelhos, nesta mesma versão do app — a sala passa a ser a da palavra nova.', 5200);
         });
         els.cancelSetupBtn.addEventListener('click', renderLobby);
         els.forgetRoomBtn.addEventListener('click', function () {
@@ -3497,6 +3681,7 @@
           clearTimeout(state.iceGraceTimer);
           unregisterAutoPiP();
           closeFloating();
+          var wasSharingOnLeave = state.sharing;
           stopShare();
           if (state.screenIn) { try { state.screenIn.close(); } catch (e) {} state.screenIn = null; }
           if (state.dataConn) { try { state.dataConn.close(); } catch (e) {} state.dataConn = null; }
@@ -3536,7 +3721,7 @@
           renderLobby();
           syncControlStates();
           setStatus('Conectando…', '');
-          if (!silent) toast('Você saiu da sala. Ela continua lá — volta com um toque quando quiser.');
+          if (!silent) toast('Você saiu da sala. Ela continua lá — volta com um toque quando quiser.' + (wasSharingOnLeave ? ' O compartilhamento da tela foi encerrado.' : ''));
         }
 
         /* ---------- Timer / wake lock ---------- */
