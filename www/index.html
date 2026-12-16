@@ -85,7 +85,7 @@
         aspect-ratio: 4 / 3;
         border: 1px solid var(--line);
       }
-      .preview-card video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; background: #000; }
+      .preview-card video { width: 100%; height: 100%; object-fit: cover; object-position: center; transform: scaleX(-1); display: block; background: #000; }
       .preview-fallback {
         position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px;
         align-items: center; justify-content: center; text-align: center; padding: 20px;
@@ -153,11 +153,17 @@
         color: var(--glass-ink);
       }
       #stage { position: absolute; inset: 0; }
+      /* Palco: o vídeo NUNCA estica nem achata. O padrão é
+         "contain" (proporção original inteira, sem cortar o
+         rosto); o JS só troca pra "cover" quando a proporção do
+         vídeo é parecida com a da tela, aí preencher não corta
+         quase nada. Vídeo em pé (celular) em tela deitada fica
+         inteiro no centro, em vez de virar um retângulo achatado
+         com testa e queixo cortados. */
       #stageCam, #stageScreen, #stageSelfScreen {
         position: absolute; inset: 0; width: 100%; height: 100%;
-        object-fit: contain; background: #000;
+        object-fit: contain; object-position: center; background: #000;
       }
-      #stageCam { object-fit: cover; }
       #selfShareTag {
         position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%);
         z-index: 4; background: var(--glass); border: 1px solid var(--glass-line);
@@ -241,7 +247,7 @@
       /* Círculos das câmeras */
       #circles { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
       .cam-circle {
-        position: absolute; width: 108px; height: 108px; border-radius: 50%;
+        position: absolute; width: 108px; aspect-ratio: 1 / 1; border-radius: 50%;
         pointer-events: auto; touch-action: none; cursor: grab;
         border: 2.5px solid rgba(226, 171, 109, 0.65);
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
@@ -252,7 +258,7 @@
       .cam-circle .disc {
         position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #1c1512;
       }
-      .cam-circle video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .cam-circle video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
       .cam-circle video.mirror { transform: scaleX(-1); }
       .cam-circle .avatar-letter {
         position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -270,7 +276,7 @@
       #circleLocal { right: 14px; bottom: 118px; }
       #circleRemote { right: 134px; bottom: 118px; }
       @media (max-width: 560px) {
-        .cam-circle { width: 88px; height: 88px; }
+        .cam-circle { width: 88px; }
         #circleLocal { bottom: 128px; }
         #circleRemote { right: 112px; bottom: 128px; }
       }
@@ -331,7 +337,7 @@
         background: radial-gradient(120% 110% at 50% 0%, #fdf8ef 0%, #faf3e8 55%, #f3e4cf 100%);
       }
       #circles.in-pip .cam-circle {
-        width: 128px; height: 128px; border-radius: 50%;
+        width: 128px; aspect-ratio: 1 / 1; border-radius: 50%;
         border: 3px solid rgba(140, 88, 58, 0.8);
         box-shadow: 0 12px 26px rgba(74, 43, 22, 0.35), 0 0 0 3px rgba(216, 176, 122, 0.45);
       }
@@ -389,7 +395,7 @@
       .float-opt:active { background: var(--accent); }
       .float-opt-main { background: var(--accent); border-color: rgba(255, 240, 224, 0.45); color: #fff8f0; }
       .float-menu-note { margin: 2px 0 0; font-size: 0.78rem; color: #d8c6b2; line-height: 1.5; }
-      #pipCanvasVideo { position: fixed; left: -9999px; top: 0; width: 4px; height: 4px; opacity: 0; pointer-events: none; }
+      #pipCanvasVideo { position: fixed; left: -9999px; top: 0; width: 4px; height: 4px; opacity: 0; pointer-events: none; object-fit: contain; }
       @media (max-width: 560px) {
         #controls { gap: 8px; padding-left: 8px; padding-right: 8px; }
         .ctl { width: 50px; height: 50px; min-height: 50px; }
@@ -948,7 +954,7 @@
 
 
         <div class="preview-card area-preview">
-          <video id="previewVideo" autoplay muted playsinline></video>
+          <video id="previewVideo" autoplay muted playsinline disablepictureinpicture></video>
           <div class="preview-fallback" id="previewFallback">
             <span id="previewFallbackText">Toque em “Ativar câmera e microfone” pra se ver aqui antes de começar.</span>
           </div>
@@ -992,9 +998,9 @@
           <div class="big-avatar" id="stageAvatar">MB</div>
           <p id="stageText">Esperando a Bia entrar…</p>
         </div>
-        <video id="stageCam" autoplay playsinline hidden></video>
-        <video id="stageScreen" autoplay playsinline hidden></video>
-        <video id="stageSelfScreen" autoplay muted playsinline hidden></video>
+        <video id="stageCam" autoplay playsinline hidden disablepictureinpicture></video>
+        <video id="stageScreen" autoplay playsinline hidden disablepictureinpicture></video>
+        <video id="stageSelfScreen" autoplay muted playsinline hidden disablepictureinpicture></video>
         <div id="selfShareTag" hidden>Sua tela — é isto que a Bia está vendo</div>
       </div>
 
@@ -1025,7 +1031,7 @@
         <div class="cam-circle" id="circleRemote">
           <div class="disc">
             <div class="avatar-letter" id="remoteAvatar">B</div>
-            <video id="remoteVideo" autoplay playsinline autopictureinpicture></video>
+            <video id="remoteVideo" autoplay playsinline disablepictureinpicture></video>
           </div>
           <span class="resize-handle" title="Puxa pra aumentar ou diminuir" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></span>
             <span class="name-tag"><svg class="mic-off-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="2" y1="2" x2="22" y2="22"/></svg><span id="remoteName">Bia</span></span>
@@ -1033,7 +1039,7 @@
         <div class="cam-circle" id="circleLocal">
           <div class="disc">
             <div class="avatar-letter" id="localAvatar">F</div>
-            <video id="localVideo" class="mirror" autoplay muted playsinline autopictureinpicture></video>
+            <video id="localVideo" class="mirror" autoplay muted playsinline disablepictureinpicture></video>
           </div>
           <span class="resize-handle" title="Puxa pra aumentar ou diminuir" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></span>
             <span class="name-tag"><svg class="mic-off-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="2" y1="2" x2="22" y2="22"/></svg>Você</span>
@@ -1150,6 +1156,7 @@
           camDeviceId: '',
           pipSource: null,
           pipRetry: null,
+          pipGeneration: 0,
           sharePickerOpen: false
         };
 
@@ -1595,6 +1602,7 @@
           els.floatRemoteBtn.textContent = 'Só ' + state.otherName;
           els.floatBothBtn.textContent = '🤎 Os dois balõezinhos — você e ' + (state.otherName === 'Bia' ? 'a Bia' : 'o ' + state.otherName);
           registerAutoPiP();
+          ensureSingleCircles();
           els.remoteAvatar.textContent = state.otherName.charAt(0);
           els.stageAvatar.textContent = 'MB';
           els.localAvatar.textContent = state.myName.charAt(0);
@@ -1825,6 +1833,7 @@
               registerAutoPiP();
               toast(state.otherName + ' entrou na chamada.');
             }
+            ensureSingleCircles();
             updateStage();
           });
           call.on('close', function () { if (state.camCall === call) onRemoteLeft(); });
@@ -1842,6 +1851,8 @@
             : 'A chamada caiu. Volta e entra de novo com o código.';
           els.remoteAvatar.style.display = 'flex';
           setVideoStream(els.remoteVideo, null);
+          setVideoStream(els.stageCam, null);
+          ensureSingleCircles();
           if (state.receivingScreen) stopReceivingScreen();
           updateStage();
         }
@@ -1871,6 +1882,38 @@
         }
         function inPiP() {
           return !!state.pipWindow || state.pipVideo || !!document.pictureInPictureElement;
+        }
+        // Exatamente UM par de círculos (Bia + Você), sempre. Se
+        // alguma abertura/fechamento de PiP ou reconexão deixar um
+        // clone pra trás — na aba ou dentro da janelinha — ele é
+        // removido aqui; os dois círculos originais são os únicos
+        // que ficam, dentro do container original.
+        function ensureSingleCircles() {
+          var docs = [document];
+          if (state.pipWindow && state.pipWindow.document && state.pipWindow.document !== document) {
+            docs.push(state.pipWindow.document);
+          }
+          docs.forEach(function (doc) {
+            try {
+              doc.querySelectorAll('#circles').forEach(function (n) {
+                if (n !== els.circles && n.parentNode) n.parentNode.removeChild(n);
+              });
+              doc.querySelectorAll('.cam-circle').forEach(function (n) {
+                if (n !== els.circleRemote && n !== els.circleLocal && n.parentNode) {
+                  n.parentNode.removeChild(n);
+                }
+              });
+            } catch (e) {}
+          });
+          [els.circleRemote, els.circleLocal].forEach(function (el) {
+            if (el.parentNode !== els.circles) els.circles.appendChild(el);
+          });
+          if (els.circles.firstElementChild !== els.circleRemote) {
+            els.circles.insertBefore(els.circleRemote, els.circles.firstElementChild);
+          }
+          if (els.circleRemote.nextElementSibling !== els.circleLocal) {
+            els.circles.insertBefore(els.circleLocal, els.circleRemote.nextSibling);
+          }
         }
         function playCircleVideos() {
           [els.remoteVideo, els.localVideo].forEach(function (v) {
@@ -1917,7 +1960,7 @@
           [[els.circleRemote, leftRemote], [els.circleLocal, leftRemote + size + gap]].forEach(function (pair) {
             var el = pair[0];
             el.style.width = size + 'px';
-            el.style.height = size + 'px';
+            el.style.height = '';
             el.style.left = pair[1] + 'px';
             el.style.top = top + 'px';
             el.style.right = 'auto';
@@ -1932,7 +1975,7 @@
           var maxSize = Math.min(view.innerWidth - 12, view.innerHeight - 30);
           if (maxSize >= 64 && el.offsetWidth > maxSize) {
             el.style.width = maxSize + 'px';
-            el.style.height = maxSize + 'px';
+            el.style.height = '';
           }
           var left = parseFloat(el.style.left), top = parseFloat(el.style.top);
           if (isNaN(left) || isNaN(top)) return;
@@ -1943,7 +1986,7 @@
         }
 
         function restoreCircles() {
-          if (els.circles.classList.contains('in-pip')) {
+          if (els.circles.classList.contains('in-pip') || els.circles.ownerDocument !== document) {
             els.circles.classList.remove('in-pip');
             els.call.insertBefore(els.circles, els.soundBtn);
             [els.circleLocal, els.circleRemote].forEach(function (el) {
@@ -1954,10 +1997,30 @@
           }
           state.pipWindow = null;
           state.pipVideo = false;
+          state.pipSource = null;
           els.pipBtn.classList.remove('active');
+          ensureSingleCircles();
+        }
+
+        // Uma janelinha por vez, mesmo com o app aberto em mais de
+        // uma aba: quando esta aba abre o PiP, as outras fecham o
+        // delas — nada de vários pares de círculos pela tela.
+        var pipTabId = Math.random().toString(36).slice(2);
+        var pipChannel = null;
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            pipChannel = new BroadcastChannel('my-mb-call-pip');
+            pipChannel.onmessage = function (e) {
+              if (e && e.data && e.data.tab !== pipTabId && inPiP()) closeFloating();
+            };
+          }
+        } catch (e) { pipChannel = null; }
+        function announcePipOpen() {
+          try { if (pipChannel) pipChannel.postMessage({ tab: pipTabId }); } catch (e) {}
         }
 
         function openFloatingCircles(reason) {
+          ensureSingleCircles();
           if (inPiP()) return Promise.resolve(true);
           if (state.pipBusy) {
             // Outra tentativa está em andamento (ex.: o navegador
@@ -1968,16 +2031,26 @@
             return Promise.resolve(false);
           }
           state.pipBusy = true;
+          // Geração desta tentativa: se fechar (ou abrir de novo)
+          // enquanto o navegador ainda está respondendo, a resposta
+          // velha é descartada em vez de abrir outra janelinha por
+          // cima — é assim que os pares duplicados se acumulavam.
+          var generation = ++state.pipGeneration;
+          function stale() { return generation !== state.pipGeneration; }
           function succeed(msg) {
+            if (stale()) return false;
             state.pipBusy = false;
             state.pipRetry = null;
             state.pipBlockedAuto = false;
             els.pipBtn.classList.add('active');
             els.pipBtn.classList.remove('attention');
+            announcePipOpen();
+            ensureSingleCircles();
             if (msg) toast(msg, 5200);
             return true;
           }
           function fail() {
+            if (stale()) return false;
             state.pipBusy = false;
             var retry = state.pipRetry;
             state.pipRetry = null;
@@ -1997,7 +2070,8 @@
           // por cima de tudo e arrastável; o canto da janelinha
           // redimensiona os círculos junto.
           function tryBothCanvasPiP() {
-            return startFramePiP('both', true).then(function (ok) {
+            if (stale()) return Promise.resolve(false);
+            return startFramePiP('both', true, generation).then(function (ok) {
               return ok
                 ? succeed('Balõezinhos flutuando 🤎 Arrasta a janelinha pra onde quiser, ela fica por cima de tudo; puxa o canto dela pra aumentar ou diminuir os círculos.')
                 : fail();
@@ -2015,6 +2089,12 @@
               return tryBothCanvasPiP();
             }
             return req.then(function (pipWin) {
+              if (stale()) {
+                // Fechou/abriu de novo no meio do caminho: esta
+                // janelinha não entra, pra não duplicar o par.
+                try { pipWin.close(); } catch (e) {}
+                return false;
+              }
               state.pipWindow = pipWin;
               // Copia os estilos da página pra janelinha ficar igual.
               document.querySelectorAll('style').forEach(function (st) {
@@ -2030,17 +2110,24 @@
               pipWin.document.body.style.margin = '0';
               pipWin.document.body.style.background = '#faf3e8';
               pipWin.document.body.style.overflow = 'hidden';
+              pipWin.document.body.textContent = '';
               els.circles.classList.add('in-pip');
               pipWin.document.body.appendChild(els.circles);
+              ensureSingleCircles();
               layoutPipCircles(pipWin);
               playCircleVideos();
-              pipWin.addEventListener('pagehide', function () { restoreCircles(); });
+              pipWin.addEventListener('pagehide', function () {
+                // Só a janelinha atual devolve os círculos; o
+                // fechamento de uma antiga não mexe na nova.
+                if (state.pipWindow === pipWin) restoreCircles();
+              });
               pipWin.addEventListener('resize', function () {
                 clampCircleInView(els.circleRemote);
                 clampCircleInView(els.circleLocal);
               });
               return succeed('Balõezinhos flutuando na área de trabalho 🤎 Arrasta a janelinha pra onde quiser; dentro dela, arrasta cada círculo e puxa a alça no canto pra aumentar ou diminuir.');
             }).catch(function () {
+              if (stale()) return false;
               return tryBothCanvasPiP();
             });
           }
@@ -2049,6 +2136,8 @@
 
 
         function closeFloating() {
+          state.pipGeneration++;
+          state.pipBusy = false;
           state.pipRetry = null;
           stopPipDraw();
           hideFloatMenu();
@@ -2061,7 +2150,9 @@
             document.exitPictureInPicture().catch(function () {});
           }
           state.pipVideo = false;
+          state.pipSource = null;
           els.pipBtn.classList.remove('active');
+          ensureSingleCircles();
         }
 
         /* ---------- Flutuar UMA PESSOA SÓ / reserva em canvas ----------
@@ -2176,17 +2267,35 @@
 
         function hideFloatMenu() { els.floatMenu.hidden = true; }
 
-        function startFramePiP(which, silent) {
+        function startFramePiP(which, silent, internalGeneration) {
           hideFloatMenu();
+          ensureSingleCircles();
+          // Uma flutuação por vez: se já há janelinha aberta (ou
+          // abrindo), esta chamada não abre outra por cima.
+          var ownAttempt = !internalGeneration;
+          if (ownAttempt) {
+            if (inPiP()) return Promise.resolve(true);
+            if (state.pipBusy) return Promise.resolve(false);
+          }
+          var generation = internalGeneration || ++state.pipGeneration;
+          function stale() { return generation !== state.pipGeneration; }
+          function settle(ok) {
+            if (ownAttempt && !stale()) state.pipBusy = false;
+            return ok;
+          }
+          if (ownAttempt) state.pipBusy = true;
           if (which === 'remote' && !state.connected) {
             if (!silent) toast('Espera ' + state.otherName + ' entrar na chamada pra flutuar o vídeo dela.');
-            return Promise.resolve(false);
+            return Promise.resolve(settle(false));
           }
           var canCanvas = !!(pipCanvas.captureStream) && ('pictureInPictureEnabled' in document) &&
             document.pictureInPictureEnabled && typeof els.pipCanvasVideo.requestPictureInPicture === 'function';
           if (!canCanvas) {
-            if (!silent) floatRectVideo(which === 'both' ? 'remote' : which);
-            return Promise.resolve(false);
+            // Sem canvas não há reserva retangular: flutuar o vídeo
+            // puro duplicava a Bia num retângulo achatado ao lado
+            // dos círculos. Melhor avisar do que duplicar.
+            if (!silent) toast('Este navegador não deixou abrir os balõezinhos flutuantes agora. No Chrome do PC eles abrem por cima de tudo.');
+            return Promise.resolve(settle(false));
           }
           state.pipSource = which;
           // O tamanho com que a janelinha abre é proporcional ao
@@ -2201,49 +2310,42 @@
           var p = els.pipCanvasVideo.play();
           if (p && p.catch) p.catch(function () {});
           return els.pipCanvasVideo.requestPictureInPicture().then(function () {
+            if (stale()) {
+              // Fechou no meio da abertura: fecha esta também.
+              stopPipDraw();
+              if (document.pictureInPictureElement === els.pipCanvasVideo) {
+                document.exitPictureInPicture().catch(function () {});
+              }
+              return settle(false);
+            }
             state.pipVideo = true;
             state.pipBlockedAuto = false;
             els.pipBtn.classList.add('active');
             els.pipBtn.classList.remove('attention');
+            if (ownAttempt) announcePipOpen();
+            ensureSingleCircles();
             if (!silent) {
               toast(which === 'both'
                 ? 'Balõezinhos flutuando 🤎 Arrasta a janelinha pra onde quiser; puxa o canto dela pra aumentar ou diminuir os círculos.'
                 : (which === 'local' ? 'Você' : state.otherName) + ' flutuando: vídeo enquadrado, retangular e pequeno, sem tampar o que você está vendo. Arrasta pra onde quiser; fica por cima de tudo.');
             }
-            return true;
+            return settle(true);
           }).catch(function () {
             stopPipDraw();
-            if (!silent) floatRectVideo(which === 'both' ? 'remote' : which);
-            return false;
+            if (!silent && !stale()) toast('Este navegador não deixou flutuar agora. No Chrome do PC e do Android funciona — tenta por lá.');
+            return settle(false);
           });
         }
 
 
-        // Reserva: flutua o vídeo puro direto quando o vídeo
-        // desenhado no canvas não é suportado neste navegador.
-        function floatRectVideo(which) {
-          var v = which === 'local' ? els.localVideo : els.remoteVideo;
-          if (v && v.srcObject && typeof v.requestPictureInPicture === 'function' && document.pictureInPictureEnabled) {
-            v.requestPictureInPicture().then(function () {
-              state.pipVideo = true;
-              els.pipBtn.classList.add('active');
-              els.pipBtn.classList.remove('attention');
-              toast('Flutuando: vídeo enquadrado e pequeno, por cima de tudo.');
-            }).catch(function () {
-              toast('Este navegador não deixou flutuar agora. No Chrome do PC e do Android funciona — tenta por lá.');
-            });
-          } else {
-            toast('Este navegador não suporta flutuar a câmera. No Chrome do PC e do Android funciona.');
-          }
-        }
-
-        // PiP automático do próprio navegador só como reserva pra
-        // quem não tem Document PiP (ex.: Safari): aí o vídeo dela
-        // flutua sozinho ao sair da aba. Com Document PiP, quem
-        // manda é o gancho da Media Session com os dois círculos —
-        // os dois caminhos juntos brigariam pela janelinha.
+        // Nada de PiP automático do navegador nos vídeos das
+        // câmeras: ele abria a Bia sozinha num retângulo (achatado)
+        // ao mesmo tempo que os círculos — duplicação na certa.
+        // Quem flutua é só a janelinha dos dois círculos, pelo
+        // gancho da Media Session ou pelo botão Flutuar.
         try { els.localVideo.autoPictureInPicture = false; } catch (e) {}
-        try { els.remoteVideo.autoPictureInPicture = !docPiPAvailable(); } catch (e) {}
+        try { els.remoteVideo.autoPictureInPicture = false; } catch (e) {}
+        try { els.stageCam.autoPictureInPicture = false; } catch (e) {}
         document.addEventListener('visibilitychange', function () {
           if (document.hidden && state.connected) {
             // Com o gancho registrado, o navegador chama a abertura
@@ -2268,9 +2370,12 @@
           }, 400);
         });
         document.addEventListener('leavepictureinpicture', function (e) {
-          if (e && e.target === els.pipCanvasVideo) stopPipDraw();
+          if (!e || e.target !== els.pipCanvasVideo) return;
+          stopPipDraw();
           state.pipVideo = false;
-          els.pipBtn.classList.remove('active');
+          state.pipSource = null;
+          if (!state.pipWindow) els.pipBtn.classList.remove('active');
+          ensureSingleCircles();
         }, true);
 
         els.pipBtn.addEventListener('click', function () {
@@ -2284,7 +2389,11 @@
 
         /* ---------- Compartilhamento de tela ---------- */
         function wireScreenIn(call) {
+          var prevScreen = state.screenIn;
           state.screenIn = call;
+          if (prevScreen && prevScreen !== call) {
+            try { prevScreen.close(); } catch (e) {}
+          }
           call.on('stream', function (screenStream) {
             state.receivingScreen = true;
             setVideoStream(els.stageScreen, screenStream);
@@ -2359,7 +2468,28 @@
         }
 
         /* ---------- Palco ---------- */
+        // Sem deformação, nunca: "cover" e "contain" preservam a
+        // proporção, mas "cover" com vídeo em pé (celular da Bia)
+        // numa tela deitada (PC) corta testa e queixo e o rosto
+        // parece achatado num retângulo largo. Nesse caso o palco
+        // usa "contain": ela inteira, centralizada, na proporção
+        // original. Nos outros casos "cover" preenche a tela sem
+        // cortar o rosto (ex.: webcam deitada no celular em pé só
+        // perde um pouco das laterais).
+        function fitStageCam() {
+          var v = els.stageCam;
+          if (!v.videoWidth || !v.videoHeight) { v.style.objectFit = 'contain'; return; }
+          var stageAspect = window.innerWidth / Math.max(1, window.innerHeight);
+          var videoAspect = v.videoWidth / v.videoHeight;
+          var diff = Math.max(stageAspect / videoAspect, videoAspect / stageAspect);
+          var portraitOnLandscape = videoAspect < 1 && stageAspect > 1 && diff > 1.4;
+          v.style.objectFit = portraitOnLandscape ? 'contain' : 'cover';
+        }
+        els.stageCam.addEventListener('loadedmetadata', fitStageCam);
+        els.stageCam.addEventListener('resize', fitStageCam);
+        window.addEventListener('resize', fitStageCam);
         function updateStage() {
+          fitStageCam();
           els.selfShareTag.hidden = true;
           if (state.receivingScreen) {
             els.stageScreen.hidden = false;
@@ -2619,7 +2749,7 @@
             var size = ((e.clientX - origLeft) + (e.clientY - origTop)) / 2;
             size = Math.max(64, Math.min(size, maxSize));
             el.style.width = size + 'px';
-            el.style.height = size + 'px';
+            el.style.height = '';
             // Se cresceu pra fora da janelinha, encosta de volta.
             var left = Math.max(4, Math.min(origLeft, view.innerWidth - size - 4));
             var top = Math.max(4, Math.min(origTop, view.innerHeight - size - 16));
