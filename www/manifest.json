@@ -1,5 +1,5 @@
 {
-  "background_color": "#faf3e8",
+  "background_color": "#23120B",
   "description": "My MB Call — chamada de vídeo privada do Fabrício e da Bia.",
   "display": "standalone",
   "icons": [
@@ -28,5 +28,5 @@
   "scope": ".",
   "short_name": "My MB Call",
   "start_url": ".",
-  "theme_color": "#faf3e8"
+  "theme_color": "#23120B"
 }
