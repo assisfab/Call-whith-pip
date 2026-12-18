@@ -2179,6 +2179,8 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
           myName: 'Fabrício',
           otherName: 'Bia',
           claimTries: 0,
+          deviceId: (function () { try { var d = window.localStorage.getItem('mbDeviceId'); if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); window.localStorage.setItem('mbDeviceId', d); } return d; } catch (e) { return 'd' + Math.random().toString(36).slice(2); } })(),
+          enteredAt: 0,
           connectTimer: null,
           openTimer: null,
           pipWindow: null,
@@ -2860,6 +2862,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
             applyWho();
             state.roomHash = state.savedRoom.hash;
             state.inRoom = true;
+            state.enteredAt = Date.now();
             state.claimTries = 0;
             state.connected = false;
             enterCallUI();
@@ -2869,6 +2872,26 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
           });
         }
 
+        // v9.10: sala pra DOIS, sem terceira pessoa/quadro. So o
+        // outro assento pode ligar/conectar; qualquer outra sessao
+        // (duplicada, fantasma ou terceira) e recusada sem derrubar
+        // quem ja esta. E se o "outro lado" for voce mesmo em outro
+        // aparelho (PC + celular), a sessao mais nova sai sozinha e
+        // libera o lugar — nada de encerrar na mao nem rotulo trocado.
+        function expectedPeerId() {
+          if (!state.roomHash || !state.seat) return null;
+          return PREFIX + state.roomHash + '-' + (state.seat === 'a' ? 'b' : 'a');
+        }
+        function checkDuplicateSelf(msg) {
+          if (!msg || !msg.deviceId || msg.deviceId === state.deviceId) return;
+          if (msg.name !== state.myName) return;
+          var mine = state.enteredAt || 0, theirs = msg.enteredAt || 0;
+          var iAmNewer = mine > theirs || (mine === theirs && state.deviceId > msg.deviceId);
+          if (iAmNewer && state.inRoom) {
+            leaveCall(true);
+            toast('Você já estava na sala em outro aparelho — saí daqui pra não duplicar. A sala continua lá, sem terceira pessoa.', 6500);
+          }
+        }
         // Ocupa um assento da sala. A primeiro; se A já estiver
         // ocupado (o outro já está esperando lá dentro), ocupa o B
         // e liga pro A. Se os dois parecerem ocupados, pode ser o
@@ -2911,6 +2934,8 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
             }
           });
           peer.on('call', function (call) {
+            if (call.peer !== expectedPeerId()) { try { call.close(); } catch (e) {} return; }
+            checkDuplicateSelf(call.metadata);
             var kind = (call.metadata && call.metadata.kind) || 'cam';
             if (kind === 'screen') {
               call.answer();
@@ -2927,7 +2952,11 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
               if (state.sharing) { sendScreenToRemote(); syncShareUI(); }
             }
           });
-          peer.on('connection', function (conn) { wireData(conn); });
+          peer.on('connection', function (conn) {
+            if (conn.peer !== expectedPeerId()) { try { conn.close(); } catch (e) {} return; }
+            checkDuplicateSelf(conn.metadata);
+            wireData(conn);
+          });
           peer.on('error', function (err) {
             if (state.peer !== peer || !state.inRoom) return;
             var type = err && err.type;
@@ -2994,7 +3023,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
           var call = null;
           try {
             call = state.peer.call(PREFIX + state.roomHash + '-a', state.localStream || undefined, {
-              metadata: { kind: 'cam', name: state.myName }
+              metadata: { kind: 'cam', name: state.myName, deviceId: state.deviceId, enteredAt: state.enteredAt }
             });
           } catch (e) { call = null; }
           if (!call) { scheduleCallRetry(4000); return; }
@@ -3027,7 +3056,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
             : (state.remoteId || null);
           if (!target) return;
           try {
-            var conn = state.peer.connect(target, { metadata: { name: state.myName }, reliable: true });
+            var conn = state.peer.connect(target, { metadata: { name: state.myName, deviceId: state.deviceId, enteredAt: state.enteredAt }, reliable: true });
             if (conn) wireData(conn);
           } catch (e) {}
         }
@@ -3040,6 +3069,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
           conn.on('open', function () { sendState(); });
           conn.on('data', function (msg) {
             if (!msg || typeof msg !== 'object') return;
+            checkDuplicateSelf(msg);
             if (msg.name && msg.name !== state.otherName && msg.name !== state.myName) {
               state.otherName = msg.name;
               els.remoteName.textContent = msg.name;
@@ -3056,7 +3086,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
         function sendState() {
           if (state.dataConn && state.dataConn.open) {
             try {
-              state.dataConn.send({ type: 'state', name: state.myName, micOn: state.micOn, camOn: state.camOn });
+              state.dataConn.send({ type: 'state', name: state.myName, deviceId: state.deviceId, enteredAt: state.enteredAt, micOn: state.micOn, camOn: state.camOn });
             } catch (e) {}
           }
         }
@@ -3913,7 +3943,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
           var out = null;
           try {
             out = state.peer.call(state.remoteId, state.screenStream, {
-              metadata: { kind: 'screen', name: state.myName }
+              metadata: { kind: 'screen', name: state.myName, deviceId: state.deviceId, enteredAt: state.enteredAt }
             });
           } catch (e) { out = null; }
           if (!out) return false;
