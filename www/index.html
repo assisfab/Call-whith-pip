@@ -1649,6 +1649,34 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
  #call.mb-screen-mode #controls{transform:scale(.8);transform-origin:bottom center}
 }
 </style>
+
+<style>
+/* v9.9: tela cheia de verdade estilo YouTube — sem fundo do app,
+   controles somem e voltam ao tocar, rostinhos sempre por cima */
+#call.mb-fill{position:fixed!important;inset:0!important;width:100vw;height:100dvh;
+ background:#000!important;z-index:60;overflow:hidden}
+#call.mb-fill::before{display:none!important}
+#call.mb-fill #stage{position:absolute!important;inset:0!important;top:0!important;left:0!important;
+ right:0!important;bottom:0!important;width:100%!important;height:100%!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:#000!important}
+#call.mb-fill #mbDivider,#call.mb-fill #mbSeal,#call.mb-fill #mbFloaters,
+#call.mb-fill #waitCard,#call.mb-fill .mb-corner,#call.mb-fill img.mb-frame-overlay{display:none!important}
+#call.mb-fill #controls,#call.mb-fill #topbar,#call.mb-fill #mbFillBtn{
+ transition:opacity .35s ease,transform .35s ease}
+#call.mb-fill:not(.mb-show-ui) #controls{opacity:0!important;pointer-events:none!important;
+ transform:translateY(24px)!important}
+#call.mb-fill:not(.mb-show-ui) #topbar{opacity:0!important;pointer-events:none!important;
+ transform:translateY(-18px)!important}
+#call.mb-fill:not(.mb-show-ui) #mbFillBtn{opacity:0!important;pointer-events:none!important}
+#call.mb-fill #controls{position:absolute;left:0;right:0;bottom:0;z-index:18;
+ background:linear-gradient(transparent,rgba(0,0,0,.55));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#call.mb-fill #topbar{position:absolute;top:0;left:0;right:0;z-index:18;
+ background:linear-gradient(rgba(0,0,0,.5),transparent)}
+#call.mb-fill #mbFillBtn{z-index:19}
+#call.mb-fill #circleLocal,#call.mb-fill #circleRemote{z-index:17!important;opacity:1!important;
+ visibility:visible!important;pointer-events:auto!important}
+html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh}
+</style>
 </head>
   <body>
 
@@ -2023,7 +2051,7 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
         </button>
       </header>
 
-      <button id="mbFillBtn" type="button" aria-label="Preencher tela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Preencher</span></button>
+      <button id="mbFillBtn" type="button" aria-label="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Tela cheia</span></button>
       <div id="circles">
         <div class="cam-circle" id="circleRemote">
           <div class="disc">
@@ -4871,7 +4899,7 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
     var remote = $('remoteVideo');
     sealMain.textContent = 'WebRTC P2P' + (remote && remote.videoHeight ? ' • ' + remote.videoHeight + 'p' : '');
     var sharing = (!$('stageScreen').hidden || !$('stageSelfScreen').hidden);
-    call.classList.toggle('mb-sharing', sharing); call.classList.toggle('mb-screen-mode', sharing); if(!sharing) call.classList.remove('mb-fill'); var fb=$('mbFillBtn'); if(fb) fb.querySelector('span').textContent=call.classList.contains('mb-fill')?'Sair':'Preencher';
+    call.classList.toggle('mb-sharing', sharing); call.classList.toggle('mb-screen-mode', sharing); if(!sharing&&call.classList.contains('mb-fill')){call.classList.remove('mb-fill','mb-show-ui');document.documentElement.classList.remove('mb-full-lock');if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});} var fb=$('mbFillBtn'); if(fb) fb.querySelector('span').textContent=call.classList.contains('mb-fill')?'Sair':'Tela cheia';
     call.classList.toggle('mb-waiting', !$('waitCard').hidden);
     if (micImg && micBtn) {
       var wantMic = micBtn.classList.contains('off') ? ASSETS['mic-off'] : ASSETS['mic-on'];
@@ -4884,20 +4912,53 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
 
   /* v9.7: PiP movivel + preencher tela */
   var fillBtn=$('mbFillBtn');
-  function toggleFill(){
-    var on=!call.classList.contains('mb-fill');
-    call.classList.toggle('mb-fill',on);
-    if(fillBtn) fillBtn.querySelector('span').textContent=on?'Sair':'Preencher';
-    try{
-      if(on && call.requestFullscreen) call.requestFullscreen().catch(function(){});
-      if(!on && document.fullscreenElement) document.exitFullscreen().catch(function(){});
-    }catch(e){}
+  var uiTimer=null;
+  function showUiBriefly(){
+    if(!call.classList.contains('mb-fill')) return;
+    call.classList.add('mb-show-ui');
+    clearTimeout(uiTimer);
+    uiTimer=setTimeout(function(){ call.classList.remove('mb-show-ui'); },3200);
   }
-  if(fillBtn) fillBtn.addEventListener('click',toggleFill);
+  function setFill(on){
+    call.classList.toggle('mb-fill',on);
+    document.documentElement.classList.toggle('mb-full-lock',on);
+    if(fillBtn) fillBtn.querySelector('span').textContent=on?'Sair':'Tela cheia';
+    if(on){ showUiBriefly(); }
+    else { call.classList.remove('mb-show-ui'); clearTimeout(uiTimer); }
+    try{
+      if(on){
+        var req=call.requestFullscreen||call.webkitRequestFullscreen;
+        if(req){ var r=req.call(call); if(r&&r.catch) r.catch(function(){}); }
+        /* iPhone/Safari nao tem fullscreen de elemento: o CSS 100dvh
+           fixo preenche o aparelho inteiro sem fundo do app. */
+        if(screen.orientation&&screen.orientation.lock)
+          screen.orientation.lock('landscape').catch(function(){});
+      } else {
+        if(document.fullscreenElement&&document.exitFullscreen)
+          document.exitFullscreen().catch(function(){});
+        if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock();
+      }
+    }catch(e){}
+    setTimeout(function(){ if(window.__mb98) __mb98.clampPips(false); },80);
+    setTimeout(function(){ if(window.__mb98) __mb98.clampPips(false); },420);
+  }
+  function toggleFill(){ setFill(!call.classList.contains('mb-fill')); }
+  if(fillBtn) fillBtn.addEventListener('click',function(e){ e.stopPropagation(); toggleFill(); });
+  /* tocar na tela cheia mostra/esconde os controles, igual YouTube */
+  call.addEventListener('pointerup',function(e){
+    if(!call.classList.contains('mb-fill')) return;
+    if(e.target.closest('#controls,#topbar,#mbFillBtn,#circleLocal,#circleRemote,button,select,input,a')) return;
+    if(call.classList.contains('mb-show-ui')){ call.classList.remove('mb-show-ui'); clearTimeout(uiTimer); }
+    else showUiBriefly();
+  });
   document.addEventListener('fullscreenchange',function(){
     if(!document.fullscreenElement && call.classList.contains('mb-fill')){
-      /* mantem preencher dentro do app (iPhone nao tem fullscreen de elemento) */
+      /* saiu pelo gesto do sistema: volta ao normal de verdade */
+      setFill(false);
     }
+  });
+  document.addEventListener('webkitfullscreenchange',function(){
+    if(!document.webkitFullscreenElement && call.classList.contains('mb-fill')) setFill(false);
   });
   ['circleLocal','circleRemote'].forEach(function(id){
     var el=$(id); if(!el) return;
@@ -4923,7 +4984,7 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
   window.__mbArt = {
     status: function () {
       return {
-        art: 'gemini-v9.8', peer: !!S.peer, connOpen: !!(S.conn && S.conn.open),
+        art: 'gemini-v9.9', peer: !!S.peer, connOpen: !!(S.conn && S.conn.open),
         unread: S.unread,
         dock: Array.prototype.map.call(controls.querySelectorAll('.ctl'), function (b) {
           var lab = b.querySelector('.ctl-label');
