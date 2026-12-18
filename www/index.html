@@ -1571,7 +1571,28 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
 .mb-fx-btn img{width:30px;height:30px;object-fit:contain;flex:0 0 auto}
 
 </style>
-  </head>
+  <style>
+      /* v9.6: espera minimalista — faixinha discreta no topo,
+         nada de quadradao no meio da tela */
+      #waitCard{position:absolute;left:50%;top:172px;transform:translateX(-50%);z-index:12;
+        width:auto;max-width:min(94vw,560px);padding:8px 14px;border-radius:999px;
+        display:flex;flex-direction:row;align-items:center;gap:10px;text-align:left;
+        background:rgba(27,14,7,.72);border:1.5px solid rgba(245,185,66,.45);
+        box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(10px);
+        animation:wait-in .4s cubic-bezier(.22,1,.36,1) both}
+      #waitCard[hidden]{display:none}
+      #waitCard .wait-heart{flex:0 0 auto;width:22px;height:22px}
+      #waitCard .wait-heart .core{width:22px;height:22px}
+      #waitCard .wait-heart svg{width:16px;height:16px}
+      #waitCard .wait-lines{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+      #waitCard h2,#waitCard strong{margin:0;font-size:.86rem;font-weight:700;white-space:nowrap}
+      #waitCard #waitText{font-size:.76rem;color:var(--mb-cream-2,#d8c6b2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #waitCard .wait-chip{flex:0 0 auto;font-size:.72rem;padding:3px 8px}
+      @media (max-width:560px){#waitCard{top:162px;gap:7px;padding:7px 10px}
+        #waitCard .wait-chip{font-size:.66rem;padding:2px 6px}
+        #waitCard strong{font-size:.8rem}}
+</style>
+</head>
   <body>
 
     <!-- ============ ABERTURA: coração-medalhão em vetor ============ -->
@@ -1778,7 +1799,8 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
         </div>
       </div>
     </div>
-    <noscript><style>#splashOverlay { display: none; }</style></noscript>
+    <noscript><style>#splashOverlay { display: none; }
+</style></noscript>
     <!-- ============ LOBBY ============ -->
     <main id="lobby">
       <svg class="cream-decor" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -1923,14 +1945,10 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
       </div>
 
       <div id="waitCard" hidden>
-        <div class="wait-heart"><span class="core"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg></span></div>
-        <h2 id="waitTitle">Você está na nossa sala</h2>
-        <p id="waitText">Esperando…</p>
-        <div class="wait-chips">
-          <span class="wait-chip" id="waitMicChip"><span class="dot"></span>Microfone ligado</span>
-          <span class="wait-chip" id="waitCamChip"><span class="dot"></span>Câmera ligada</span>
-        </div>
-        <p class="wait-note">Pode sair e voltar quando quiser: a sala continua sendo a mesma.</p>
+        <span class="wait-heart"><span class="core"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg></span></span>
+        <span class="wait-lines"><strong id="waitTitle">Na nossa sala</strong><span id="waitText">Esperando…</span></span>
+        <span class="wait-chip" id="waitMicChip"><span class="dot"></span>Mic ligado</span>
+        <span class="wait-chip" id="waitCamChip"><span class="dot"></span>Câmera ligada</span>
       </div>
 
       <div class="room-banner" id="presenceBanner" role="status"></div>
@@ -2725,18 +2743,18 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
           if (state.connected) { els.waitCard.hidden = true; return; }
           els.waitCard.hidden = false;
           if (mode === 'entrando') {
-            els.waitTitle.textContent = 'Entrando na nossa sala…';
-            els.waitText.textContent = 'Um instante, abrindo a porta.';
+            els.waitTitle.textContent = 'Entrando…';
+            els.waitText.textContent = 'Abrindo a porta.';
             setStatus('Entrando…', '');
             els.stageText.textContent = 'Entrando na nossa sala…';
           } else if (mode === 'reconectando') {
-            els.waitTitle.textContent = 'Reconectando com a sala…';
-            els.waitText.textContent = 'A conexão tropeçou, mas a sala continua a mesma. Já já vocês se veem de novo.';
+            els.waitTitle.textContent = 'Reconectando…';
+            els.waitText.textContent = 'A sala continua a mesma.';
             setStatus('Reconectando…', '');
             els.stageText.textContent = 'Reconectando…';
           } else {
-            els.waitTitle.textContent = 'Você está na nossa sala';
-            els.waitText.textContent = 'Esperando o outro lado entrar. É só tocar em “Entrar na nossa sala” no outro aparelho — sem código nenhum.';
+            els.waitTitle.textContent = 'Na nossa sala';
+            els.waitText.textContent = 'Esperando o outro lado entrar, sem código.';
             setStatus('Na sala · aguardando', '');
             els.stageText.textContent = 'Esperando o outro lado entrar…';
           }
@@ -3788,7 +3806,14 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
           if (els.previewScreen) els.previewScreen.hidden = true;
           els.previewFallback.hidden = !!(state.localStream && state.localStream.getVideoTracks().length && state.camOn);
           if (els.previewBarLabel) els.previewBarLabel.textContent = 'Você';
-          if (els.shareBtn) els.shareBtn.title = sharing ? 'Parar de compartilhar a tela' : 'Compartilhar tela';
+          // v9.6: o som do PC vai junto automaticamente (loopback no
+          // app do PC; audio:true na web). Sem caixinha pra marcar:
+          // o botao mostra se o som entrou ou nao.
+          var screenAudio = !!(sharing && state.screenStream && state.screenStream.getAudioTracks().length);
+          if (els.shareBtn) els.shareBtn.title = sharing ? ('Parar de compartilhar a tela' + (screenAudio ? ' (som do PC junto)' : ' (sem som do PC)')) : 'Compartilhar tela com o som do PC junto';
+          if (els.shareBtn) els.shareBtn.setAttribute('aria-label', sharing ? ('Parar de compartilhar a tela' + (screenAudio ? ', som do PC junto' : ', sem som do PC')) : 'Compartilhar tela com o som do PC junto');
+          var shareLabel = els.shareBtn && els.shareBtn.querySelector('.ctl-label');
+          if (shareLabel) shareLabel.textContent = sharing ? (screenAudio ? 'Tela + som' : 'Tela') : 'Tela';
           if (els.preShareBtn) els.preShareBtn.title = sharing ? 'Parar de compartilhar a tela' : 'Compartilhar tela';
         }
         // Manda a tela já escolhida pro outro lado. Só chama quando
@@ -3926,7 +3951,7 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
           els.preMicBtn.setAttribute('aria-label', state.micOn ? 'Silenciar microfone antes de entrar' : 'Ativar microfone antes de entrar');
           els.preCamBtn.setAttribute('aria-label', state.camOn ? 'Desligar câmera antes de entrar' : 'Ligar câmera antes de entrar');
           els.waitMicChip.classList.toggle('off', !state.micOn);
-          els.waitMicChip.lastChild.textContent = state.micOn ? 'Microfone ligado' : 'Microfone desligado';
+          els.waitMicChip.lastChild.textContent = state.micOn ? 'Mic ligado' : 'Mic desligado';
           els.waitCamChip.classList.toggle('off', !state.camOn);
           els.waitCamChip.lastChild.textContent = state.camOn ? 'Câmera ligada' : 'Câmera desligada';
           if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
