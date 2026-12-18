@@ -1605,6 +1605,7 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
  font-family:var(--font-title);font-weight:900;font-size:.9rem;box-shadow:0 10px 24px rgba(0,0,0,.5)}
 #mbFillBtn svg{width:20px;height:20px}
 #call.mb-screen-mode #mbFillBtn{display:flex}
+#call.mb-screen-mode #stagePlaceholder{display:none!important}
 #call.mb-screen-mode #mbDivider,#call.mb-screen-mode #mbSeal,#call.mb-screen-mode #mbFloaters{display:none!important}
 #call.mb-screen-mode #stage{top:calc(54px + env(safe-area-inset-top,0px));left:6px;right:6px;width:auto;
  bottom:calc(var(--mb-dock-h) + 8px + var(--bottom-pad));height:auto;border-radius:16px}
@@ -1630,6 +1631,22 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
 @media (min-aspect-ratio:1001/1000){
  #call.mb-screen-mode #stage{left:8px;right:8px;width:auto}
  html:has(#mb-tools) #call.mb-screen-mode #stage{right:118px;width:auto}
+}
+</style>
+
+<style>
+/* v9.8: sem preto no canto + rostinhos visiveis ao girar */
+#call.mb-screen-mode #stage{background:radial-gradient(120% 90% at 50% 38%,#4a2812 0%,#2e1810 55%,#1c0e07 100%);overflow:hidden}
+#mbScreenBackdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
+ filter:blur(26px) brightness(.7) saturate(1.25);transform:scale(1.18);display:none;pointer-events:none}
+#call.mb-screen-mode #mbScreenBackdrop{display:block}
+#stageScreen,#stageSelfScreen{background:transparent!important;position:relative;z-index:1}
+#call.mb-screen-mode #circleLocal,#call.mb-screen-mode #circleRemote{z-index:15!important}
+@media (min-aspect-ratio:1001/1000){
+ #call.mb-screen-mode #circleLocal,#call.mb-screen-mode #circleRemote{width:92px;height:112px}
+ #call.mb-screen-mode #stage{top:calc(50px + env(safe-area-inset-top,0px))}
+ #call.mb-screen-mode{--mb-dock-h:80px}
+ #call.mb-screen-mode #controls{transform:scale(.8);transform-origin:bottom center}
 }
 </style>
 </head>
@@ -4906,7 +4923,7 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
   window.__mbArt = {
     status: function () {
       return {
-        art: 'gemini-v9.7', peer: !!S.peer, connOpen: !!(S.conn && S.conn.open),
+        art: 'gemini-v9.8', peer: !!S.peer, connOpen: !!(S.conn && S.conn.open),
         unread: S.unread,
         dock: Array.prototype.map.call(controls.querySelectorAll('.ctl'), function (b) {
           var lab = b.querySelector('.ctl-label');
@@ -4926,5 +4943,50 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
 })();
 </script>
 
-  </body>
+  
+<script>
+/* v9.8: backdrop borrado da propria tela (sem preto) + PiP sempre dentro da tela ao girar */
+(function(){
+  var call=document.getElementById('call'), stage=document.getElementById('stage');
+  if(!call||!stage) return;
+  var bd=document.createElement('video');
+  bd.id='mbScreenBackdrop'; bd.muted=true; bd.autoplay=true; bd.playsInline=true;
+  bd.setAttribute('aria-hidden','true');
+  stage.insertBefore(bd,stage.firstChild);
+  function syncBackdrop(){
+    var src=null;
+    ['stageScreen','stageSelfScreen'].forEach(function(id){
+      var v=document.getElementById(id);
+      if(v&&!v.hidden&&v.srcObject) src=v.srcObject;
+    });
+    if(bd.srcObject!==src){ bd.srcObject=src; if(src) bd.play().catch(function(){}); }
+  }
+  var prevW=innerWidth, prevH=innerHeight;
+  function clampPips(remap){
+    if(!call.classList.contains('mb-screen-mode')) return;
+    var dock=call.classList.contains('mb-fill')?8:118;
+    ['circleLocal','circleRemote'].forEach(function(id){
+      var el=document.getElementById(id); if(!el) return;
+      el.style.display=''; el.style.visibility='visible'; el.style.opacity='1';
+      if(!el.style.left||!el.style.top) return;
+      var x=parseFloat(el.style.left), y=parseFloat(el.style.top);
+      if(remap&&prevW&&prevH){ x=x*innerWidth/prevW; y=y*innerHeight/prevH; }
+      x=Math.max(6,Math.min(x,innerWidth-el.offsetWidth-6));
+      y=Math.max(6,Math.min(y,innerHeight-el.offsetHeight-dock));
+      el.style.left=x+'px'; el.style.top=y+'px'; el.style.right='auto'; el.style.bottom='auto';
+    });
+  }
+  var t=null;
+  function onResize(){
+    clearTimeout(t);
+    t=setTimeout(function(){ clampPips(true); prevW=innerWidth; prevH=innerHeight; syncBackdrop(); },60);
+  }
+  addEventListener('resize',onResize);
+  addEventListener('orientationchange',function(){ setTimeout(onResize,120); setTimeout(onResize,450); });
+  if(window.visualViewport) visualViewport.addEventListener('resize',onResize);
+  setInterval(function(){ syncBackdrop(); clampPips(false); },600);
+  window.__mb98={clampPips:clampPips,syncBackdrop:syncBackdrop};
+})();
+</script>
+</body>
 </html>
