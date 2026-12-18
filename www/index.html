@@ -1592,6 +1592,46 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
         #waitCard .wait-chip{font-size:.66rem;padding:2px 6px}
         #waitCard strong{font-size:.8rem}}
 </style>
+
+<style>
+/* v9.7 celular: filme juntos — tela grande, rostos PiP moviveis, moldura simples */
+#call img.mb-frame-overlay,#call img.mb-corner{display:none!important}
+#stage,#circleLocal{border:2px solid rgba(245,185,66,.85);border-radius:20px;background:#160b06;
+ box-shadow:0 0 0 1px rgba(255,75,110,.35),0 14px 34px rgba(0,0,0,.5)}
+#stage::after,#circleLocal::after{display:none!important}
+#mbFillBtn{position:absolute;z-index:16;right:14px;top:calc(58px + env(safe-area-inset-top,0px));
+ display:none;align-items:center;gap:7px;min-height:46px;padding:9px 15px;border-radius:999px;
+ border:2px solid var(--mb-gold,#F5B942);background:rgba(27,14,7,.88);color:#FFF3DF;
+ font-family:var(--font-title);font-weight:900;font-size:.9rem;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+#mbFillBtn svg{width:20px;height:20px}
+#call.mb-screen-mode #mbFillBtn{display:flex}
+#call.mb-screen-mode #mbDivider,#call.mb-screen-mode #mbSeal,#call.mb-screen-mode #mbFloaters{display:none!important}
+#call.mb-screen-mode #stage{top:calc(54px + env(safe-area-inset-top,0px));left:6px;right:6px;width:auto;
+ bottom:calc(var(--mb-dock-h) + 8px + var(--bottom-pad));height:auto;border-radius:16px}
+#stageScreen,#stageSelfScreen{object-fit:contain!important;background:#000}
+#call.mb-screen-mode #circleLocal,#call.mb-screen-mode #circleRemote{
+ position:absolute;z-index:15;width:104px;height:132px;aspect-ratio:auto;border-radius:18px;
+ border:2px solid var(--mb-gold,#F5B942);opacity:1!important;pointer-events:auto!important;
+ cursor:grab;touch-action:none;overflow:hidden;background:#160b06;
+ box-shadow:0 0 0 1px rgba(255,75,110,.45),0 14px 30px rgba(0,0,0,.6)}
+#call.mb-screen-mode #circleLocal{left:auto;right:14px;top:auto;
+ bottom:calc(var(--mb-dock-h) + 20px + var(--bottom-pad))}
+#call.mb-screen-mode #circleRemote{left:14px;right:auto;top:auto;
+ bottom:calc(var(--mb-dock-h) + 20px + var(--bottom-pad))}
+#call.mb-screen-mode .cam-circle .disc{border-radius:16px}
+#call.mb-screen-mode .cam-circle .name-tag{left:50%;bottom:6px;transform:translateX(-50%);
+ font-size:.68rem;padding:3px 9px;white-space:nowrap}
+#call.mb-screen-mode .resize-handle{display:none!important}
+#call.mb-fill #stage{top:0;left:0;right:0;bottom:0;border:0;border-radius:0}
+#call.mb-fill #controls,#call.mb-fill #topbar{display:none!important}
+#call.mb-fill #circleLocal{bottom:16px}
+#call.mb-fill #circleRemote{bottom:16px}
+#call.mb-fill #mbFillBtn{top:calc(12px + env(safe-area-inset-top,0px))}
+@media (min-aspect-ratio:1001/1000){
+ #call.mb-screen-mode #stage{left:8px;right:8px;width:auto}
+ html:has(#mb-tools) #call.mb-screen-mode #stage{right:118px;width:auto}
+}
+</style>
 </head>
   <body>
 
@@ -1966,6 +2006,7 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
         </button>
       </header>
 
+      <button id="mbFillBtn" type="button" aria-label="Preencher tela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Preencher</span></button>
       <div id="circles">
         <div class="cam-circle" id="circleRemote">
           <div class="disc">
@@ -3911,6 +3952,9 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
         window.addEventListener('resize', fitStageCam);
         function updateStage() {
           fitStageCam();
+          var screenMode = !!(state.receivingScreen || (state.sharing && state.connected));
+          els.call.classList.toggle('mb-screen-mode', screenMode);
+          if (!screenMode) els.call.classList.remove('mb-fill');
           if (state.receivingScreen) {
             els.stageScreen.hidden = false;
             els.stageSelfScreen.hidden = true;
@@ -4810,7 +4854,7 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
     var remote = $('remoteVideo');
     sealMain.textContent = 'WebRTC P2P' + (remote && remote.videoHeight ? ' • ' + remote.videoHeight + 'p' : '');
     var sharing = (!$('stageScreen').hidden || !$('stageSelfScreen').hidden);
-    call.classList.toggle('mb-sharing', sharing);
+    call.classList.toggle('mb-sharing', sharing); call.classList.toggle('mb-screen-mode', sharing); if(!sharing) call.classList.remove('mb-fill'); var fb=$('mbFillBtn'); if(fb) fb.querySelector('span').textContent=call.classList.contains('mb-fill')?'Sair':'Preencher';
     call.classList.toggle('mb-waiting', !$('waitCard').hidden);
     if (micImg && micBtn) {
       var wantMic = micBtn.classList.contains('off') ? ASSETS['mic-off'] : ASSETS['mic-on'];
@@ -4820,10 +4864,49 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
     if (stage && circleRemote) stage.classList.toggle('mb-speaking', circleRemote.classList.contains('speaking'));
   }, 500);
 
+
+  /* v9.7: PiP movivel + preencher tela */
+  var fillBtn=$('mbFillBtn');
+  function toggleFill(){
+    var on=!call.classList.contains('mb-fill');
+    call.classList.toggle('mb-fill',on);
+    if(fillBtn) fillBtn.querySelector('span').textContent=on?'Sair':'Preencher';
+    try{
+      if(on && call.requestFullscreen) call.requestFullscreen().catch(function(){});
+      if(!on && document.fullscreenElement) document.exitFullscreen().catch(function(){});
+    }catch(e){}
+  }
+  if(fillBtn) fillBtn.addEventListener('click',toggleFill);
+  document.addEventListener('fullscreenchange',function(){
+    if(!document.fullscreenElement && call.classList.contains('mb-fill')){
+      /* mantem preencher dentro do app (iPhone nao tem fullscreen de elemento) */
+    }
+  });
+  ['circleLocal','circleRemote'].forEach(function(id){
+    var el=$(id); if(!el) return;
+    var drag=null;
+    el.addEventListener('pointerdown',function(e){
+      if(!call.classList.contains('mb-screen-mode')) return;
+      var r=el.getBoundingClientRect();
+      drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+      el.style.left=r.left+'px';el.style.top=r.top+'px';el.style.right='auto';el.style.bottom='auto';
+      el.style.zIndex=20; el.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    el.addEventListener('pointermove',function(e){
+      if(!drag) return;
+      var x=Math.max(4,Math.min(e.clientX-drag.dx,innerWidth-el.offsetWidth-4));
+      var y=Math.max(4,Math.min(e.clientY-drag.dy,innerHeight-el.offsetHeight-4));
+      el.style.left=x+'px';el.style.top=y+'px';
+    });
+    function end(){ if(!drag) return; drag=null;
+      try{localStorage.setItem('mb-pip-'+id,JSON.stringify({x:parseInt(el.style.left),y:parseInt(el.style.top)}));}catch(e){} }
+    el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
+  });
+  window.__mbScreenMode={toggleFill:toggleFill};
   window.__mbArt = {
     status: function () {
       return {
-        art: 'gemini-v9.5', peer: !!S.peer, connOpen: !!(S.conn && S.conn.open),
+        art: 'gemini-v9.7', peer: !!S.peer, connOpen: !!(S.conn && S.conn.open),
         unread: S.unread,
         dock: Array.prototype.map.call(controls.querySelectorAll('.ctl'), function (b) {
           var lab = b.querySelector('.ctl-label');
