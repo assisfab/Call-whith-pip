@@ -1677,6 +1677,32 @@ html:has(#mb-tools) .mb-corner-br{right:118px}
  visibility:visible!important;pointer-events:auto!important}
 html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh}
 </style>
+<style>
+/* v9.12: espera e EM CHAMADA sem cobrir rostos no celular */
+#waitCard{top:calc(118px + env(safe-area-inset-top,0px));max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center}
+#call.mb-waiting #mbSeal,#call.mb-waiting #mbFloaters,#call.mb-waiting .mb-corner{opacity:0!important;pointer-events:none!important}
+@media (max-aspect-ratio:1/1){
+ #mbDivider{width:min(76vw,340px);padding:5px 12px 6px;opacity:.94}
+ #mbDivider img.mb-div-hearts{height:34px}
+ #mbDivider img.mb-wave-img{height:30px;width:46px;flex-basis:46px}
+ #mbDivider .mb-hearts{transform:scale(.72)}
+ #mbDividerText{font-size:.72rem;margin-top:1px}
+ #waitCard{top:calc(108px + env(safe-area-inset-top,0px));border-radius:20px}
+ #waitCard .wait-lines{flex:1 1 130px}
+}
+@media (max-width:560px){
+ #waitCard{gap:6px;padding:7px 9px}
+ #waitCard .wait-chip{padding:2px 6px}
+ #topbar .device-btn-label{display:none}
+}
+@media (max-width:1180px){
+ #mbSeal{left:14px}
+ #mbSeal .mb-seal-sub{display:block;font-size:.68rem;padding:3px 8px}
+}
+html,body,#call{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display:none}
+#mbChatLog{scrollbar-width:thin}
+</style>
 </head>
   <body>
 
@@ -2123,7 +2149,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
       (function () {
         'use strict';
 
-        var PREFIX = 'my-mb-call-sala-';
+        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.12';
         var STORAGE_KEY = 'my-mb-call-sala-fixa-v1';
         // A mesma chamada rodando como página principal do navegador,
         // fora da prévia do Muse: é pra lá que o botão de escape leva
@@ -2143,8 +2169,10 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
             { urls: 'stun:stun.cloudflare.com:3478' },
             { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
             { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-            { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
-          ]
+            { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
+            { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+          ],
+          iceCandidatePoolSize: 4
         };
 
         var state = {
@@ -2887,7 +2915,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
           if (msg.name !== state.myName) return;
           var mine = state.enteredAt || 0, theirs = msg.enteredAt || 0;
           var iAmNewer = mine > theirs || (mine === theirs && state.deviceId > msg.deviceId);
-          if (iAmNewer && state.inRoom) {
+          if (iAmNewer && state.inRoom && !state.connected) {
             leaveCall(true);
             toast('Você já estava na sala em outro aparelho — saí daqui pra não duplicar. A sala continua lá, sem terceira pessoa.', 6500);
           }
@@ -2941,6 +2969,10 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
               call.answer();
               wireScreenIn(call);
             } else {
+              if (state.camCall && call.peer === state.remoteId) {
+                try { call.close(); } catch (e) {}
+                return; // v9.12: chamada repetida nao derruba a atual
+              }
               if (state.connected && state.camCall && call.peer !== state.remoteId) {
                 try { call.close(); } catch (e) {}
                 return;
@@ -3016,6 +3048,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
         // pedir código: é isso que faz a chamada se refazer sozinha
         // quando o outro volta.
         function placeCall() {
+          if (state.camCall && !state.connected) return; // v9.12: nao derruba ligacao pendente
           if (!state.inRoom || state.connected || state.seat !== 'b' || !state.peer || state.peer.disconnected) {
             if (state.inRoom && !state.connected && state.seat === 'b') scheduleCallRetry(4000);
             return;
@@ -3037,7 +3070,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
               }
               placeCall();
             }
-          }, 12000);
+          }, 25000);
         }
         function scheduleCallRetry(ms) {
           clearTimeout(state.callRetryTimer);
@@ -3101,15 +3134,30 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
             if (state.camCall !== call) return;
             var s = pc.iceConnectionState;
             if (s === 'disconnected' && state.connected) {
-              setStatus('Conexão instável — segurando a sala…', '');
+              setStatus('Conexão instável — segurando a sala…', ''); if (pc.restartIce) { try { pc.restartIce(); } catch (e) {} }
               clearTimeout(state.iceGraceTimer);
               state.iceGraceTimer = setTimeout(function () {
                 if (state.camCall === call && pc.iceConnectionState !== 'connected' && pc.iceConnectionState !== 'completed') {
                   try { call.close(); } catch (e) {}
                   if (state.camCall === call) onRemoteLeft();
                 }
-              }, 9000);
+              }, 20000);
             } else if (s === 'failed') {
+              // Maratona/rede trocou: tenta ICE restart uma vez antes
+              // de fechar; se não voltar em 6s, a sala se refaz sozinha.
+              if (!call.__mbIceRestarted && pc.restartIce) {
+                call.__mbIceRestarted = true;
+                setStatus('Reconectando…', '');
+                try { pc.restartIce(); } catch (e) {}
+                clearTimeout(state.iceGraceTimer);
+                state.iceGraceTimer = setTimeout(function () {
+                  if (state.camCall === call && pc.iceConnectionState !== 'connected' && pc.iceConnectionState !== 'completed') {
+                    try { call.close(); } catch (e) {}
+                    if (state.camCall === call) onRemoteLeft();
+                  }
+                }, 6000);
+                return;
+              }
               clearTimeout(state.iceGraceTimer);
               try { call.close(); } catch (e) {}
               if (state.camCall === call) onRemoteLeft();
@@ -3889,11 +3937,11 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
         function requestDisplay() {
           var full = {
             video: true,
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, suppressLocalAudioPlayback: true }
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, suppressLocalAudioPlayback: true, restrictOwnAudio: true }
           };
           return navigator.mediaDevices.getDisplayMedia(full).catch(function (err) {
             if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) throw err;
-            return navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).catch(function (err2) {
+            return navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, suppressLocalAudioPlayback: true, restrictOwnAudio: true } }).catch(function (err2) {
               if (err2 && (err2.name === 'NotAllowedError' || err2.name === 'AbortError')) throw err2;
               return navigator.mediaDevices.getDisplayMedia({ video: true });
             });
@@ -4413,6 +4461,14 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
           }
           if (state.seat === 'b' && !state.connected) scheduleCallRetry(1200);
         });
+        // Maratona: vigia a cada minuto — wake lock renovado, sinalização
+        // reconectada e ligação refeita se tiver caído em silêncio.
+        setInterval(function () {
+          if (!state.inRoom || document.hidden) return;
+          if (state.connected) requestWakeLock();
+          if (state.peer && state.peer.disconnected) { try { state.peer.reconnect(); } catch (e) {} }
+          if (state.seat === 'b' && !state.connected) scheduleCallRetry(1000);
+        }, 60000);
         document.addEventListener('visibilitychange', function () {
           if (document.hidden || !state.inRoom) return;
           resumeAudioCtx();
@@ -4548,6 +4604,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z" fill="currentColor" stroke="none"/><path d="M8.5 10h7M8.5 13.5h4.5" stroke="#2E1810" stroke-width="2"/></svg>',
     heart: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.3.9 4.4 2.4C13.1 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/></svg>',
     camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h2.6L8.4 5h7.2L17.4 8H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.6"/></svg>',
+    photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>',
     flip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3M6 2l3 3-3 3"/></svg>',
     pip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></svg>',
     sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>'
@@ -4656,7 +4713,7 @@ html.mb-full-lock,html.mb-full-lock body{overflow:hidden!important;height:100dvh
   fxPanel.setAttribute('role', 'dialog'); fxPanel.setAttribute('aria-label', 'Efeitos da sala');
   fxPanel.innerHTML = '<h3>' + ICO.wand + ' Efeitos</h3><div class="mb-fx-grid">' +
     '<button class="mb-fx-btn" id="mbFxReact" type="button">' + ICO.heart + 'Reações</button>' +
-    '<button class="mb-fx-btn" id="mbFxPhoto" type="button">' + ICO.camera + 'Foto juntos</button>' +
+    '<button class="mb-fx-btn" id="mbFxPhoto" type="button">' + ICO.photo + 'Foto juntos</button>' +
     '<button class="mb-fx-btn" id="mbFxFlip" type="button"><img alt="" aria-hidden="true" src="' + ASSETS['cam-flip'] + '">Virar câmera</button>' +
     '<button class="mb-fx-btn" id="mbFxPip" type="button">' + ICO.pip + 'Flutuar</button>' +
     '<button class="mb-fx-btn" id="mbFxDev" type="button">' + ICO.sliders + 'Aparelhos</button>' +
