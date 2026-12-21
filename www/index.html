@@ -2050,7 +2050,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           <div class="big-avatar" id="stageAvatar">MB</div>
           <p id="stageText">Esperando a Bia entrar…</p>
         </div>
-        <video id="stageCam" autoplay playsinline hidden disablepictureinpicture></video>
+        <video id="stageCam" autoplay muted playsinline hidden disablepictureinpicture></video>
         <video id="stageScreen" autoplay playsinline hidden disablepictureinpicture></video>
         <video id="stageSelfScreen" autoplay muted playsinline hidden disablepictureinpicture></video>
       </div>
@@ -2149,7 +2149,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
       (function () {
         'use strict';
 
-        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.12';
+        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.13';
         var STORAGE_KEY = 'my-mb-call-sala-fixa-v1';
         // A mesma chamada rodando como página principal do navegador,
         // fora da prévia do Muse: é pra lá que o botão de escape leva
@@ -2281,6 +2281,15 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         }
 
         function setVideoStream(video, stream) {
+          // v9.13 anti-eco: UM caminho de áudio só. O stream remoto
+          // entra em remoteVideo (círculo, com som) E stageCam (palco,
+          // mudo); antes os dois tocavam e a voz voltava dobrada/eco.
+          // Local/prévia/self-share sempre mudos, volume zero.
+          try {
+            if (video === els.stageCam || video === els.previewVideo || video === els.localVideo || video === els.stageSelfScreen || video === els.previewScreen) { video.muted = true; video.volume = 0; }
+            else if (video === els.remoteVideo) { video.muted = false; video.volume = state.sharing || state.receivingScreen ? 0.85 : 1; }
+            else if (video === els.stageScreen) { video.muted = false; video.volume = 0.9; }
+          } catch (e) {}
           if (video.srcObject !== stream) video.srcObject = stream;
           var p = video.play && video.play();
           if (p && p.catch) {
@@ -2306,7 +2315,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         // compartilhar tela com som ou usar alto-falante vira eco dos
         // dois lados.
         function audioConstraints() {
-          var a = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+          var a = { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, channelCount: { ideal: 1 } };
           if (state.micDeviceId) a.deviceId = { exact: state.micDeviceId };
           return a;
         }
@@ -2351,13 +2360,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
               .then(function () { return grab({ audio: audioConstraints() }); })
               .then(function () {
                 var hasAudio = tracks.some(function (t) { return t.kind === 'audio'; });
-                return hasAudio ? null : grab({ audio: true });
+                return hasAudio ? null : grab({ audio: audioConstraints() });
               })
               .then(function () { return tracks.length ? new MediaStream(tracks) : null; });
           });
         }
 
         function applyLocalStream(stream) {
+          // Reforça AEC/NS/AGC na faixa já aberta (alguns aparelhos
+          // ignoram no pedido inicial, principalmente iPhone/PC).
+          try { if (stream) stream.getAudioTracks().forEach(function(t){ if(t.applyConstraints) t.applyConstraints({echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true}}).catch(function(){}); }); } catch(e) {}
           state.localStream = stream;
           state.micOn = !!(stream && stream.getAudioTracks().length);
           state.camOn = !!(stream && stream.getVideoTracks().length);
@@ -3937,11 +3949,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         function requestDisplay() {
           var full = {
             video: true,
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, suppressLocalAudioPlayback: true, restrictOwnAudio: true }
+            audio: { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, suppressLocalAudioPlayback: true, restrictOwnAudio: true }
           };
           return navigator.mediaDevices.getDisplayMedia(full).catch(function (err) {
             if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) throw err;
-            return navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, suppressLocalAudioPlayback: true, restrictOwnAudio: true } }).catch(function (err2) {
+            return navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, suppressLocalAudioPlayback: true, restrictOwnAudio: true } }).catch(function (err2) {
               if (err2 && (err2.name === 'NotAllowedError' || err2.name === 'AbortError')) throw err2;
               return navigator.mediaDevices.getDisplayMedia({ video: true });
             });
