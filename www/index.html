@@ -2148,7 +2148,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
       (function () {
         'use strict';
 
-        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.14';
+        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.15';
         var STORAGE_KEY = 'my-mb-call-sala-fixa-v1';
         // A mesma chamada rodando como página principal do navegador,
         // fora da prévia do Muse: é pra lá que o botão de escape leva
@@ -2313,6 +2313,15 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         // Cancelamento de eco + redução de ruído explícitos: sem isso,
         // compartilhar tela com som ou usar alto-falante vira eco dos
         // dois lados.
+        // v9.15: câmera com teto 720p30. Sem teto, webcam/iPhone
+        // mandavam resolução cheia e o outro lado engasgava pra
+        // decodificar — principalmente junto com a tela.
+        function camConstraints() {
+          var v = { width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 }, frameRate: { ideal: 30, max: 30 } };
+          if (state.camDeviceId) v.deviceId = { exact: state.camDeviceId };
+          else if (isMobileLike()) v.facingMode = state.facing;
+          return v;
+        }
         function audioConstraints() {
           var a = { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, channelCount: { ideal: 1 } };
           if (state.micDeviceId) a.deviceId = { exact: state.micDeviceId };
@@ -2333,7 +2342,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             state.lastMediaError = { name: 'NotSupportedError' };
             return Promise.resolve(null);
           }
-          var videoPref = state.camDeviceId ? { deviceId: { exact: state.camDeviceId } } : (isMobileLike() ? { facingMode: state.facing } : true);
+          var videoPref = camConstraints();
           var audioPref = audioConstraints();
           function remember(err) {
             if (!err) return;
@@ -2447,6 +2456,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           for (var i = 0; i < senders.length; i++) {
             if (senders[i].track && senders[i].track.kind === kind) {
               senders[i].replaceTrack(track).catch(function () {});
+              retuneCam();
               return;
             }
           }
@@ -2484,8 +2494,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           state.camDeviceId = deviceId || '';
           syncDeviceSelects();
           if (!state.localStream) return; // Vale já pra próxima ativação.
-          var video = state.camDeviceId ? { deviceId: { exact: state.camDeviceId } } : (isMobileLike() ? { facingMode: state.facing } : true);
-          gum({ video: video }).then(function (s) {
+          gum({ video: camConstraints() }).then(function (s) {
             var t = s.getVideoTracks()[0];
             if (!t) { toast('Não achei essa câmera.'); return; }
             var old = state.localStream.getVideoTracks()[0];
@@ -2977,6 +2986,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             checkDuplicateSelf(call.metadata);
             var kind = (call.metadata && call.metadata.kind) || 'cam';
             if (kind === 'screen') {
+              preferH264(call.peerConnection);
               call.answer();
               wireScreenIn(call);
             } else {
@@ -2988,6 +2998,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
                 try { call.close(); } catch (e) {}
                 return;
               }
+              preferH264(call.peerConnection);
               call.answer(state.localStream || undefined);
               wireCamCall(call);
               // Ela chegou: se a tela já estava escolhida esperando,
@@ -3071,6 +3082,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             });
           } catch (e) { call = null; }
           if (!call) { scheduleCallRetry(4000); return; }
+          preferH264(call.peerConnection);
           wireCamCall(call);
           clearTimeout(state.connectTimer);
           state.connectTimer = setTimeout(function () {
@@ -3328,7 +3340,73 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         }
 
 /* ---------- Chamada de câmera ---------- */
+
+        /* ---------- v9.15 anti-travamento ----------
+           Causa do travamento relatado pela Bia (tela + câmera):
+           câmera e tela iam SEM limite nenhum — captura da tela na
+           resolução cheia do monitor (1440p/144Hz) e câmera livre,
+           em duas conexões separadas disputando a mesma banda, e o
+           iPhone decodificando os dois fluxos pesados ao mesmo
+           tempo. Correção: teto de captura e de envio nos dois,
+           H264 primeiro (o iPhone decodifica por hardware; VP8
+           cai pra software e engasga) e câmera encolhendo quando
+           a tela está compartilhada, pra tela ser a prioridade. */
+        function preferH264(pc) {
+          try {
+            if (!pc || !pc.getTransceivers || !window.RTCRtpSender || !RTCRtpSender.getCapabilities) return;
+            var caps = RTCRtpSender.getCapabilities('video');
+            if (!caps || !caps.codecs) return;
+            var h264 = caps.codecs.filter(function (c) { return /video\/h264/i.test(c.mimeType); });
+            if (!h264.length) return;
+            var rest = caps.codecs.filter(function (c) { return !/video\/h264/i.test(c.mimeType); });
+            var ordered = h264.concat(rest);
+            pc.getTransceivers().forEach(function (tr) {
+              var kind = (tr.sender && tr.sender.track && tr.sender.track.kind) ||
+                         (tr.receiver && tr.receiver.track && tr.receiver.track.kind);
+              if (kind === 'video' && tr.setCodecPreferences) {
+                try { tr.setCodecPreferences(ordered); } catch (e) {}
+              }
+            });
+          } catch (e) {}
+        }
+        function tuneSender(sender, maxBitrate, degradation) {
+          try {
+            if (!sender || !sender.getParameters || !sender.setParameters) return;
+            var params = sender.getParameters();
+            if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+            params.encodings[0].maxBitrate = maxBitrate;
+            if (degradation) params.degradationPreference = degradation;
+            var r = sender.setParameters(params);
+            if (r && r.catch) r.catch(function () {});
+          } catch (e) {}
+        }
+        function tuneCall(call, kind) {
+          if (!call || !call.peerConnection) return;
+          var pc = call.peerConnection;
+          function apply() {
+            try {
+              pc.getSenders().forEach(function (sender) {
+                if (!sender.track) return;
+                if (sender.track.kind === 'video') {
+                  if (kind === 'screen') tuneSender(sender, 2500000, 'maintain-framerate');
+                  else tuneSender(sender, state.sharing ? 600000 : 1500000, 'balanced');
+                } else if (sender.track.kind === 'audio') {
+                  tuneSender(sender, kind === 'screen' ? 128000 : 64000, null);
+                }
+              });
+            } catch (e) {}
+          }
+          apply();
+          // Os encodings podem só existir depois da negociação:
+          // reaplica duas vezes, sem custo se já estiver valendo.
+          setTimeout(apply, 1000);
+          setTimeout(apply, 3000);
+        }
+        function retuneCam() { tuneCall(state.camCall, 'cam'); }
+
         function wireCamCall(call) {
+          preferH264(call.peerConnection);
+          tuneCall(call, 'cam');
           var prev = state.camCall;
           state.camCall = call;
           state.remoteId = call.peer;
@@ -3961,14 +4039,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         // evita o eco quando o som do streaming volta pelo microfone.
         function requestDisplay() {
           var full = {
-            video: true,
+            video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 30, max: 30 } },
             audio: { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, suppressLocalAudioPlayback: true, restrictOwnAudio: true }
           };
           return navigator.mediaDevices.getDisplayMedia(full).catch(function (err) {
             if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) throw err;
-            return navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, suppressLocalAudioPlayback: true, restrictOwnAudio: true } }).catch(function (err2) {
+            return navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 30, max: 30 } }, audio: { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, suppressLocalAudioPlayback: true, restrictOwnAudio: true } }).catch(function (err2) {
               if (err2 && (err2.name === 'NotAllowedError' || err2.name === 'AbortError')) throw err2;
-              return navigator.mediaDevices.getDisplayMedia({ video: true });
+              return navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { ideal: 30, max: 30 } } });
             });
           });
         }
@@ -4020,6 +4098,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             });
           } catch (e) { out = null; }
           if (!out) return false;
+          preferH264(out.peerConnection);
+          tuneCall(out, 'screen');
           state.screenOut = out;
           out.on('close', function () { if (state.screenOut === out) { state.screenOut = null; syncShareUI(); } });
           out.on('error', function () { if (state.screenOut === out) { state.screenOut = null; syncShareUI(); } });
@@ -4047,7 +4127,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             state.screenStream = stream;
             state.sharing = true;
             var vt = stream.getVideoTracks()[0];
-            if (vt) vt.addEventListener('ended', function () { stopShare(); });
+            if (vt) {
+              try { vt.contentHint = 'motion'; } catch (e) {}
+              vt.addEventListener('ended', function () { stopShare(); });
+            }
+            retuneCam();
             // Prévia local sempre: no lobby e no palco da espera.
             setVideoStream(els.stageSelfScreen, stream);
             if (els.previewScreen) setVideoStream(els.previewScreen, stream);
@@ -4069,6 +4153,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           }
           var wasSharing = state.sharing;
           state.sharing = false;
+          retuneCam();
           setVideoStream(els.stageSelfScreen, null);
           if (els.previewScreen) setVideoStream(els.previewScreen, null);
           syncShareUI();
@@ -4101,6 +4186,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         function updateStage() {
           fitStageCam();
           var screenMode = !!(state.receivingScreen || (state.sharing && state.connected));
+          // v9.15: palco da câmera escondido atrás da tela não
+          // precisa decodificar — no iPhone isso pesava junto.
+          try {
+            if (screenMode) { if (!els.stageCam.paused) els.stageCam.pause(); }
+            else if (els.stageCam.srcObject && els.stageCam.paused) { var pp = els.stageCam.play(); if (pp && pp.catch) pp.catch(function () {}); }
+          } catch (e) {}
           els.call.classList.toggle('mb-screen-mode', screenMode);
           if (!screenMode) els.call.classList.remove('mb-fill');
           if (state.receivingScreen) {
@@ -4185,7 +4276,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         els.flipBtn.addEventListener('click', function () {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
           state.facing = state.facing === 'user' ? 'environment' : 'user';
-          var flipVideo = isMobileLike() ? { facingMode: state.facing } : true;
+          var flipVideo = camConstraints();
           navigator.mediaDevices.getUserMedia({ video: flipVideo }).then(function (s) {
             var newTrack = s.getVideoTracks()[0];
             if (!newTrack) return;
