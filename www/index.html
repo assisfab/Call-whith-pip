@@ -2148,7 +2148,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
       (function () {
         'use strict';
 
-        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.15';
+        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.16';
         var STORAGE_KEY = 'my-mb-call-sala-fixa-v1';
         // A mesma chamada rodando como página principal do navegador,
         // fora da prévia do Muse: é pra lá que o botão de escape leva
@@ -2160,19 +2160,92 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         // sinalização conecta — o código "funciona" — mas o vídeo e o áudio
         // não atravessam a rede e a chamada nunca começa. O TURN é quem
         // retransmite a mídia nesses casos.
-        var ICE_CONFIG = {
-          iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' },
-            { urls: 'stun:stun2.l.google.com:19302' },
-            { urls: 'stun:stun.cloudflare.com:3478' },
-            { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
-            { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-            { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
-            { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
-          ],
-          iceCandidatePoolSize: 4
-        };
+        // v9.16: o TURN antigo (openrelay.metered.ca com login fixo)
+        // foi desligado — o host virou blackhole. A sinalização
+        // conectava (parecia que ela entrou), mas a mídia nunca
+        // atravessava a rede: câmera não ligava e caía como "saiu".
+        // Agora usa o endpoint documentado do Open Relay Project,
+        // staticauth.openrelay.metered.ca, com credencial temporária
+        // (usuário = validade, senha = HMAC-SHA1 do segredo público
+        // do projeto), calculada na hora em cada aparelho.
+        function sha1Bytes(bytes) {
+          function rol(n, b) { return (n << b) | (n >>> (32 - b)); }
+          var ml = bytes.length, withOne = ml + 1;
+          var total = withOne + ((56 - (withOne % 64) + 64) % 64) + 8;
+          var buf = new Uint8Array(total);
+          buf.set(bytes); buf[ml] = 0x80;
+          var bits = ml * 8;
+          buf[total - 4] = (bits >>> 24) & 255; buf[total - 3] = (bits >>> 16) & 255;
+          buf[total - 2] = (bits >>> 8) & 255; buf[total - 1] = bits & 255;
+          var h = [0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0];
+          var w = new Array(80);
+          for (var off = 0; off < total; off += 64) {
+            for (var i = 0; i < 16; i++) {
+              w[i] = (buf[off + i * 4] << 24) | (buf[off + i * 4 + 1] << 16) |
+                     (buf[off + i * 4 + 2] << 8) | buf[off + i * 4 + 3];
+            }
+            for (i = 16; i < 80; i++) w[i] = rol(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+            var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4];
+            for (i = 0; i < 80; i++) {
+              var f, k;
+              if (i < 20) { f = (b & c) | (~b & d); k = 0x5A827999; }
+              else if (i < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1; }
+              else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+              else { f = b ^ c ^ d; k = 0xCA62C1D6; }
+              var tmp = (rol(a, 5) + f + e + k + w[i]) | 0;
+              e = d; d = c; c = rol(b, 30); b = a; a = tmp;
+            }
+            h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0;
+            h[3] = (h[3] + d) | 0; h[4] = (h[4] + e) | 0;
+          }
+          var out = new Uint8Array(20);
+          for (i = 0; i < 5; i++) {
+            out[i * 4] = (h[i] >>> 24) & 255; out[i * 4 + 1] = (h[i] >>> 16) & 255;
+            out[i * 4 + 2] = (h[i] >>> 8) & 255; out[i * 4 + 3] = h[i] & 255;
+          }
+          return out;
+        }
+        function turnCredential() {
+          var user = (Math.floor(Date.now() / 1000) + 86400) + ':mymbcall';
+          var secret = 'openrelayprojectsecret';
+          var enc = function (str) {
+            var arr = new Uint8Array(str.length);
+            for (var i = 0; i < str.length; i++) arr[i] = str.charCodeAt(i) & 255;
+            return arr;
+          };
+          var key = enc(secret);
+          if (key.length > 64) key = sha1Bytes(key);
+          var ipad = new Uint8Array(64), opad = new Uint8Array(64);
+          for (var i = 0; i < 64; i++) {
+            var kb = i < key.length ? key[i] : 0;
+            ipad[i] = kb ^ 0x36; opad[i] = kb ^ 0x5c;
+          }
+          var msg = enc(user);
+          var inner = new Uint8Array(64 + msg.length);
+          inner.set(ipad); inner.set(msg, 64);
+          var innerHash = sha1Bytes(inner);
+          var outer = new Uint8Array(64 + 20);
+          outer.set(opad); outer.set(innerHash, 64);
+          var digest = sha1Bytes(outer);
+          var bin = '';
+          for (i = 0; i < digest.length; i++) bin += String.fromCharCode(digest[i]);
+          return { username: user, credential: window.btoa(bin) };
+        }
+        function iceConfig() {
+          var tc = turnCredential();
+          return {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' },
+              { urls: 'stun:stun.cloudflare.com:3478' },
+              { urls: 'turn:staticauth.openrelay.metered.ca:80', username: tc.username, credential: tc.credential },
+              { urls: 'turn:staticauth.openrelay.metered.ca:443', username: tc.username, credential: tc.credential },
+              { urls: 'turn:staticauth.openrelay.metered.ca:443?transport=tcp', username: tc.username, credential: tc.credential },
+              { urls: 'turns:staticauth.openrelay.metered.ca:443?transport=tcp', username: tc.username, credential: tc.credential }
+            ],
+            iceCandidatePoolSize: 4
+          };
+        }
 
         var state = {
           role: null,            // 'host' (assento A) | 'guest' (assento B)
@@ -2951,7 +3024,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           clearTimeout(state.claimTimer);
           var peer;
           try {
-            peer = new Peer(PREFIX + state.roomHash + '-' + seat, { config: ICE_CONFIG, debug: 0 });
+            peer = new Peer(PREFIX + state.roomHash + '-' + seat, { config: iceConfig(), debug: 0 });
           } catch (e) {
             scheduleReclaim(seat);
             return;
@@ -3093,7 +3166,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
               }
               placeCall();
             }
-          }, 25000);
+          }, 12000);
         }
         function scheduleCallRetry(ms) {
           clearTimeout(state.callRetryTimer);
@@ -3166,6 +3239,15 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
                 }
               }, 20000);
             } else if (s === 'failed') {
+              // v9.16: se nunca conectou, restartIce só atrasa — fecha
+              // e religa do zero na hora (assento B), sem parecer que
+              // o outro "saiu".
+              if (!state.connected) {
+                clearTimeout(state.iceGraceTimer);
+                try { call.close(); } catch (e) {}
+                if (state.camCall === call) onRemoteLeft();
+                return;
+              }
               // Maratona/rede trocou: tenta ICE restart uma vez antes
               // de fechar; se não voltar em 6s, a sala se refaz sozinha.
               if (!call.__mbIceRestarted && pc.restartIce) {
@@ -3475,8 +3557,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             toast(state.otherName + ' saiu ou a conexão caiu. Você continua na sala — quando ' +
               (state.otherName === 'Bia' ? 'ela' : 'ele') + ' voltar com um toque, a chamada se refaz sozinha.' +
               (state.sharing ? ' Sua tela continua pronta e volta compartilhada junto.' : ''), 5600);
+          } else {
+            toast(state.otherName + ' tentou entrar e a conexão não fechou — tentando de novo sozinho, fica na sala.', 4200);
           }
-          if (state.seat === 'b') scheduleCallRetry(2500);
+          if (state.seat === 'b') scheduleCallRetry(1500);
         }
 
         /* ---------- Balõezinhos flutuantes na área de trabalho ----------
