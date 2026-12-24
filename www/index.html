@@ -2148,7 +2148,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
       (function () {
         'use strict';
 
-        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.16';
+        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.17';
         var STORAGE_KEY = 'my-mb-call-sala-fixa-v1';
         // A mesma chamada rodando como página principal do navegador,
         // fora da prévia do Muse: é pra lá que o botão de escape leva
@@ -4277,7 +4277,21 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             else if (els.stageCam.srcObject && els.stageCam.paused) { var pp = els.stageCam.play(); if (pp && pp.catch) pp.catch(function () {}); }
           } catch (e) {}
           els.call.classList.toggle('mb-screen-mode', screenMode);
-          if (!screenMode) els.call.classList.remove('mb-fill');
+          // v9.17: mb-sharing na hora, sem esperar o polling de 500ms.
+          // Era ele que mantinha o círculo da Bia visível junto da
+          // câmera grande ao encerrar a transmissão de tela.
+          els.call.classList.toggle('mb-sharing', screenMode);
+          if (!screenMode) {
+            els.call.classList.remove('mb-fill');
+            // v9.17: nenhum estilo inline pode segurar o círculo
+            // visível fora do modo tela (clampPips gravava opacity:1
+            // inline e nunca limpava — duplicação permanente).
+            [els.circleRemote, els.circleLocal].forEach(function (el) {
+              if (!el) return;
+              el.style.opacity = '';
+              el.style.visibility = '';
+            });
+          }
           if (state.receivingScreen) {
             els.stageScreen.hidden = false;
             els.stageSelfScreen.hidden = true;
@@ -5311,11 +5325,19 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
   }
   var prevW=innerWidth, prevH=innerHeight;
   function clampPips(remap){
-    if(!call.classList.contains('mb-screen-mode')) return;
+    if(!call.classList.contains('mb-screen-mode')){
+      // v9.17: fora do modo tela, limpa qualquer inline que segure
+      // o círculo remoto visível ao lado da câmera grande.
+      ['circleLocal','circleRemote'].forEach(function(id){
+        var el=document.getElementById(id); if(!el) return;
+        el.style.opacity=''; el.style.visibility='';
+      });
+      return;
+    }
     var dock=call.classList.contains('mb-fill')?8:118;
     ['circleLocal','circleRemote'].forEach(function(id){
       var el=document.getElementById(id); if(!el) return;
-      el.style.display=''; el.style.visibility='visible'; el.style.opacity='1';
+      el.style.display=''; /* v9.17: visibilidade é do CSS do modo tela, sem inline */
       if(!el.style.left||!el.style.top) return;
       var x=parseFloat(el.style.left), y=parseFloat(el.style.top);
       if(remap&&prevW&&prevH){ x=x*innerWidth/prevW; y=y*innerHeight/prevH; }
