@@ -2279,6 +2279,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           myName: 'Fabrício',
           otherName: 'Bia',
           claimTries: 0,
+          callFails: 0,
           deviceId: (function () { try { var d = window.localStorage.getItem('mbDeviceId'); if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); window.localStorage.setItem('mbDeviceId', d); } return d; } catch (e) { return 'd' + Math.random().toString(36).slice(2); } })(),
           enteredAt: 0,
           connectTimer: null,
@@ -3074,9 +3075,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
               preferH264(call.peerConnection);
               call.answer(state.localStream || undefined);
               wireCamCall(call);
-              // Ela chegou: se a tela já estava escolhida esperando,
-              // vai agora mesmo, sem esperar o vídeo da câmera.
-              if (state.sharing) { sendScreenToRemote(); syncShareUI(); }
+              // v9.19: tela NUNCA vai antes da camera conectar. Enviar
+              // a segunda ligacao (tela) durante a negociacao da camera
+              // derrubava a entrada da Bia em loop de erro (relato
+              // 27/12: compartilhar antes dela entrar = ela nao entra).
+              // A tela armada vai sozinha no 'stream' da camera, com
+              // respiro pra ICE assentar (wireCamCall).
             }
           });
           peer.on('connection', function (conn) {
@@ -3091,13 +3095,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
               try { peer.destroy(); } catch (e) {}
               if (seat === 'a') { claimSeat('b'); return; }
               state.claimTries++;
-              if (state.claimTries >= 12) {
-                leaveCall(true);
-                toast('Os dois lugares da sala estão ocupados. Se você abriu a sala em outra aba ou aparelho, fecha aquela — ou espera um minutinho e entra de novo.', 6500);
-                return;
-              }
+              // v9.19: nunca expulsar por fantasma de sessao anterior.
+              // Continua tentando com espera crescente; quando o
+              // servidor liberar o assento, entra sozinho.
+              if (state.claimTries === 12) toast('A sala ainda está segurando um lugar de uma entrada anterior — continuo tentando sozinho, não precisa fechar nada.', 6500);
               setWaitingUI('entrando');
-              state.claimTimer = setTimeout(function () { claimSeat('a'); }, 2500);
+              state.claimTimer = setTimeout(function () { claimSeat('a'); }, Math.min(10000, 2500 + state.claimTries * 500));
               return;
             }
             if (type === 'peer-unavailable') {
@@ -3171,7 +3174,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         function scheduleCallRetry(ms) {
           clearTimeout(state.callRetryTimer);
           if (!state.inRoom || state.connected || state.seat !== 'b') return;
-          state.callRetryTimer = setTimeout(function () { placeCall(); connectData(); }, ms || 4000);
+          // v9.19: backoff — cada falha espera mais (teto 15s), em vez
+          // de religar a cada 1,5s em loop de erro na tela da Bia.
+          var wait = Math.min(15000, (ms || 4000) + state.callFails * 2000);
+          state.callRetryTimer = setTimeout(function () { placeCall(); connectData(); }, wait);
         }
 
         /* Canal de dados ao lado da chamada: nome, microfone ligado/
@@ -3199,6 +3205,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           conn.on('data', function (msg) {
             if (!msg || typeof msg !== 'object') return;
             checkDuplicateSelf(msg);
+            if (msg.v && msg.v !== 919 && !state._vWarned) { state._vWarned = true; toast('Um dos lados está numa versão antiga do My MB Call — fechem e abram de novo os dois pra ficar igual.', 6500); }
             if (msg.name && msg.name !== state.otherName && msg.name !== state.myName) {
               state.otherName = msg.name;
               els.remoteName.textContent = msg.name;
@@ -3215,7 +3222,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         function sendState() {
           if (state.dataConn && state.dataConn.open) {
             try {
-              state.dataConn.send({ type: 'state', name: state.myName, deviceId: state.deviceId, enteredAt: state.enteredAt, micOn: state.micOn, camOn: state.camOn });
+              state.dataConn.send({ type: 'state', v: 919, name: state.myName, deviceId: state.deviceId, enteredAt: state.enteredAt, micOn: state.micOn, camOn: state.camOn });
             } catch (e) {}
           }
         }
@@ -3506,6 +3513,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             startRemoteMeter(remoteStream);
             if (!state.connected) {
               state.connected = true;
+              state.callFails = 0;
               els.waitCard.hidden = true;
               setStatus('Conectado', 'ok');
               startTimer();
@@ -3514,9 +3522,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
               showPresence('Vocês estão juntos na sala 🤎');
               sendState();
               if (!state.dataConn) setTimeout(connectData, 1200);
-              // Tela escolhida antes do outro entrar vai agora, sozinha.
-              if (state.sharing && sendScreenToRemote()) {
-                if (!inPiP()) openFloatingCircles('share');
+              // Tela escolhida antes do outro entrar vai sozinha,
+              // 1,5s depois da camera conectar (ICE assentado).
+              if (state.sharing) {
+                setTimeout(function () {
+                  if (state.sharing && state.connected && sendScreenToRemote() && !inPiP()) openFloatingCircles('share');
+                  syncShareUI();
+                }, 1500);
               }
               syncShareUI();
             }
@@ -3558,9 +3570,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
               (state.otherName === 'Bia' ? 'ela' : 'ele') + ' voltar com um toque, a chamada se refaz sozinha.' +
               (state.sharing ? ' Sua tela continua pronta e volta compartilhada junto.' : ''), 5600);
           } else {
-            toast(state.otherName + ' tentou entrar e a conexão não fechou — tentando de novo sozinho, fica na sala.', 4200);
+            state.callFails++;
+            if (state.callFails === 1) toast(state.otherName + ' tentou entrar e a conexão não fechou — tentando de novo sozinho, fica na sala.', 4200);
           }
-          if (state.seat === 'b') scheduleCallRetry(1500);
+          if (state.seat === 'b') scheduleCallRetry(2500);
         }
 
         /* ---------- Balõezinhos flutuantes na área de trabalho ----------
@@ -4174,7 +4187,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         function sendScreenToRemote() {
           if (!state.sharing || !state.screenStream || !state.peer || state.peer.disconnected) return false;
           if (!state.remoteId || state.screenOut) return !!state.screenOut;
-          if (!state.connected && !(state.seat === 'a' && state.camCall)) return false;
+          // v9.19: so com a camera JA conectada (stream recebido).
+          if (!state.connected) return false;
           var out = null;
           try {
             out = state.peer.call(state.remoteId, state.screenStream, {
@@ -4185,8 +4199,15 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           preferH264(out.peerConnection);
           tuneCall(out, 'screen');
           state.screenOut = out;
-          out.on('close', function () { if (state.screenOut === out) { state.screenOut = null; syncShareUI(); } });
-          out.on('error', function () { if (state.screenOut === out) { state.screenOut = null; syncShareUI(); } });
+          function screenGone() {
+            if (state.screenOut !== out) return;
+            state.screenOut = null; syncShareUI();
+            if (state.sharing && state.connected) setTimeout(function () {
+              if (state.sharing && state.connected && !state.screenOut) sendScreenToRemote();
+            }, 3000);
+          }
+          out.on('close', screenGone);
+          out.on('error', screenGone);
           return true;
         }
         function toggleShare() {
