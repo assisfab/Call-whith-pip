@@ -5591,5 +5591,90 @@ img.mb922-border{position:absolute;inset:0;width:100%;height:100%;object-fit:fil
    var i=document.createElement('img');i.className='mb922-border';i.alt='';i.setAttribute('aria-hidden','true');i.src=window.__mbBorderSrc||src;c.appendChild(i);});
  window.__mb922Border=true;window.__mb925={squareGoldBorder:true,radius:'16%'};})();
 </script>
+
+<style>
+/* v9.26 EXPERIMENTAL (não publicada): organização ao redimensionar.
+   Regra do Nexo registrada: ativar/desativar quando ele quiser; chamada
+   sem resumo nem nada é válida; absolutamente tudo opcional — Nexo,
+   relatório/resumo, gravação de trecho e salvar último minuto são
+   escolhas separadas, nada liga sozinho, desligar para na hora.
+   Nenhum botão do Nexo entra nesta camada. */
+/* Topo: uma faixa só, status encolhe com reticências, secundário recolhe */
+#topbar{flex-wrap:nowrap;min-width:0}
+#topbar .status-pill{min-width:0;max-width:46vw}
+#statusText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#topbar .code-chip,#topbar #deviceBtn{flex:0 0 auto}
+@media (max-width:980px){#codeChip{display:none!important}}
+@media (max-width:760px){#deviceBtn .device-btn-label{display:none!important}#deviceBtn{padding:7px 10px}}
+@media (max-width:520px){#topbar{gap:6px;padding-left:8px;padding-right:8px}.status-pill{max-width:62vw;padding:6px 10px;font-size:.8rem}}
+/* Informações decorativas nunca competem com botões */
+@media (max-width:1180px){#mbSeal{display:none!important}}
+@media (max-height:560px){#mbDivider{display:none!important}}
+@media (max-width:640px){#mbDivider{width:min(72vw,360px)}}
+@media (max-width:520px){#mbDivider{display:none!important}}
+html:has(#mb-top) #mbSeal{display:none!important}
+/* Dock inferior: ícone escala com a largura, nunca vaza pro vizinho */
+#controls{min-width:0}
+.ctl{min-width:0;overflow:hidden}
+.ctl svg{width:clamp(44px,11vw,56px);height:clamp(44px,11vw,56px);padding:clamp(11px,2.6vw,15px);flex:0 0 auto}
+.ctl.hangup svg{width:clamp(48px,12vw,60px);height:clamp(48px,12vw,60px)}
+.ctl-label{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:460px){.ctl-label{font-size:.62rem}.ctl.hangup .ctl-label{font-size:.58rem;letter-spacing:.02em}}
+@media (max-height:460px){#controls{height:calc(96px + var(--bottom-pad));padding-top:6px}.ctl{height:80px;min-height:80px}.ctl svg{width:46px;height:46px;padding:12px}.ctl.hangup svg{width:50px;height:50px;padding:13px}}
+/* Painéis sempre dentro da janela, acima do dock, sem cobrir o topo */
+#mbFxPanel,#mbChatPanel{max-height:calc(100dvh - var(--mb-dock-h) - 76px);overflow-y:auto}
+#devicePanel{max-height:calc(100dvh - 76px);overflow-y:auto}
+html:has(#mb-tools) #devicePanel{right:118px}
+@media (max-width:640px){html:has(#mb-tools) #devicePanel{right:82px;width:min(72vw,300px)}}
+#floatMenu{max-height:calc(100dvh - var(--mb-dock-h) - 76px);overflow-y:auto}
+
+/* v9.26 exp: estado ligado/desligado inconfundível sem ler texto.
+   LIGADO = círculo dourado cheio + ponto verde cheio.
+   DESLIGADO (mic/câmera) = círculo vermelho escuro + risco diagonal
+   + ponto vazado. PARADO (tela/efeitos/chat fechados) = marrom
+   apagado + ponto vazado cinza. Futuro Nexo nasce desligado/parado. */
+.ctl .mb-state{position:absolute;top:1px;right:calc(50% - 31px);width:13px;height:13px;border-radius:50%;
+  background:#3CD070;border:2.5px solid #FFF3DF;box-shadow:0 2px 7px rgba(0,0,0,.55);z-index:4;pointer-events:none}
+.ctl[data-state="on"] svg{background:linear-gradient(145deg,#F0D49E,#C6A15B)!important;color:#2E1810!important;border-color:#FFE2A0!important}
+.ctl[data-state="off"] svg{background:radial-gradient(circle at 35% 28%,#8E2436,#57101D 78%)!important;color:#FFD7DE!important;border-color:#FF8FA5!important}
+.ctl[data-state="off"] .mb-state{background:#1B1412;border-color:#FF8FA5}
+.ctl[data-state="off"]::after{left:50%;right:auto;top:27px;width:44px;height:4px;transform:translateX(-50%) rotate(-45deg);
+  background:#FFF3DF;border-radius:3px;box-shadow:0 1px 5px rgba(0,0,0,.6);z-index:3}
+.ctl[data-state="idle"] svg{background:radial-gradient(circle at 35% 28%,#3A2A1E,#211610 78%)!important;color:#CBB79F!important;border-color:rgba(198,161,91,.45)!important}
+.ctl[data-state="idle"] .mb-state{background:transparent;border-color:#A98F73;box-shadow:none}
+.ctl[data-state="idle"] .ctl-label{color:#CBB79F}
+.ctl.hangup .mb-state{display:none}
+@media (max-width:560px){.ctl .mb-state{right:calc(50% - 29px);width:12px;height:12px}}
+</style>
+<script>
+/* v9.26 exp: ícone de chat/mensagem refeito — contorno limpo, sem blob
+   preenchido, legível pequeno, mesmo traço dos ícones da 9.22. */
+(function(){
+  var chat='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    +'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H12l-4.6 3.8v-3.8H6.5A2.5 2.5 0 0 1 4 13.5Z"/>'
+    +'<circle cx="8.2" cy="9.5" r="1.15" fill="currentColor" stroke="none"/>'
+    +'<circle cx="12" cy="9.5" r="1.15" fill="currentColor" stroke="none"/>'
+    +'<circle cx="15.8" cy="9.5" r="1.15" fill="currentColor" stroke="none"/></svg>';
+  var btn=document.getElementById('mbChatBtn');
+  if(btn){var old=btn.querySelector('svg'); if(old)old.outerHTML=chat; btn.dataset.icon926='chat-outline';}
+  var h=document.querySelector('#mbChatPanel h3 svg');
+  if(h)h.outerHTML=chat;
+  
+  /* Estado visual sincronizado com as classes reais do app. */
+  function syncState(){
+    [['micBtn','off'],['camBtn','off']].forEach(function(pair){
+      var b=document.getElementById(pair[0]); if(b)b.dataset.state=b.classList.contains('off')?'off':'on';});
+    ['shareBtn','mbFxBtn','mbChatBtn'].forEach(function(id){
+      var b=document.getElementById(id); if(b)b.dataset.state=b.classList.contains('active')?'on':'idle';});
+  }
+  document.querySelectorAll('#controls .ctl').forEach(function(b){
+    if(b.id==='hangupBtn')return;
+    if(!b.querySelector('.mb-state')){var d=document.createElement('span');d.className='mb-state';d.setAttribute('aria-hidden','true');b.appendChild(d);}
+    new MutationObserver(syncState).observe(b,{attributes:true,attributeFilter:['class']});
+  });
+  syncState();
+window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/off-red-slash/idle-hollow',published:false};
+})();
+</script>
 </body>
 </html>
