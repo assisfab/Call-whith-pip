@@ -2153,7 +2153,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
       (function () {
         'use strict';
 
-        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.17';
+        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.28';
         var STORAGE_KEY = 'my-mb-call-sala-fixa-v1';
         // A mesma chamada rodando como página principal do navegador,
         // fora da prévia do Muse: é pra lá que o botão de escape leva
@@ -2369,7 +2369,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
               // v9.27 caminho único: com amplificação ativa quem toca é
               // o AudioContext; elemento fica MUTED (propriedade), não
               // só volume 0 — sem segunda reprodução da voz dela.
-              var gainOn = (typeof remoteGainNode!=='undefined' && remoteGainNode);
+              var gainOn = (typeof remoteGainNode!=='undefined' && remoteGainNode && typeof remoteGainCtx!=='undefined' && remoteGainCtx && remoteGainCtx.state==='running');
               video.muted = !!gainOn; video.volume = gainOn ? 0 : (state.sharing || state.receivingScreen ? 0.85 : 1);
             }
             else if (video === els.stageScreen) { video.muted = false; video.volume = 0.9; }
@@ -2412,6 +2412,18 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           if (state.micDeviceId) a.deviceId = { exact: state.micDeviceId };
           return a;
         }
+        // v9.28: microfone escolhido sumiu (Fifine/Bluetooth fora) nao
+        // pode deixar a chamada sem audio: cai pro padrao do aparelho.
+        function audioConstraintsPlain() {
+          return { echoCancellation: { ideal: true }, noiseSuppression: { ideal: true }, autoGainControl: { ideal: true }, channelCount: { ideal: 1 } };
+        }
+        function gumAudioWithFallback() {
+          return gum({ audio: audioConstraints() }).catch(function (err) {
+            if (!state.micDeviceId) throw err;
+            state.micDeviceId = ''; syncDeviceSelects();
+            return gum({ audio: audioConstraintsPlain() });
+          });
+        }
 
         // Escada de tentativas, do pedido mais completo pro mais simples.
         // No PC, pedir facingMode (modo de câmera pensado pra celular)
@@ -2453,7 +2465,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
               .then(function () { return grab({ audio: audioConstraints() }); })
               .then(function () {
                 var hasAudio = tracks.some(function (t) { return t.kind === 'audio'; });
-                return hasAudio ? null : grab({ audio: audioConstraints() });
+                return hasAudio ? null : grab({ audio: audioConstraintsPlain() });
               })
               .then(function () { return tracks.length ? new MediaStream(tracks) : null; });
           });
@@ -2463,9 +2475,22 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           // Reforça AEC/NS/AGC na faixa já aberta (alguns aparelhos
           // ignoram no pedido inicial, principalmente iPhone/PC).
           try { if (stream) stream.getAudioTracks().forEach(function(t){ verifyAudioTrack(t,'mic'); }); } catch(e) {}
+          var wantMic = state.micOn, wantCam = state.camOn;
           state.localStream = stream;
-          state.micOn = !!(stream && stream.getAudioTracks().length);
-          state.camOn = !!(stream && stream.getVideoTracks().length);
+          state.micOn = !!(stream && stream.getAudioTracks().length) && wantMic;
+          state.camOn = !!(stream && stream.getVideoTracks().length) && wantCam;
+          if (stream) {
+            stream.getAudioTracks().forEach(function (t) { t.enabled = state.micOn; });
+            stream.getVideoTracks().forEach(function (t) { t.enabled = state.camOn; });
+            // v9.28: stream refeito com a chamada aberta (reativar
+            // camera/mic) tem que trocar as faixas no envio, senao o
+            // outro lado fica ouvindo a faixa morta antiga.
+            if (state.camCall) {
+              var at = stream.getAudioTracks()[0], vt2 = stream.getVideoTracks()[0];
+              if (at) replaceSenderTrack('audio', at);
+              if (vt2) replaceSenderTrack('video', vt2);
+            }
+          }
           if (stream) {
             setVideoStream(els.previewVideo, stream);
             setVideoStream(els.localVideo, stream);
@@ -2540,6 +2565,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
               if (!sinkExists) { try { localStorage.removeItem('mbSpeakerId'); } catch(e) {} }
               applySpeakerSink(spk.value);
             }
+            if (state.micDeviceId && !devices.some(function(d){ return d.kind==='audioinput' && d.deviceId===state.micDeviceId; })) state.micDeviceId = '';
+            if (state.camDeviceId && !devices.some(function(d){ return d.kind==='videoinput' && d.deviceId===state.camDeviceId; })) state.camDeviceId = '';
             syncDeviceSelects();
           }).catch(function () {});
         }
@@ -2547,6 +2574,18 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         function replaceSenderTrack(kind, track) {
           if (!state.camCall || !state.camCall.peerConnection) return;
           var pc = state.camCall.peerConnection;
+          // v9.28: sender.track vira null quando a faixa antiga morre;
+          // procurar so por sender.track fazia addTrack criar uma
+          // segunda faixa sem renegociacao e a voz nova nunca chegava.
+          var trs = pc.getTransceivers ? pc.getTransceivers() : [];
+          for (var j = 0; j < trs.length; j++) {
+            var trKind = (trs[j].sender && trs[j].sender.track && trs[j].sender.track.kind) ||
+                         (trs[j].receiver && trs[j].receiver.track && trs[j].receiver.track.kind);
+            if (trKind === kind && trs[j].sender) {
+              trs[j].sender.replaceTrack(track).then(function(){ retuneCam(); }).catch(function (e) { try { audioDiag('replace-track-erro', String(e && e.message || e)); } catch(x) {} });
+              return;
+            }
+          }
           var senders = pc.getSenders();
           for (var i = 0; i < senders.length; i++) {
             if (senders[i].track && senders[i].track.kind === kind) {
@@ -2567,7 +2606,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           state.micDeviceId = deviceId || '';
           syncDeviceSelects();
           if (!state.localStream) return; // Vale já pra próxima ativação.
-          gum({ audio: audioConstraints() }).then(function (s) {
+          gumAudioWithFallback().then(function (s) {
             var t = s.getAudioTracks()[0];
             if (!t) { toast('Não achei esse microfone.'); return; }
             var old = state.localStream.getAudioTracks()[0];
@@ -2615,7 +2654,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           if (s) s.addEventListener('change', function () { switchCam(s.value); });
         });
         if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
-          navigator.mediaDevices.addEventListener('devicechange', refreshDeviceLists);
+          navigator.mediaDevices.addEventListener('devicechange', function () {
+            refreshDeviceLists();
+            var t = state.localStream && state.localStream.getAudioTracks()[0];
+            if (state.inRoom && (!t || t.readyState === 'ended' || t.muted)) {
+              setTimeout(function(){ if (state.inRoom) reacquireMic(); }, 900);
+            }
+            try { if (typeof remoteGainCtx!=='undefined' && remoteGainCtx && remoteGainCtx.state==='suspended') remoteGainCtx.resume().then(syncRemotePlayback).catch(function(){}); } catch(e) {}
+          });
         }
         els.deviceBtn.addEventListener('click', function () {
           els.devicePanel.hidden = !els.devicePanel.hidden;
@@ -3339,15 +3385,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           }
         }
         function reacquireMic() {
-          gum({ audio: audioConstraints() }).then(function (s) {
+          gumAudioWithFallback().then(function (s) {
             var t = s.getAudioTracks()[0];
             if (!t) { toast('Não achei o microfone. Confere se ele está conectado.'); return; }
             if (!state.localStream) state.localStream = new MediaStream();
             var old = state.localStream.getAudioTracks()[0];
             if (old) { state.localStream.removeTrack(old); try { old.stop(); } catch (e) {} }
             state.localStream.addTrack(t);
-            state.micOn = true;
-            t.enabled = true;
+            t.enabled = state.micOn;
             state.micStuck = false;
             replaceSenderTrack('audio', t);
             attachMicWatchdog();
@@ -3396,12 +3441,15 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           } catch (e) {}
         }
-        function makeAnalyser(stream) {
+        var analyserSources = {};
+        function makeAnalyser(stream, slot) {
           if (!stream || !stream.getAudioTracks().length) return null;
           resumeAudioCtx();
           if (!audioCtx) return null;
           try {
+            if (slot && analyserSources[slot]) { try { analyserSources[slot].disconnect(); } catch(e) {} }
             var src = audioCtx.createMediaStreamSource(stream);
+            if (slot) analyserSources[slot] = src;
             var an = audioCtx.createAnalyser();
             an.fftSize = 512;
             src.connect(an);
@@ -3417,11 +3465,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           return Math.sqrt(sum / data.length);
         }
         function startLocalMeter() {
-          localAnalyser = makeAnalyser(state.localStream);
+          localAnalyser = makeAnalyser(state.localStream, 'local');
           startMeterLoop();
         }
         function startRemoteMeter(stream) {
-          remoteAnalyser = makeAnalyser(stream);
+          remoteAnalyser = makeAnalyser(stream, 'remote');
           startMeterLoop();
         }
         var voiceLocal = 0, voiceRemote = 0;
@@ -3503,6 +3551,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
                   else tuneSender(sender, state.sharing ? 600000 : 1500000, 'balanced');
                 } else if (sender.track.kind === 'audio') {
                   tuneSender(sender, kind === 'screen' ? 128000 : 64000, null);
+                  try { var ap = sender.getParameters(); if (ap.encodings && ap.encodings[0]) { ap.encodings[0].priority = 'high'; ap.encodings[0].networkPriority = 'high'; var ar = sender.setParameters(ap); if (ar && ar.catch) ar.catch(function(){}); } } catch(e) {}
                 }
               });
             } catch (e) {}
@@ -4398,7 +4447,22 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           if (!AC) { audioDiag('echo-guard','sem-audiocontext'); return Promise.resolve(rawTrack); }
           var ctx;
           try { ctx = new AC(); } catch(e) { return Promise.resolve(rawTrack); }
-          if (ctx.state === 'suspended') ctx.resume().catch(function(){});
+          // v9.28: contexto suspenso = faixa tratada muda. Sem rodar,
+          // devolve a crua (filme com som sempre, como prometido).
+          if (ctx.state !== 'running') {
+            return Promise.race([
+              ctx.resume().then(function(){ return ctx.state; }).catch(function(){ return ctx.state; }),
+              new Promise(function(r){ setTimeout(function(){ r(ctx.state); }, 600); })
+            ]).then(function(st){
+              if (st === 'running') return guardScreenAudioTrackRunning(rawTrack, ctx);
+              audioDiag('echo-guard','ctx-suspenso-faixa-crua');
+              try { ctx.close(); } catch(e) {}
+              return rawTrack;
+            });
+          }
+          return guardScreenAudioTrackRunning(rawTrack, ctx);
+        }
+        function guardScreenAudioTrackRunning(rawTrack, ctx) {
           var src = ctx.createMediaStreamSource(new MediaStream([rawTrack]));
           var dest = ctx.createMediaStreamDestination();
           function finish(node, mode) {
@@ -4439,7 +4503,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         // v9.20: amplificar a voz dela acima de 100% (100-300%),
         // so no audio remoto, via GainNode + compressor (limite
         // contra distorcao). Nao mexe no som da tela nem no mic.
-        var remoteGainCtx=null, remoteGainNode=null, remoteGainSource=null, remoteGainStream=null;
+        var remoteGainCtx=null, remoteGainNode=null, remoteGainSource=null, remoteGainStream=null, remoteGainComp=null, remoteGainBypass=false;
         function remoteGainValue(){
           var v=parseInt(localStorage.getItem('mbRemoteGain')||'100',10);
           if(!(v>=100&&v<=300)) v=100; return v;
@@ -4451,23 +4515,44 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           if(range) range.value=pct;
           if(label) label.textContent=pct+'%';
           if(remoteGainNode) remoteGainNode.gain.value=pct/100;
-          // elemento fica mudo quando o grafo esta ativo (sem eco duplo)
-          if(remoteGainNode && els.remoteVideo){ els.remoteVideo.muted=true; els.remoteVideo.volume=0; }
+          // v9.28: a 100% o grafo sai do caminho (compressor espremia
+          // a voz e contexto suspenso silenciava); elemento toca direto.
+          if (remoteGainNode && remoteGainComp) {
+            try {
+              if (pct <= 100 && !remoteGainBypass) { remoteGainNode.disconnect(); remoteGainBypass = true; }
+              else if (pct > 100 && remoteGainBypass) { remoteGainNode.connect(remoteGainComp); remoteGainBypass = false; }
+            } catch(e) {}
+          }
+          // v9.28: elemento so fica mudo se o AudioContext estiver
+          // RODANDO. Suspenso (iPhone/autoplay/troca de fone) = quem
+          // toca e o elemento, senao a voz some sem aviso nenhum.
+          syncRemotePlayback();
           if(label && pct>=250) label.textContent=pct+'% (alto: pode dar retorno)';
           audioDiag('remote-gain-pct', pct);
           console.log('MB remote-gain', pct+'%');
           return pct;
+        }
+        function syncRemotePlayback(){
+          var running = !!(remoteGainNode && !remoteGainBypass && remoteGainCtx && remoteGainCtx.state==='running');
+          if (els.remoteVideo) {
+            els.remoteVideo.muted = running;
+            els.remoteVideo.volume = running ? 0 : (state.sharing || state.receivingScreen ? 0.85 : 1);
+          }
+          if (remoteGainNode && !running && state.connected) els.soundBtn.hidden = false;
+          audioDiag('remote-playback', running ? 'audiocontext' : 'elemento');
+          return running;
         }
         function wireRemoteGain(stream){
           if(!stream || !stream.getAudioTracks().length) return;
           if(remoteGainStream===stream && remoteGainNode){ applyRemoteGain(); return; }
           try{
             if(!remoteGainCtx) remoteGainCtx=new (window.AudioContext||window.webkitAudioContext)();
-            if(remoteGainCtx.state==='suspended') remoteGainCtx.resume();
+            if(remoteGainCtx.state==='suspended') remoteGainCtx.resume().then(syncRemotePlayback).catch(syncRemotePlayback);
+            remoteGainCtx.onstatechange = syncRemotePlayback;
             if(remoteGainSource){ try{remoteGainSource.disconnect();}catch(e){} }
             remoteGainSource=remoteGainCtx.createMediaStreamSource(stream);
             remoteGainNode=remoteGainCtx.createGain();
-            var comp=remoteGainCtx.createDynamicsCompressor();
+            var comp=remoteGainCtx.createDynamicsCompressor(); remoteGainComp=comp; remoteGainBypass=false;
             comp.threshold.value=-12; comp.ratio.value=12; comp.attack.value=0.003; comp.release.value=0.25;
             remoteGainSource.connect(remoteGainNode); remoteGainNode.connect(comp); comp.connect(remoteGainCtx.destination);
             remoteGainStream=stream;
@@ -4475,9 +4560,15 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             applySpeakerSink(savedSink2);
             connectEchoGuardReference(stream);
             applyRemoteGain();
-          }catch(e){ console.log('MB remote-gain falhou', e&&e.message); }
+          }catch(e){ console.log('MB remote-gain falhou', e&&e.message); remoteGainNode=null; syncRemotePlayback(); }
         }
         document.addEventListener('DOMContentLoaded',function(){});
+        ['pointerdown','touchstart','keydown'].forEach(function(ev){
+          document.addEventListener(ev, function(){
+            try { if (remoteGainCtx && remoteGainCtx.state==='suspended') remoteGainCtx.resume().then(syncRemotePlayback).catch(function(){}); } catch(e) {}
+            try { if (echoGuard && echoGuard.ctx.state==='suspended') echoGuard.ctx.resume().catch(function(){}); } catch(e) {}
+          }, true);
+        });
         setTimeout(function(){
           var spkSel=document.getElementById('speakerSelectCall');
           if(spkSel) spkSel.addEventListener('change',function(){
@@ -4752,7 +4843,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         });
         els.micFixBtn.addEventListener('click', function () {
           resumeAudioCtx();
-          if (state.micStuck) { reacquireMic(); return; }
+          if (state.micStuck) { state.micOn = true; reacquireMic(); return; }
           if (state.localStream) {
             state.micOn = true;
             state.localStream.getAudioTracks().forEach(function (t) { t.enabled = true; });
