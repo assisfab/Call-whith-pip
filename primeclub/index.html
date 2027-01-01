@@ -124,9 +124,9 @@
                 
                 <div id="home-hours-policy"></div><h3>Nossos Planos</h3>
                 <div id="home-plans-list"></div>
-                <p style="color:var(--text-dim);font-size:13px">Valores de demonstração, a confirmar. O plano de referência cadastrado é R$ 130,00 por 4 cortes no mês.</p>
+                <p style="color:var(--text-dim);font-size:13px">Instagram em 13/02/2026: planos a partir de R$ 89,90 e corte avulso a partir de R$ 40,00. Plano confirmado pelo Fabrício: R$ 130,00 por 4 cortes no mês. Vigência a confirmar.</p>
 
-                <h3>Serviços Avulsos</h3><p style="color:var(--text-dim);font-size:13px">* Valores de demonstração, a confirmar.</p>
+                <h3>Serviços Avulsos</h3><p style="color:var(--text-dim);font-size:13px">* Corte a partir de R$ 40,00 conforme Instagram em 13/02/2026. Demais valores de demonstração, a confirmar. Parcerias para alunos: qualquer corte ou barba R$ 45,00 de segunda a quarta, conforme destaques em 09/04/2026; vigência a confirmar.</p>
                 <div id="home-services-list" style="margin-top:10px;"></div>
 
                 <div class="card" style="margin-top: 20px; border-left-color: #555;">
@@ -388,14 +388,14 @@
                 { id: 2, name: "Poeta", role: "Mestre da Tesoura & Barba", active: true }
             ],
             services: [
-                { id: 1, name: "Corte", price: 40, duration: 30 },
+                { id: 1, name: "Corte (a partir de)", price: 40, duration: 30 },
                 { id: 2, name: "Barba", price: 30, duration: 30 },
                 { id: 3, name: "Corte + Barba", price: 60, duration: 60 },
                 { id: 4, name: "Barboterapia", price: 50, duration: 45 },
                 { id: 5, name: "Kids", price: 35, duration: 30 }
             ],
             plans: [
-                { id: 1, name: "Plano 4 cortes", description: "4 cortes por mês", price: 130, cutsPerMonth: 4, note: "Valor de referência a confirmar" }
+                { id: 1, name: "Plano 4 cortes", description: "4 cortes por mês", price: 130, cutsPerMonth: 4, note: "Confirmado pelo Fabrício; Instagram anunciava planos a partir de R$ 89,90 em 13/02/2026" }
             ],
             hours: { start: "09:00", end: "19:00", interval: 30 }
         };
@@ -1310,7 +1310,7 @@ renderHome();renderAccount();
     document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('install-app');if(b)b.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;b.style.display='none';});});
     window.addEventListener('appinstalled',()=>{const b=document.getElementById('install-app');if(b)b.style.display='none';});
     const _adminLogo=document.getElementById('primeclub-logo-admin'); if(_adminLogo) _adminLogo.src=document.getElementById('primeclub-logo').src;
-    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=5');}catch(e){console.warn('Service worker indisponível',e);}});}
+    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=6');}catch(e){console.warn('Service worker indisponível',e);}});}
     </script>
 </body>
 </html>
