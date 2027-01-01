@@ -43,3 +43,6 @@
 - Groq (`openai/gpt-oss-120b`): revisão de segurança do PWA sem backend.
 - Gemini (`gemini-3-flash-preview`): revisão de UX/código do primeiro acesso, bloqueio, sessão e apagar dados. A sugestão de `btoa` foi rejeitada por não ser hash; foi usado PBKDF2-HMAC-SHA-256.
 - V5: Groq (`openai/gpt-oss-120b`) revisou fluxo/permissões visitante-cliente-admin; Gemini (`gemini-3-flash-preview`) revisou experiência de conta opcional e autonomia admin.
+
+
+Essencial Perplexity incorporado na v5: ver `PERPLEXITY-essencial-primeclub.md`.
