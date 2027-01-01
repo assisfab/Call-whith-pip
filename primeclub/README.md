@@ -7,3 +7,6 @@ Plano de referência editável: R$ 130,00 por 4 cortes/mês. Planos, valores e h
 V5: visitante agenda/compartilha livre; conta do cliente opcional e local com senha PBKDF2, só próprios agendamentos; admin com autonomia total para horários por dia, intervalos, pausas/bloqueios, serviços, plano, barbeiros, avisos, agenda, lista de espera e exportar/importar configurações. Contas e dados ficam neste aparelho; uso real exige backend sincronizando aparelhos e RLS.
 
 Segurança do modelo: sem senha padrão; primeiro acesso cria senha admin com hash PBKDF2-HMAC-SHA-256 e salt, bloqueio após 5 tentativas, sessão de 15 minutos, dados pessoais locais criptografados com AES-GCM e botão para apagar dados do aparelho. Não há backend/API/RLS nesta demonstração; ver `SEGURANCA.md`.
+
+
+Essencial Perplexity incorporado na v5: ver `PERPLEXITY-essencial-primeclub.md`.
