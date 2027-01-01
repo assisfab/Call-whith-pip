@@ -10,3 +10,5 @@ Segurança do modelo: sem senha padrão; primeiro acesso cria senha admin com ha
 
 
 Essencial Perplexity incorporado na v5: ver `PERPLEXITY-essencial-primeclub.md`.
+
+V7: WhatsApp comercial editável +55 21 96556-4206 (`https://wa.me/5521965564206`), observação “Responde rapidamente”, endereço Rua São Cristóvão, 316, São Cristóvão, Rio de Janeiro RJ, 20940-000, Brasil e horário inicial 09:00–20:00 nos dias inicialmente abertos da demonstração. Domingo não foi inventado como aberto; dias de funcionamento e pausas ficam a confirmar e editáveis pelo admin. Compartilhamento do link/QR continua livre.
