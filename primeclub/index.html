@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Barbearia Prime Club</title>
+    <meta name="theme-color" content="#000000">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Prime Club">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #1e1e1e;
+            --primary: #FFD700;
+            --text: #ffffff;
+            --text-dim: #a0a0a0;
+            --danger: #ff4444;
+            --success: #00c851;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            margin: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background: var(--bg); color: var(--text); line-height: 1.5;
+            padding-bottom: 80px;
+        }
+        h1, h2, h3 { color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin: 0; }
+        button { 
+            cursor: pointer; border: none; border-radius: 8px; font-weight: bold; 
+            min-height: 56px; font-size: 16px; transition: 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-primary { background: var(--primary); color: #000; width: 100%; }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); width: 100%; }
+        .btn-ghost { background: var(--card); color: var(--text); width: 100%; }
+        
+        .container { padding: 20px; max-width: 500px; margin: 0 auto; }
+        .logo-container { height: min(58vh, 520px); margin: 0; padding: 0; background: #000 url('assets/logo-primeclub-alta-qualidade.jpg') center 42% / contain no-repeat; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); }
+        .logo-container img { display: none; }
+
+        .card { background: var(--card); border-radius: 12px; padding: 20px; margin-bottom: 16px; border-left: 3px solid var(--primary); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        
+        .view { display: none; animation: fadeIn 0.3s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .nav-bottom { 
+            position: fixed; bottom: 0; left: 0; right: 0; background: #000; 
+            display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #333; z-index: 100;
+        }
+        .nav-item { color: var(--text-dim); text-decoration: none; font-size: 12px; text-align: center; flex: 1; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item i { display: block; font-size: 20px; margin-bottom: 4px; }
+
+        .pill-scroll { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 10px; scrollbar-width: none; }
+        .pill-scroll::-webkit-scrollbar { display: none; }
+        .pill { 
+            background: var(--card); padding: 12px 20px; border-radius: 50px; white-space: nowrap; 
+            border: 1px solid #333; color: var(--text-dim);
+        }
+        .pill.active { background: var(--primary); color: #000; border-color: var(--primary); }
+
+        .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .time-slot { 
+            background: var(--card); padding: 12px; text-align: center; border-radius: 8px; 
+            border: 1px solid #333; font-weight: bold;
+        }
+        .time-slot.active { background: var(--primary); color: #000; }
+        .time-slot.disabled { opacity: 0.3; pointer-events: none; text-decoration: line-through; }
+
+        input, select, textarea { 
+            width: 100%; background: #2a2a2a; border: 1px solid #444; color: #fff; 
+            padding: 15px; border-radius: 8px; margin-bottom: 15px; font-size: 16px;
+        }
+        label { display: block; margin-bottom: 8px; color: var(--text-dim); font-size: 14px; }
+
+        .ticket { 
+            background: var(--card); border: 2px dashed var(--primary); border-radius: 15px; padding: 25px;
+            position: relative; overflow: hidden;
+        }
+        .ticket::before, .ticket::after {
+            content: ''; position: absolute; width: 20px; height: 20px; background: var(--bg);
+            border-radius: 50%; top: 50%; transform: translateY(-50%);
+        }
+        .ticket::before { left: -10px; } .ticket::after { right: -10px; }
+
+        .admin-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 5px; vertical-align: middle; }
+        .badge-assinante { background: var(--primary); color: #000; }
+        .badge-avulso { background: #444; color: #fff; }
+
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+        .status-pendente { background: orange; }
+        .status-confirmado { background: var(--success); }
+        .status-finalizado { background: #888; }
+
+        .modal { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.9); z-index: 1000; display: none; align-items: center; justify-content: center;
+        }
+        .modal-content { background: var(--card); width: 90%; max-width: 400px; padding: 25px; border-radius: 15px; }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <!-- HOME -->
+        <div id="view-home" class="view active">
+            <div class="logo-container">
+                <img src="assets/logo-primeclub-alta-qualidade.jpg" alt="Barbearia Prime Club">
+            </div>
+            <div class="container">
+                <div class="card" style="border-left-color:#FFD700;text-align:center"><strong>MODELO DE DEMONSTRAÇÃO</strong><br><span style="color:var(--text-dim)">Planos, valores e horários editáveis e a confirmar com a barbearia.</span></div>
+                <button id="install-app" class="btn-outline" style="display:none;margin-bottom:12px">INSTALAR APP</button>
+                <button class="btn-primary" onclick="startBooking()" style="margin-bottom: 20px; font-size: 18px;">AGENDAR HORÁRIO</button>
+                
+                <h3>Nossos Planos</h3>
+                <div id="home-plans-list"></div>
+                <p style="color:var(--text-dim);font-size:13px">Valores de demonstração, a confirmar. O plano de referência cadastrado é R$ 130,00 por 4 cortes no mês.</p>
+
+                <h3>Serviços Avulsos</h3><p style="color:var(--text-dim);font-size:13px">* Valores de demonstração, a confirmar.</p>
+                <div id="home-services-list" style="margin-top:10px;"></div>
+
+                <div class="card" style="margin-top: 20px; border-left-color: #555;">
+                    <p>📍 <strong>Endereço:</strong><br><span id="display-address">Rua São Cristóvão, 316</span></p>
+                    <div class="grid-2">
+                        <button class="btn-ghost" onclick="window.open('https://instagram.com/barbeariaprimeclub')">Instagram</button>
+                        <button class="btn-ghost" onclick="window.open('https://wa.me/5521965564206')">WhatsApp</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARBEIRO -->
+        <div id="view-barber" class="view">
+            <div class="container">
+                <button class="btn-ghost" onclick="showView('home')" style="min-height: 40px; margin-bottom: 20px;">← Voltar</button>
+                <h2>Escolha o Barbeiro</h2>
+                <div id="barber-list" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- SERVIÇO -->
+        <div id="view-service" class="view">
+            <div class="container">
+                <button class="btn-ghost" onclick="showView('barber')" style="min-height: 40px; margin-bottom: 20px;">← Voltar</button>
+                <h2>Escolha o Serviço</h2>
+                <div id="service-list" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- DATA E HORA -->
+        <div id="view-datetime" class="view">
+            <div class="container">
+                <button class="btn-ghost" onclick="showView('service')" style="min-height: 40px; margin-bottom: 20px;">← Voltar</button>
+                <h2>Data e Horário</h2>
+                <div class="pill-scroll" id="date-pills" style="margin: 20px 0;"></div>
+                <div class="time-grid" id="time-slots"></div>
+                <div id="waitlist-container" style="display:none; margin-top: 20px;">
+                    <p style="text-align:center; color: var(--text-dim);">Sem horários livres?</p>
+                    <button class="btn-outline" onclick="openWaitlist()">Entrar na Lista de Espera</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORMULÁRIO -->
+        <div id="view-form" class="view">
+            <div class="container">
+                <button class="btn-ghost" onclick="showView('datetime')" style="min-height: 40px; margin-bottom: 20px;">← Voltar</button>
+                <h2>Seus Dados</h2>
+                <div class="card" style="margin-top: 20px;">
+                    <label>Nome Completo</label>
+                    <input type="text" id="form-name" placeholder="Como quer ser chamado?">
+                    
+                    <label>WhatsApp</label>
+                    <input type="tel" id="form-phone" placeholder="(21) 99999-9999">
+
+                    <label>Tipo de Cliente</label>
+                    <select id="form-type">
+                        <option value="avulso">Cliente Avulso (Pagar no local)</option>
+                        <option value="assinante">Assinante Prime</option>
+                    </select>
+
+                    <label>Observação (Opcional)</label>
+                    <textarea id="form-note" rows="2" placeholder="Algum detalhe para o barbeiro?"></textarea>
+
+                    <button class="btn-primary" onclick="confirmBooking()">FINALIZAR AGENDAMENTO</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIRMAÇÃO / TICKET -->
+        <div id="view-ticket" class="view">
+            <div class="container">
+                <h2 style="text-align: center; margin-bottom: 20px;">Agendado com Sucesso!</h2>
+                <div id="ticket-content"></div>
+                <div style="margin-top: 20px; display: grid; gap: 10px;">
+                    <button class="btn-outline" onclick="openMaps()">Como Chegar</button>
+                    <button class="btn-ghost" onclick="showView('my-bookings')">Meus Horários</button>
+                    <button class="btn-ghost" onclick="showView('home')">Voltar ao Início</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEUS HORÁRIOS -->
+        <div id="view-my-bookings" class="view">
+            <div class="container">
+                <h2>Meus Horários</h2>
+                <div id="my-bookings-list" style="margin-top: 20px;"></div>
+                <button class="btn-primary" onclick="showView('home')" style="margin-top: 20px;">Novo Agendamento</button>
+            </div>
+        </div>
+
+        <!-- ADMIN LOGIN -->
+        <div id="view-admin-login" class="view">
+            <div class="container">
+                <h2>Acesso Restrito</h2>
+                <div class="card" style="margin-top: 20px;">
+                    <label>Senha de Acesso</label>
+                    <input type="password" id="admin-pass" placeholder="Digite a senha">
+                    <button class="btn-primary" onclick="checkAdminLogin()">Entrar no Painel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN PAINEL -->
+        <div id="view-admin-panel" class="view">
+            <div class="container">
+                <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Painel</h2>
+                    <button class="btn-ghost" onclick="logoutAdmin()" style="min-height: 30px; padding: 0 15px;">Sair</button>
+                </div>
+
+                <div class="pill-scroll" style="margin-bottom: 20px;">
+                    <div class="pill active" onclick="setAdminTab('agenda', this)">Agenda</div>
+                    <div class="pill" onclick="setAdminTab('config', this)">Configurações</div>
+                    <div class="pill" onclick="setAdminTab('servicos', this)">Serviços</div>
+                </div>
+
+                <div id="admin-tab-agenda">
+                    <div class="grid-2" style="margin-bottom: 15px;">
+                        <select id="admin-filter-barber" onchange="renderAdminAgenda()">
+                            <option value="1">Matheus</option>
+                            <option value="2">Poeta</option>
+                        </select>
+                        <input type="date" id="admin-filter-date" onchange="renderAdminAgenda()">
+                    </div>
+                    <div id="admin-agenda-list"></div>
+                </div>
+
+                <div id="admin-tab-config" style="display:none;">
+                    <div class="card">
+                        <h3>Geral</h3>
+                        <label>Endereço</label>
+                        <input type="text" id="cfg-address">
+                        <label>WhatsApp Contato</label>
+                        <input type="text" id="cfg-wa">
+                        <label>Senha Admin</label>
+                        <input type="text" id="cfg-pass">
+                        <h3 style="margin:18px 0 10px">Plano de referência</h3>
+                        <label>Nome do plano</label><input type="text" id="cfg-plan-name">
+                        <label>Descrição do plano</label><input type="text" id="cfg-plan-description">
+                        <label>Preço mensal (R$)</label><input type="number" step="0.01" min="0" id="cfg-plan-price">
+                        <label>Cortes por mês</label><input type="number" step="1" min="0" id="cfg-plan-cuts">
+                        <label>Prazo Cancelamento (Horas)</label>
+                        <input type="number" id="cfg-cancel-limit">
+                        <div style="display:flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                            <input type="checkbox" id="cfg-waitlist" style="width: 20px; margin: 0;">
+                            <span>Ativar Lista de Espera</span>
+                        </div>
+                        <button class="btn-primary" onclick="saveConfig()">Salvar Configurações</button>
+                        <div class="grid-2" style="margin-top: 10px;">
+                            <button class="btn-ghost" onclick="exportData()">Exportar JSON</button>
+                            <button class="btn-ghost" onclick="importData()">Importar JSON</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="admin-tab-servicos" style="display:none;">
+                    <div id="admin-services-list"></div>
+                    <button class="btn-outline" onclick="editService(null)">+ Novo Serviço</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-bottom">
+        <a href="javascript:void(0)" class="nav-item active" id="nav-home" onclick="showView('home')"><i>🏠</i>Início</a>
+        <a href="javascript:void(0)" class="nav-item" id="nav-booking" onclick="startBooking()"><i>📅</i>Agendar</a>
+        <a href="javascript:void(0)" class="nav-item" id="nav-my" onclick="showView('my-bookings')"><i>👤</i>Meus Horários</a>
+        <a href="javascript:void(0)" class="nav-item" id="nav-admin" onclick="showView('admin-login')"><i>⚙️</i>Painel</a>
+    </div>
+
+    <div id="modal-waitlist" class="modal">
+        <div class="modal-content">
+            <h3>Lista de Espera</h3>
+            <p>Avisaremos se surgir uma vaga para hoje.</p>
+            <input type="text" id="wl-name" placeholder="Seu nome">
+            <input type="tel" id="wl-phone" placeholder="Seu WhatsApp">
+            <div class="grid-2">
+                <button class="btn-ghost" onclick="closeModal('modal-waitlist')">Cancelar</button>
+                <button class="btn-primary" onclick="submitWaitlist()">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATA INITIALIZATION
+        const DEFAULT_CONFIG = {
+            address: "Rua São Cristóvão, 316",
+            whatsapp: "5521965564206",
+            adminPass: "1234",
+            cancelLimit: 2,
+            waitlistEnabled: true,
+            barbers: [
+                { id: 1, name: "Matheus", role: "Especialista em Degradê", active: true },
+                { id: 2, name: "Poeta", role: "Mestre da Tesoura & Barba", active: true }
+            ],
+            services: [
+                { id: 1, name: "Corte", price: 40, duration: 30 },
+                { id: 2, name: "Barba", price: 30, duration: 30 },
+                { id: 3, name: "Corte + Barba", price: 60, duration: 60 },
+                { id: 4, name: "Barboterapia", price: 50, duration: 45 },
+                { id: 5, name: "Kids", price: 35, duration: 30 }
+            ],
+            plans: [
+                { id: 1, name: "Plano 4 cortes", description: "4 cortes por mês", price: 130, cutsPerMonth: 4, note: "Valor de referência a confirmar" }
+            ],
+            hours: { start: "09:00", end: "19:00", interval: 30 }
+        };
+
+        let state = {
+            config: Object.assign({}, DEFAULT_CONFIG, JSON.parse(localStorage.getItem('prime_config')) || {}),
+            appointments: JSON.parse(localStorage.getItem('prime_bookings')) || [],
+            waitlist: JSON.parse(localStorage.getItem('prime_waitlist')) || [],
+            currentBooking: {},
+            isAdmin: false
+        };
+
+        function saveData() {
+            localStorage.setItem('prime_config', JSON.stringify(state.config));
+            localStorage.setItem('prime_bookings', JSON.stringify(state.appointments));
+            localStorage.setItem('prime_waitlist', JSON.stringify(state.waitlist));
+        }
+
+        // NAVIGATION
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const navMap = { 'home': 'nav-home', 'barber': 'nav-booking', 'service': 'nav-booking', 'datetime': 'nav-booking', 'form': 'nav-booking', 'my-bookings': 'nav-my', 'admin-login': 'nav-admin', 'admin-panel': 'nav-admin' };
+            if(navMap[viewId]) document.getElementById(navMap[viewId]).classList.add('active');
+            
+            if(viewId === 'home') renderHome();
+            if(viewId === 'my-bookings') renderMyBookings();
+            if(viewId === 'admin-panel') renderAdminPanel();
+            window.scrollTo(0,0);
+        }
+
+        // HOME RENDER
+        function renderHome() {
+            document.getElementById('display-address').innerText = state.config.address;
+            const plans = state.config.plans || DEFAULT_CONFIG.plans;
+            document.getElementById('home-plans-list').innerHTML = plans.map(p => `
+                <div class="card" style="margin-top:10px;">
+                    <div style="display:flex; justify-content: space-between; align-items: center; gap:12px;">
+                        <div><strong style="font-size:18px">${p.name}</strong><br><span style="color:var(--text-dim)">${p.description}</span><br><small style="color:var(--text-dim)">${p.note || 'Valor a confirmar'}</small></div>
+                        <div style="text-align:right"><span style="color:var(--primary);font-weight:bold">R$ ${Number(p.price).toFixed(2).replace('.', ',')}</span><br><small>/mês</small></div>
+                    </div>
+                </div>`).join('');
+            const list = document.getElementById('home-services-list');
+            list.innerHTML = state.config.services.map(s => `
+                <div style="display:flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #222;">
+                    <span>${s.name}</span>
+                    <span style="color: var(--text-dim);">A partir de R$ ${s.price.toFixed(2).replace(".", ",")} *</span>
+                </div>
+            `).join('');
+        }
+
+        // BOOKING FLOW
+        function startBooking() {
+            state.currentBooking = {};
+            const list = document.getElementById('barber-list');
+            list.innerHTML = state.config.barbers.map(b => `
+                <div class="card" onclick="selectBarber(${b.id})">
+                    <div style="display:flex; align-items: center; gap: 15px;">
+                        <div style="width:50px; height:50px; background: #333; border-radius: 50%; display:flex; align-items: center; justify-content: center; font-weight: bold; color: var(--primary); border: 1px solid var(--primary);">
+                            ${b.name.charAt(0)}
+                        </div>
+                        <div>
+                            <strong>${b.name}</strong><br>
+                            <small style="color: var(--text-dim);">${b.role}</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            showView('barber');
+        }
+
+        function selectBarber(id) {
+            state.currentBooking.barberId = id;
+            const list = document.getElementById('service-list');
+            list.innerHTML = state.config.services.map(s => `
+                <div class="card" onclick="selectService(${s.id})">
+                    <div style="display:flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>${s.name}</strong><br>
+                            <small style="color: var(--text-dim);">${s.duration} min</small>
+                        </div>
+                        <strong style="color: var(--primary);">R$ ${s.price.toFixed(2)}*</strong>
+                    </div>
+                </div>
+            `).join('');
+            showView('service');
+        }
+
+        function selectService(id) {
+            state.currentBooking.serviceId = id;
+            renderDates();
+            showView('datetime');
+        }
+
+        function renderDates() {
+            const container = document.getElementById('date-pills');
+            let html = '';
+            for(let i=0; i<14; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() + i);
+                const dateStr = d.toISOString().split('T')[0];
+                const label = i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : d.toLocaleDateString('pt-BR', {weekday:'short', day:'numeric'});
+                html += `<div class="pill ${i===0?'active':''}" onclick="selectDate('${dateStr}', this)">${label}</div>`;
+            }
+            container.innerHTML = html;
+            selectDate(new Date().toISOString().split('T')[0], container.firstChild);
+        }
+
+        function selectDate(date, el) {
+            document.querySelectorAll('#date-pills .pill').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            state.currentBooking.date = date;
+            renderTimeSlots(date);
+        }
+
+        function renderTimeSlots(date) {
+            const container = document.getElementById('time-slots');
+            const barberId = state.currentBooking.barberId;
+            const service = state.config.services.find(s => s.id === state.currentBooking.serviceId);
+            
+            let slots = [];
+            let curr = new Date(`${date}T${state.config.hours.start}`);
+            const end = new Date(`${date}T${state.config.hours.end}`);
+            const now = new Date();
+
+            while(curr < end) {
+                const timeStr = curr.toTimeString().substring(0,5);
+                const isPast = new Date(`${date}T${timeStr}`) < now;
+                
+                // Anti-conflito
+                const isOccupied = state.appointments.some(a => {
+                    if(a.barberId !== barberId || a.date !== date || a.status === 'cancelado') return false;
+                    const aStart = new Date(`${date}T${a.time}`);
+                    const aEnd = new Date(aStart.getTime() + a.duration * 60000);
+                    const sStart = new Date(`${date}T${timeStr}`);
+                    const sEnd = new Date(sStart.getTime() + service.duration * 60000);
+                    return (sStart < aEnd && sEnd > aStart);
+                });
+
+                slots.push({ time: timeStr, available: !isPast && !isOccupied });
+                curr.setMinutes(curr.getMinutes() + state.config.hours.interval);
+            }
+
+            container.innerHTML = slots.map(s => `
+                <div class="time-slot ${s.available ? '' : 'disabled'}" onclick="selectTime('${s.time}', this)">
+                    ${s.time}
+                </div>
+            `).join('');
+            
+            document.getElementById('waitlist-container').style.display = slots.every(s => !s.available) && state.config.waitlistEnabled ? 'block' : 'none';
+        }
+
+        function selectTime(time, el) {
+            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+            state.currentBooking.time = time;
+            setTimeout(() => showView('form'), 300);
+        }
+
+        function confirmBooking() {
+            const name = document.getElementById('form-name').value;
+            const phone = document.getElementById('form-phone').value;
+            if(!name || !phone) return alert("Preencha nome e WhatsApp");
+
+            const service = state.config.services.find(s => s.id === state.currentBooking.serviceId);
+            const barber = state.config.barbers.find(b => b.id === state.currentBooking.barberId);
+
+            const booking = {
+                id: Date.now(),
+                ...state.currentBooking,
+                clientName: name,
+                clientPhone: phone,
+                clientType: document.getElementById('form-type').value,
+                note: document.getElementById('form-note').value,
+                duration: service.duration,
+                price: service.price,
+                status: 'pendente',
+                createdAt: new Date().toISOString()
+            };
+
+            state.appointments.push(booking);
+            saveData();
+            renderTicket(booking);
+            scheduleNotifications(booking);
+            showView('ticket');
+        }
+
+        function renderTicket(b) {
+            const barber = state.config.barbers.find(x => x.id === b.barberId);
+            const service = state.config.services.find(x => x.id === b.serviceId);
+            const dateFmt = new Date(b.date + 'T00:00').toLocaleDateString('pt-BR');
+            
+            document.getElementById('ticket-content').innerHTML = `
+                <div class="ticket">
+                    <div style="text-align:center; margin-bottom: 15px;">
+                        <img src="assets/logo-primeclub-alta-qualidade.jpg" style="width:110px; mix-blend-mode:screen;">
+                    </div>
+                    <p><strong>CLIENTE:</strong> ${b.clientName}</p>
+                    <p><strong>BARBEIRO:</strong> ${barber.name}</p>
+                    <p><strong>SERVIÇO:</strong> ${service.name}</p>
+                    <p><strong>DATA:</strong> ${dateFmt} às ${b.time}</p>
+                    <p><strong>VALOR:</strong> R$ ${b.price.toFixed(2)}*</p>
+                    <hr style="border: 0; border-top: 1px solid #444; margin: 15px 0;">
+                    <p style="font-size: 12px; color: var(--text-dim); text-align: center;">
+                        ${state.config.address}<br>
+                        *Valor a confirmar no local.
+                    </p>
+                </div>
+            `;
+        }
+
+        // MY BOOKINGS
+        function renderMyBookings() {
+            const list = document.getElementById('my-bookings-list');
+            const my = state.appointments.filter(a => a.status !== 'cancelado').sort((a,b) => new Date(a.date+'T'+a.time) - new Date(b.date+'T'+b.time));
+            
+            if(my.length === 0) {
+                list.innerHTML = `<p style="text-align:center; color: var(--text-dim);">Você não tem agendamentos ativos.</p>`;
+                return;
+            }
+
+            list.innerHTML = my.map(a => {
+                const barber = state.config.barbers.find(x => x.id === a.barberId);
+                const service = state.config.services.find(x => x.id === a.serviceId);
+                const dateFmt = new Date(a.date + 'T00:00').toLocaleDateString('pt-BR');
+                return `
+                    <div class="card">
+                        <div style="display:flex; justify-content: space-between;">
+                            <strong>${service.name}</strong>
+                            <span class="status-dot status-${a.status}"></span>
+                        </div>
+                        <p style="margin: 5px 0; font-size: 14px;">${dateFmt} às ${a.time} com ${barber.name}</p>
+                        <div class="grid-2" style="margin-top: 10px;">
+                            <button class="btn-ghost" style="min-height: 40px;" onclick="cancelBooking(${a.id})">Cancelar</button>
+                            <button class="btn-outline" style="min-height: 40px;" onclick="reschedule(${a.id})">Remarcar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function cancelBooking(id) {
+            const b = state.appointments.find(x => x.id === id);
+            const limit = state.config.cancelLimit;
+            const now = new Date();
+            const bTime = new Date(b.date + 'T' + b.time);
+            const diff = (bTime - now) / (1000 * 60 * 60);
+
+            if(diff < limit) return alert(`Cancelamento permitido apenas com ${limit}h de antecedência.`);
+            
+            if(confirm("Deseja realmente cancelar?")) {
+                b.status = 'cancelado';
+                saveData();
+                renderMyBookings();
+            }
+        }
+
+        function reschedule(id) {
+            const b = state.appointments.find(x => x.id === id);
+            b.status = 'cancelado';
+            saveData();
+            startBooking();
+        }
+
+        // NOTIFICATIONS
+        function scheduleNotifications(b) {
+            if (!("Notification" in window)) return;
+            Notification.requestPermission();
+            
+            const bTime = new Date(b.date + 'T' + b.time);
+            const times = [60, 30]; // minutos antes
+            
+            times.forEach(m => {
+                let notifyTime = new Date(bTime.getTime() - m * 60000);
+                // Regra: Nunca antes das 8h
+                if(notifyTime.getHours() < 8) {
+                    notifyTime.setHours(8, 0, 0, 0);
+                }
+                
+                const delay = notifyTime - new Date();
+                if(delay > 0) {
+                    setTimeout(() => {
+                        new Notification("Barbearia Prime Club", {
+                            body: `Seu horário é às ${b.time}. Te esperamos!`,
+                            icon: 'assets/icon-192.png'
+                        });
+                    }, delay);
+                }
+            });
+        }
+
+        // ADMIN LOGIC
+        function checkAdminLogin() {
+            const pass = document.getElementById('admin-pass').value;
+            if(pass === state.config.adminPass) {
+                state.isAdmin = true;
+                showView('admin-panel');
+            } else {
+                alert("Senha incorreta");
+            }
+        }
+
+        function logoutAdmin() {
+            state.isAdmin = false;
+            showView('home');
+        }
+
+        function setAdminTab(tab, el) {
+            document.querySelectorAll('#view-admin-panel .pill').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            ['agenda', 'config', 'servicos'].forEach(t => {
+                document.getElementById('admin-tab-' + t).style.display = t === tab ? 'block' : 'none';
+            });
+            if(tab === 'agenda') renderAdminAgenda();
+            if(tab === 'config') loadConfigForm();
+            if(tab === 'servicos') renderAdminServices();
+        }
+
+        function renderAdminAgenda() {
+            const barberId = parseInt(document.getElementById('admin-filter-barber').value);
+            const date = document.getElementById('admin-filter-date').value || new Date().toISOString().split('T')[0];
+            const list = document.getElementById('admin-agenda-list');
+            
+            const filtered = state.appointments.filter(a => a.barberId === barberId && a.date === date && a.status !== 'cancelado')
+                .sort((a,b) => a.time.localeCompare(b.time));
+
+            if(filtered.length === 0) {
+                list.innerHTML = `<p style="text-align:center; padding: 20px; color: var(--text-dim);">Nenhum agendamento para este dia.</p>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(a => `
+                <div class="card" style="border-left-color: ${a.status === 'finalizado' ? '#888' : 'var(--primary)'}">
+                    <div style="display:flex; justify-content: space-between;">
+                        <strong>${a.time} - ${a.clientName}</strong>
+                        <span class="admin-badge badge-${a.clientType}">${a.clientType.toUpperCase()}</span>
+                    </div>
+                    <p style="margin: 5px 0; font-size: 14px;">
+                        ${state.config.services.find(s => s.id === a.serviceId).name} | 
+                        <a href="https://wa.me/${a.clientPhone}" style="color: var(--primary); text-decoration: none;">${a.clientPhone}</a>
+                    </p>
+                    ${a.note ? `<p style="font-size: 12px; color: #aaa;">Obs: ${a.note}</p>` : ''}
+                    <div class="grid-2" style="margin-top: 10px;">
+                        <select onchange="updateStatus(${a.id}, this.value)" style="margin:0; padding: 5px; height: 40px;">
+                            <option value="pendente" ${a.status==='pendente'?'selected':''}>Pendente</option>
+                            <option value="confirmado" ${a.status==='confirmado'?'selected':''}>Chegou</option>
+                            <option value="finalizado" ${a.status==='finalizado'?'selected':''}>Finalizou</option>
+                            <option value="faltou" ${a.status==='faltou'?'selected':''}>Faltou</option>
+                        </select>
+                        <button class="btn-ghost" style="min-height: 40px;" onclick="cancelBookingAdmin(${a.id})">Bloquear</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStatus(id, status) {
+            const a = state.appointments.find(x => x.id === id);
+            a.status = status;
+            saveData();
+            renderAdminAgenda();
+        }
+
+        function cancelBookingAdmin(id) {
+            if(confirm("Deseja bloquear/cancelar este agendamento?")) {
+                const a = state.appointments.find(x => x.id === id);
+                if(a) {
+                    a.status = 'cancelado';
+                    saveData();
+                    renderAdminAgenda();
+                }
+            }
+        }
+
+        function loadConfigForm() {
+            document.getElementById('cfg-address').value = state.config.address;
+            document.getElementById('cfg-wa').value = state.config.whatsapp;
+            document.getElementById('cfg-pass').value = state.config.adminPass;
+            const plan=(state.config.plans||DEFAULT_CONFIG.plans)[0]; document.getElementById('cfg-plan-name').value=plan.name; document.getElementById('cfg-plan-description').value=plan.description; document.getElementById('cfg-plan-price').value=plan.price; document.getElementById('cfg-plan-cuts').value=plan.cutsPerMonth; document.getElementById('cfg-cancel-limit').value = state.config.cancelLimit;
+            document.getElementById('cfg-waitlist').checked = state.config.waitlistEnabled;
+        }
+
+        function saveConfig() {
+            state.config.address = document.getElementById('cfg-address').value;
+            state.config.whatsapp = document.getElementById('cfg-wa').value;
+            state.config.adminPass = document.getElementById('cfg-pass').value;
+            state.config.plans=[{id:1,name:document.getElementById('cfg-plan-name').value,description:document.getElementById('cfg-plan-description').value,price:parseFloat(document.getElementById('cfg-plan-price').value)||0,cutsPerMonth:parseInt(document.getElementById('cfg-plan-cuts').value)||0,note:'Valor de referência a confirmar'}]; state.config.cancelLimit = parseInt(document.getElementById('cfg-cancel-limit').value);
+            state.config.waitlistEnabled = document.getElementById('cfg-waitlist').checked;
+            saveData();
+            alert("Configurações salvas!");
+        }
+
+        function renderAdminServices() {
+            const list = document.getElementById('admin-services-list');
+            list.innerHTML = state.config.services.map(s => `
+                <div class="card">
+                    <div style="display:flex; justify-content: space-between;">
+                        <strong>${s.name}</strong>
+                        <span>R$ ${s.price.toFixed(2)}</span>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-dim);">${s.duration} min</p>
+                    <div class="grid-2" style="margin-top: 10px;">
+                        <button class="btn-ghost" style="min-height: 30px;" onclick="editService(${s.id})">Editar</button>
+                        <button class="btn-ghost" style="min-height: 30px;" onclick="deleteService(${s.id})">Excluir</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editService(id) {
+            let s = id ? state.config.services.find(x => x.id === id) : null;
+            const name = prompt("Nome do serviço:", s ? s.name : "");
+            if(name === null) return;
+            const price = parseFloat(prompt("Preço (R$):", s ? s.price : "0"));
+            const duration = parseInt(prompt("Duração (min):", s ? s.duration : "30"));
+            
+            if(id) {
+                const idx = state.config.services.findIndex(x => x.id === id);
+                state.config.services[idx] = { id, name, price, duration };
+            } else {
+                state.config.services.push({ id: Date.now(), name, price, duration });
+            }
+            saveData();
+            renderAdminServices();
+            renderHome();
+        }
+
+        function deleteService(id) {
+            if(confirm("Excluir serviço?")) {
+                state.config.services = state.config.services.filter(s => s.id !== id);
+                saveData();
+                renderAdminServices();
+            }
+        }
+
+        // UTILS
+        function openMaps() {
+            window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(state.config.address)}`);
+        }
+
+        function openWaitlist() {
+            document.getElementById('modal-waitlist').style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function submitWaitlist() {
+            const name = document.getElementById('wl-name').value;
+            const phone = document.getElementById('wl-phone').value;
+            if(!name || !phone) return alert("Preencha os dados");
+            state.waitlist.push({ name, phone, date: state.currentBooking.date, barberId: state.currentBooking.barberId });
+            saveData();
+            closeModal('modal-waitlist');
+            alert("Você entrou na lista! Avisaremos se houver vaga.");
+        }
+
+        function exportData() {
+            const data = JSON.stringify(state);
+            const blob = new Blob([data], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'primeclub_backup.json';
+            a.click();
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.onchange = e => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = event => {
+                    const imported = JSON.parse(event.target.result);
+                    state = imported;
+                    saveData();
+                    location.reload();
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // INIT
+        document.getElementById('admin-filter-date').value = new Date().toISOString().split('T')[0];
+        renderHome();
+    </script>
+    <script>
+    let deferredInstallPrompt=null;
+    window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;const b=document.getElementById('install-app');if(b)b.style.display='flex';});
+    document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('install-app');if(b)b.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;b.style.display='none';});});
+    window.addEventListener('appinstalled',()=>{const b=document.getElementById('install-app');if(b)b.style.display='none';});
+    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js');if(!navigator.serviceWorker.controller&&!sessionStorage.getItem('primeclub-sw-reloaded')){sessionStorage.setItem('primeclub-sw-reloaded','1');location.reload();}}catch(e){console.warn('Service worker indisponível',e);}});}
+    </script>
+</body>
+</html></html>
