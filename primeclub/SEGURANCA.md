@@ -6,6 +6,14 @@
 - Agendamentos ficam somente no navegador/aparelho usado.
 - Qualquer pessoa com acesso físico/desbloqueado ao aparelho ou às ferramentas do navegador pode tentar contornar proteções locais. Por isso, isto não é segurança de produção.
 
+## V5 contas e autonomia
+- Visitante abre link/QR, compartilha, instala e agenda sem conta.
+- Conta do cliente é opcional e local: nome, WhatsApp e senha com PBKDF2-HMAC-SHA-256, salt e 150000 iterações; sessão expira em 2 horas; 5 erros bloqueiam por 5 minutos neste aparelho.
+- Cliente logado vê/cancela/remarca só agendamentos com seu ID local. Visitante vê só agendamentos de visitante deste aparelho.
+- Admin cria senha no primeiro acesso, sessão de 15 minutos e edita horários por dia, intervalos, pausas/bloqueios, serviços/preços/duração, plano R$ 130/4 cortes, barbeiros/fotos/iniciais, endereço/aviso, notificações 60/30 a partir das 8h editáveis, status/reagendamento/cancelamento, lista de espera e exportar/importar configurações.
+- Configurações, contas, agendamentos e lista de espera ficam criptografados localmente com AES-GCM 256.
+- Isto continua demonstração sem backend: contas não sincronizam entre aparelhos e RLS real só existe com servidor/banco.
+
 ## Proteções implementadas no cliente
 - Senha padrão removida.
 - Primeiro acesso ao painel cria senha admin com mínimo de 8 caracteres.
@@ -34,3 +42,4 @@
 ## Revisões usadas nesta rodada
 - Groq (`openai/gpt-oss-120b`): revisão de segurança do PWA sem backend.
 - Gemini (`gemini-3-flash-preview`): revisão de UX/código do primeiro acesso, bloqueio, sessão e apagar dados. A sugestão de `btoa` foi rejeitada por não ser hash; foi usado PBKDF2-HMAC-SHA-256.
+- V5: Groq (`openai/gpt-oss-120b`) revisou fluxo/permissões visitante-cliente-admin; Gemini (`gemini-3-flash-preview`) revisou experiência de conta opcional e autonomia admin.
