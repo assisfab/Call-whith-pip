@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Barbearia Prime Club</title>
     <meta name="theme-color" content="#000000">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -174,10 +176,10 @@
                 <h2>Seus Dados</h2>
                 <div class="card" style="margin-top: 20px;">
                     <label>Nome Completo</label>
-                    <input type="text" id="form-name" placeholder="Como quer ser chamado?">
+                    <input type="text" id="form-name" maxlength="80" autocomplete="name" placeholder="Como quer ser chamado?">
                     
                     <label>WhatsApp</label>
-                    <input type="tel" id="form-phone" placeholder="(21) 99999-9999">
+                    <input type="tel" id="form-phone" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="(21) 99999-9999">
 
                     <label>Tipo de Cliente</label>
                     <select id="form-type">
@@ -186,7 +188,7 @@
                     </select>
 
                     <label>Observação (Opcional)</label>
-                    <textarea id="form-note" rows="2" placeholder="Algum detalhe para o barbeiro?"></textarea>
+                    <textarea id="form-note" maxlength="240" rows="2" placeholder="Algum detalhe para o barbeiro?"></textarea>
 
                     <button class="btn-primary" onclick="confirmBooking()">FINALIZAR AGENDAMENTO</button>
                 </div>
@@ -212,6 +214,7 @@
                 <h2>Meus Horários</h2>
                 <div id="my-bookings-list" style="margin-top: 20px;"></div>
                 <button class="btn-primary" onclick="showView('home')" style="margin-top: 20px;">Novo Agendamento</button>
+                <button class="btn-ghost" onclick="deleteAllLocalData()" style="margin-top:10px;color:var(--danger)">Apagar meus dados deste aparelho</button>
             </div>
         </div>
 
@@ -220,9 +223,13 @@
             <div class="container">
                 <h2>Acesso Restrito</h2>
                 <div class="card" style="margin-top: 20px;">
+                    <p id="admin-login-help" style="color:var(--text-dim);margin-top:0">Digite sua senha de administrador.</p>
                     <label>Senha de Acesso</label>
-                    <input type="password" id="admin-pass" placeholder="Digite a senha">
-                    <button class="btn-primary" onclick="checkAdminLogin()">Entrar no Painel</button>
+                    <input type="password" id="admin-pass" placeholder="Digite a senha" autocomplete="current-password" maxlength="128">
+                    <div id="admin-pass-confirm-wrap" style="display:none"><label>Repita a nova senha</label><input type="password" id="admin-pass-confirm" placeholder="Repita a senha" autocomplete="new-password" maxlength="128"></div>
+                    <p id="admin-login-error" role="alert" style="color:var(--danger);min-height:24px"></p>
+                    <button class="btn-primary" id="admin-login-button" onclick="checkAdminLogin()">Entrar no Painel</button>
+                    <p style="font-size:12px;color:var(--text-dim)">Demonstração sem backend: a proteção vale neste aparelho e não substitui login no servidor.</p>
                 </div>
             </div>
         </div>
@@ -256,14 +263,14 @@
                     <div class="card">
                         <h3>Geral</h3>
                         <label>Endereço</label>
-                        <input type="text" id="cfg-address">
+                        <input type="text" id="cfg-address" maxlength="160">
                         <label>WhatsApp Contato</label>
-                        <input type="text" id="cfg-wa">
+                        <input type="text" id="cfg-wa" maxlength="20" inputmode="tel">
                         <label>Senha Admin</label>
-                        <input type="text" id="cfg-pass">
+                        <input type="password" id="cfg-pass" placeholder="Deixe vazio para manter" autocomplete="new-password" maxlength="128">
                         <h3 style="margin:18px 0 10px">Plano de referência</h3>
-                        <label>Nome do plano</label><input type="text" id="cfg-plan-name">
-                        <label>Descrição do plano</label><input type="text" id="cfg-plan-description">
+                        <label>Nome do plano</label><input type="text" id="cfg-plan-name" maxlength="80">
+                        <label>Descrição do plano</label><input type="text" id="cfg-plan-description" maxlength="160">
                         <label>Preço mensal (R$)</label><input type="number" step="0.01" min="0" id="cfg-plan-price">
                         <label>Cortes por mês</label><input type="number" step="1" min="0" id="cfg-plan-cuts">
                         <label>Prazo Cancelamento (Horas)</label>
@@ -277,6 +284,8 @@
                             <button class="btn-ghost" onclick="exportData()">Exportar JSON</button>
                             <button class="btn-ghost" onclick="importData()">Importar JSON</button>
                         </div>
+                        <button class="btn-ghost" style="margin-top:10px;color:var(--danger);border:1px solid var(--danger)" onclick="deleteAllLocalData()">Apagar dados deste aparelho</button>
+                        <p style="font-size:12px;color:var(--text-dim)">Apaga agendamentos, configurações e senha admin salvos neste navegador.</p>
                     </div>
                 </div>
 
@@ -299,8 +308,8 @@
         <div class="modal-content">
             <h3>Lista de Espera</h3>
             <p>Avisaremos se surgir uma vaga para hoje.</p>
-            <input type="text" id="wl-name" placeholder="Seu nome">
-            <input type="tel" id="wl-phone" placeholder="Seu WhatsApp">
+            <input type="text" id="wl-name" maxlength="80" autocomplete="name" placeholder="Seu nome">
+            <input type="tel" id="wl-phone" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="Seu WhatsApp">
             <div class="grid-2">
                 <button class="btn-ghost" onclick="closeModal('modal-waitlist')">Cancelar</button>
                 <button class="btn-primary" onclick="submitWaitlist()">Entrar</button>
@@ -313,7 +322,6 @@
         const DEFAULT_CONFIG = {
             address: "Rua São Cristóvão, 316",
             whatsapp: "5521965564206",
-            adminPass: "1234",
             cancelLimit: 2,
             waitlistEnabled: true,
             barbers: [
@@ -333,22 +341,135 @@
             hours: { start: "09:00", end: "19:00", interval: 30 }
         };
 
+        // SEGURANÇA DA DEMONSTRAÇÃO (cliente apenas; backend real continua obrigatório)
+        const SECURITY_KEY='prime_security_v2';
+        const LOGIN_GUARD_KEY='prime_login_guard_v2';
+        const ADMIN_SESSION_KEY='prime_admin_session_v2';
+        const ADMIN_SESSION_MS=15*60*1000;
+        const MAX_LOGIN_FAILS=5;
+        const LOGIN_LOCK_MS=5*60*1000;
+        const PBKDF2_ITERATIONS=150000;
+        function esc(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+        function digitsOnly(value){return String(value||'').replace(/\D/g,'');}
+        function safeStatus(value){return ['pendente','confirmado','finalizado','faltou','cancelado'].includes(value)?value:'pendente';}
+        function safeClientType(value){return ['assinante','avulso'].includes(value)?value:'avulso';}
+        function cleanText(value,max){return String(value||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);}
+        function validateClient(name,phone){
+            const cleanName=cleanText(name,80);
+            let cleanPhone=digitsOnly(phone);
+            if(cleanPhone.length===10||cleanPhone.length===11) cleanPhone='55'+cleanPhone;
+            if(cleanName.length<2 || !/^[\p{L}][\p{L}\s.'-]*$/u.test(cleanName)) return {error:'Digite um nome válido.'};
+            if(!/^55\d{10,11}$/.test(cleanPhone)) return {error:'Digite um WhatsApp válido com DDD.'};
+            return {name:cleanName,phone:cleanPhone};
+        }
+        function bytesToBase64(bytes){let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin);}
+        function base64ToBytes(text){return Uint8Array.from(atob(text),c=>c.charCodeAt(0));}
+        async function derivePasswordHash(password,saltBytes){
+            if(!crypto?.subtle) throw new Error('WebCrypto indisponível neste navegador.');
+            const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+            const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:saltBytes,iterations:PBKDF2_ITERATIONS},material,256);
+            return new Uint8Array(bits);
+        }
+        function timingSafeEqual(a,b){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;}
+        function getAdminSecurity(){try{return JSON.parse(localStorage.getItem(SECURITY_KEY))||null;}catch(e){return null;}}
+        async function setAdminPassword(password){
+            if(String(password).length<8) throw new Error('Crie uma senha com pelo menos 8 caracteres.');
+            if(['12345678','senha123','primeclub'].includes(String(password).toLowerCase())) throw new Error('Essa senha é fraca. Escolha outra.');
+            const salt=crypto.getRandomValues(new Uint8Array(16));
+            const hash=await derivePasswordHash(password,salt);
+            localStorage.setItem(SECURITY_KEY,JSON.stringify({version:2,algorithm:'PBKDF2-HMAC-SHA-256',iterations:PBKDF2_ITERATIONS,salt:bytesToBase64(salt),hash:bytesToBase64(hash),createdAt:new Date().toISOString()}));
+            localStorage.removeItem(LOGIN_GUARD_KEY);
+        }
+        function getLoginGuard(){try{return JSON.parse(localStorage.getItem(LOGIN_GUARD_KEY))||{fails:0,lockedUntil:0};}catch(e){return {fails:0,lockedUntil:0};}}
+        function saveLoginGuard(guard){localStorage.setItem(LOGIN_GUARD_KEY,JSON.stringify(guard));}
+        function startAdminSession(){
+            const token=bytesToBase64(crypto.getRandomValues(new Uint8Array(24)));
+            sessionStorage.setItem(ADMIN_SESSION_KEY,JSON.stringify({token,expiresAt:Date.now()+ADMIN_SESSION_MS}));
+            state.isAdmin=true;
+        }
+        function hasAdminSession(){
+            try{const session=JSON.parse(sessionStorage.getItem(ADMIN_SESSION_KEY));return !!(session?.token && session.expiresAt>Date.now());}catch(e){return false;}
+        }
+        function endAdminSession(){sessionStorage.removeItem(ADMIN_SESSION_KEY);state.isAdmin=false;}
+        function refreshAdminLoginUI(){
+            const firstAccess=!getAdminSecurity();
+            const help=document.getElementById('admin-login-help');
+            const confirmWrap=document.getElementById('admin-pass-confirm-wrap');
+            const button=document.getElementById('admin-login-button');
+            const pass=document.getElementById('admin-pass');
+            if(help) help.textContent=firstAccess?'Primeiro acesso neste aparelho: crie a senha do painel. Ela não fica salva em texto puro.':'Digite sua senha de administrador.';
+            if(confirmWrap) confirmWrap.style.display=firstAccess?'block':'none';
+            if(button) button.textContent=firstAccess?'Criar senha e entrar':'Entrar no Painel';
+            if(pass) pass.autocomplete=firstAccess?'new-password':'current-password';
+        }
+        function openSecurityDb(){
+            return new Promise((resolve,reject)=>{
+                const req=indexedDB.open('primeclub-security',1);
+                req.onupgradeneeded=()=>req.result.createObjectStore('keys');
+                req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+            });
+        }
+        async function getDeviceKey(){
+            const db=await openSecurityDb();
+            const existing=await new Promise((resolve,reject)=>{const tx=db.transaction('keys','readonly');const req=tx.objectStore('keys').get('device-aes-gcm');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+            if(existing) return existing;
+            const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+            await new Promise((resolve,reject)=>{const tx=db.transaction('keys','readwrite');tx.objectStore('keys').put(key,'device-aes-gcm');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+            return key;
+        }
+        async function encryptPersonal(value){
+            const key=await getDeviceKey(); const iv=crypto.getRandomValues(new Uint8Array(12));
+            const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(value)));
+            return JSON.stringify({version:1,algorithm:'AES-GCM-256',iv:bytesToBase64(iv),data:bytesToBase64(new Uint8Array(cipher))});
+        }
+        async function decryptPersonal(text){
+            if(!text) return [];
+            const payload=JSON.parse(text); const key=await getDeviceKey();
+            const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:base64ToBytes(payload.iv)},key,base64ToBytes(payload.data));
+            const parsed=JSON.parse(new TextDecoder().decode(plain)); return Array.isArray(parsed)?parsed:[];
+        }
+        async function loadPersonalData(){
+            try{
+                const encBookings=localStorage.getItem('prime_bookings_enc_v1');
+                const encWaitlist=localStorage.getItem('prime_waitlist_enc_v1');
+                if(encBookings) state.appointments=await decryptPersonal(encBookings);
+                else {try{state.appointments=JSON.parse(localStorage.getItem('prime_bookings'))||[];}catch(e){state.appointments=[];}}
+                if(encWaitlist) state.waitlist=await decryptPersonal(encWaitlist);
+                else {try{state.waitlist=JSON.parse(localStorage.getItem('prime_waitlist'))||[];}catch(e){state.waitlist=[];}}
+                if(localStorage.getItem('prime_bookings')||localStorage.getItem('prime_waitlist')) await saveData();
+            }catch(e){console.warn('Dados locais protegidos não puderam ser lidos',e);state.appointments=[];state.waitlist=[];}
+        }
+        async function deleteAllLocalData(){
+            if(!confirm('Apagar agendamentos, configurações e senha admin deste aparelho?')) return;
+            ['prime_config','prime_bookings','prime_waitlist','prime_bookings_enc_v1','prime_waitlist_enc_v1',SECURITY_KEY,LOGIN_GUARD_KEY].forEach(k=>localStorage.removeItem(k));
+            endAdminSession();
+            await new Promise(resolve=>{const req=indexedDB.deleteDatabase('primeclub-security');req.onsuccess=req.onerror=req.onblocked=()=>resolve();});
+            location.reload();
+        }
+
         let state = {
             config: Object.assign({}, DEFAULT_CONFIG, JSON.parse(localStorage.getItem('prime_config')) || {}),
-            appointments: JSON.parse(localStorage.getItem('prime_bookings')) || [],
-            waitlist: JSON.parse(localStorage.getItem('prime_waitlist')) || [],
+            appointments: [],
+            waitlist: [],
             currentBooking: {},
             isAdmin: false
         };
 
-        function saveData() {
+        async function saveData() {
+            delete state.config.adminPass;
             localStorage.setItem('prime_config', JSON.stringify(state.config));
-            localStorage.setItem('prime_bookings', JSON.stringify(state.appointments));
-            localStorage.setItem('prime_waitlist', JSON.stringify(state.waitlist));
+            try {
+                localStorage.setItem('prime_bookings_enc_v1', await encryptPersonal(state.appointments));
+                localStorage.setItem('prime_waitlist_enc_v1', await encryptPersonal(state.waitlist));
+                localStorage.removeItem('prime_bookings');
+                localStorage.removeItem('prime_waitlist');
+            } catch(e) { console.warn('Não foi possível criptografar dados locais',e); }
         }
 
         // NAVIGATION
         function showView(viewId) {
+            if(viewId==='admin-panel' && !hasAdminSession()){endAdminSession();viewId='admin-login';}
+            if(viewId==='admin-login') refreshAdminLoginUI();
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.getElementById('view-' + viewId).classList.add('active');
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -368,14 +489,14 @@
             document.getElementById('home-plans-list').innerHTML = plans.map(p => `
                 <div class="card" style="margin-top:10px;">
                     <div style="display:flex; justify-content: space-between; align-items: center; gap:12px;">
-                        <div><strong style="font-size:18px">${p.name}</strong><br><span style="color:var(--text-dim)">${p.description}</span><br><small style="color:var(--text-dim)">${p.note || 'Valor a confirmar'}</small></div>
+                        <div><strong style="font-size:18px">${esc(p.name)}</strong><br><span style="color:var(--text-dim)">${esc(p.description)}</span><br><small style="color:var(--text-dim)">${esc(p.note || 'Valor a confirmar')}</small></div>
                         <div style="text-align:right"><span style="color:var(--primary);font-weight:bold">R$ ${Number(p.price).toFixed(2).replace('.', ',')}</span><br><small>/mês</small></div>
                     </div>
                 </div>`).join('');
             const list = document.getElementById('home-services-list');
             list.innerHTML = state.config.services.map(s => `
                 <div style="display:flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #222;">
-                    <span>${s.name}</span>
+                    <span>${esc(s.name)}</span>
                     <span style="color: var(--text-dim);">A partir de R$ ${s.price.toFixed(2).replace(".", ",")} *</span>
                 </div>
             `).join('');
@@ -386,14 +507,14 @@
             state.currentBooking = {};
             const list = document.getElementById('barber-list');
             list.innerHTML = state.config.barbers.map(b => `
-                <div class="card" onclick="selectBarber(${b.id})">
+                <div class="card" onclick="selectBarber(${Number(b.id)||0})">
                     <div style="display:flex; align-items: center; gap: 15px;">
                         <div style="width:50px; height:50px; background: #333; border-radius: 50%; display:flex; align-items: center; justify-content: center; font-weight: bold; color: var(--primary); border: 1px solid var(--primary);">
-                            ${b.name.charAt(0)}
+                            ${esc(b.name.charAt(0))}
                         </div>
                         <div>
-                            <strong>${b.name}</strong><br>
-                            <small style="color: var(--text-dim);">${b.role}</small>
+                            <strong>${esc(b.name)}</strong><br>
+                            <small style="color: var(--text-dim);">${esc(b.role)}</small>
                         </div>
                     </div>
                 </div>
@@ -405,11 +526,11 @@
             state.currentBooking.barberId = id;
             const list = document.getElementById('service-list');
             list.innerHTML = state.config.services.map(s => `
-                <div class="card" onclick="selectService(${s.id})">
+                <div class="card" onclick="selectService(${Number(s.id)||0})">
                     <div style="display:flex; justify-content: space-between; align-items: center;">
                         <div>
-                            <strong>${s.name}</strong><br>
-                            <small style="color: var(--text-dim);">${s.duration} min</small>
+                            <strong>${esc(s.name)}</strong><br>
+                            <small style="color: var(--text-dim);">${Number(s.duration)||0} min</small>
                         </div>
                         <strong style="color: var(--primary);">R$ ${s.price.toFixed(2)}*</strong>
                     </div>
@@ -432,7 +553,7 @@
                 d.setDate(d.getDate() + i);
                 const dateStr = d.toISOString().split('T')[0];
                 const label = i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : d.toLocaleDateString('pt-BR', {weekday:'short', day:'numeric'});
-                html += `<div class="pill ${i===0?'active':''}" onclick="selectDate('${dateStr}', this)">${label}</div>`;
+                html += `<div class="pill ${i===0?'active':''}" onclick="selectDate('${dateStr}', this)">${esc(label)}</div>`;
             }
             container.innerHTML = html;
             selectDate(new Date().toISOString().split('T')[0], container.firstChild);
@@ -462,7 +583,7 @@
                 // Anti-conflito
                 const isOccupied = state.appointments.some(a => {
                     if(a.barberId !== barberId || a.date !== date || a.status === 'cancelado') return false;
-                    const aStart = new Date(`${date}T${a.time}`);
+                    const aStart = new Date(`${date}T${esc(a.time)}`);
                     const aEnd = new Date(aStart.getTime() + a.duration * 60000);
                     const sStart = new Date(`${date}T${timeStr}`);
                     const sEnd = new Date(sStart.getTime() + service.duration * 60000);
@@ -490,9 +611,9 @@
         }
 
         function confirmBooking() {
-            const name = document.getElementById('form-name').value;
-            const phone = document.getElementById('form-phone').value;
-            if(!name || !phone) return alert("Preencha nome e WhatsApp");
+            const validClient=validateClient(document.getElementById('form-name').value,document.getElementById('form-phone').value);
+            if(validClient.error) return alert(validClient.error);
+            const name=validClient.name; const phone=validClient.phone;
 
             const service = state.config.services.find(s => s.id === state.currentBooking.serviceId);
             const barber = state.config.barbers.find(b => b.id === state.currentBooking.barberId);
@@ -502,8 +623,8 @@
                 ...state.currentBooking,
                 clientName: name,
                 clientPhone: phone,
-                clientType: document.getElementById('form-type').value,
-                note: document.getElementById('form-note').value,
+                clientType: safeClientType(document.getElementById('form-type').value),
+                note: cleanText(document.getElementById('form-note').value,240),
                 duration: service.duration,
                 price: service.price,
                 status: 'pendente',
@@ -527,14 +648,14 @@
                     <div style="text-align:center; margin-bottom: 15px;">
                         <img id="primeclub-logo-admin" alt="Barbearia Prime Club" style="width:180px;max-width:80%;height:auto;mix-blend-mode:screen;">
                     </div>
-                    <p><strong>CLIENTE:</strong> ${b.clientName}</p>
-                    <p><strong>BARBEIRO:</strong> ${barber.name}</p>
-                    <p><strong>SERVIÇO:</strong> ${service.name}</p>
-                    <p><strong>DATA:</strong> ${dateFmt} às ${b.time}</p>
+                    <p><strong>CLIENTE:</strong> ${esc(b.clientName)}</p>
+                    <p><strong>BARBEIRO:</strong> ${esc(barber.name)}</p>
+                    <p><strong>SERVIÇO:</strong> ${esc(service.name)}</p>
+                    <p><strong>DATA:</strong> ${dateFmt} às ${esc(b.time)}</p>
                     <p><strong>VALOR:</strong> R$ ${b.price.toFixed(2)}*</p>
                     <hr style="border: 0; border-top: 1px solid #444; margin: 15px 0;">
                     <p style="font-size: 12px; color: var(--text-dim); text-align: center;">
-                        ${state.config.address}<br>
+                        ${esc(state.config.address)}<br>
                         *Valor a confirmar no local.
                     </p>
                 </div>
@@ -558,13 +679,13 @@
                 return `
                     <div class="card">
                         <div style="display:flex; justify-content: space-between;">
-                            <strong>${service.name}</strong>
-                            <span class="status-dot status-${a.status}"></span>
+                            <strong>${esc(service.name)}</strong>
+                            <span class="status-dot status-${safeStatus(a.status)}"></span>
                         </div>
-                        <p style="margin: 5px 0; font-size: 14px;">${dateFmt} às ${a.time} com ${barber.name}</p>
+                        <p style="margin: 5px 0; font-size: 14px;">${dateFmt} às ${esc(a.time)} com ${esc(barber.name)}</p>
                         <div class="grid-2" style="margin-top: 10px;">
-                            <button class="btn-ghost" style="min-height: 40px;" onclick="cancelBooking(${a.id})">Cancelar</button>
-                            <button class="btn-outline" style="min-height: 40px;" onclick="reschedule(${a.id})">Remarcar</button>
+                            <button class="btn-ghost" style="min-height: 40px;" onclick="cancelBooking(${Number(a.id)||0})">Cancelar</button>
+                            <button class="btn-outline" style="min-height: 40px;" onclick="reschedule(${Number(a.id)||0})">Remarcar</button>
                         </div>
                     </div>
                 `;
@@ -613,7 +734,7 @@
                 if(delay > 0) {
                     setTimeout(() => {
                         new Notification("Barbearia Prime Club", {
-                            body: `Seu horário é às ${b.time}. Te esperamos!`,
+                            body: `Seu horário é às ${esc(b.time)}. Te esperamos!`,
                             icon: 'assets/icon-192.png'
                         });
                     }, delay);
@@ -622,18 +743,34 @@
         }
 
         // ADMIN LOGIC
-        function checkAdminLogin() {
-            const pass = document.getElementById('admin-pass').value;
-            if(pass === state.config.adminPass) {
-                state.isAdmin = true;
-                showView('admin-panel');
-            } else {
-                alert("Senha incorreta");
-            }
+        async function checkAdminLogin() {
+            const errorEl=document.getElementById('admin-login-error');
+            const pass=document.getElementById('admin-pass').value;
+            const security=getAdminSecurity();
+            try {
+                if(!security){
+                    const confirmPass=document.getElementById('admin-pass-confirm').value;
+                    if(pass!==confirmPass) throw new Error('As senhas não conferem.');
+                    await setAdminPassword(pass);
+                    startAdminSession(); document.getElementById('admin-pass').value=''; document.getElementById('admin-pass-confirm').value='';
+                    showView('admin-panel'); return;
+                }
+                const guard=getLoginGuard();
+                if(guard.lockedUntil>Date.now()) throw new Error(`Muitas tentativas. Tente novamente em ${Math.ceil((guard.lockedUntil-Date.now())/60000)} min.`);
+                const candidate=await derivePasswordHash(pass,base64ToBytes(security.salt));
+                if(timingSafeEqual(candidate,base64ToBytes(security.hash))){
+                    saveLoginGuard({fails:0,lockedUntil:0}); startAdminSession(); document.getElementById('admin-pass').value=''; errorEl.textContent=''; showView('admin-panel');
+                } else {
+                    guard.fails=(guard.fails||0)+1;
+                    if(guard.fails>=MAX_LOGIN_FAILS){guard.lockedUntil=Date.now()+LOGIN_LOCK_MS;guard.fails=0;}
+                    saveLoginGuard(guard);
+                    throw new Error(guard.lockedUntil>Date.now()?'Muitas tentativas. Painel bloqueado por 5 min.':'Senha incorreta.');
+                }
+            } catch(e) { errorEl.textContent=e.message||'Não foi possível entrar.'; }
         }
 
         function logoutAdmin() {
-            state.isAdmin = false;
+            endAdminSession();
             showView('home');
         }
 
@@ -664,22 +801,22 @@
             list.innerHTML = filtered.map(a => `
                 <div class="card" style="border-left-color: ${a.status === 'finalizado' ? '#888' : 'var(--primary)'}">
                     <div style="display:flex; justify-content: space-between;">
-                        <strong>${a.time} - ${a.clientName}</strong>
-                        <span class="admin-badge badge-${a.clientType}">${a.clientType.toUpperCase()}</span>
+                        <strong>${esc(a.time)} - ${esc(a.clientName)}</strong>
+                        <span class="admin-badge badge-${safeClientType(a.clientType)}">${esc(a.clientType.toUpperCase())}</span>
                     </div>
                     <p style="margin: 5px 0; font-size: 14px;">
-                        ${state.config.services.find(s => s.id === a.serviceId).name} | 
-                        <a href="https://wa.me/${a.clientPhone}" style="color: var(--primary); text-decoration: none;">${a.clientPhone}</a>
+                        ${esc((state.config.services.find(s => s.id === a.serviceId)||{}).name || "Serviço")} | 
+                        <a href="https://wa.me/${digitsOnly(a.clientPhone)}" style="color: var(--primary); text-decoration: none;">${esc(a.clientPhone)}</a>
                     </p>
-                    ${a.note ? `<p style="font-size: 12px; color: #aaa;">Obs: ${a.note}</p>` : ''}
+                    ${a.note ? `<p style="font-size: 12px; color: #aaa;">Obs: ${esc(a.note)}</p>` : ''}
                     <div class="grid-2" style="margin-top: 10px;">
-                        <select onchange="updateStatus(${a.id}, this.value)" style="margin:0; padding: 5px; height: 40px;">
+                        <select onchange="updateStatus(${Number(a.id)||0}, this.value)" style="margin:0; padding: 5px; height: 40px;">
                             <option value="pendente" ${a.status==='pendente'?'selected':''}>Pendente</option>
                             <option value="confirmado" ${a.status==='confirmado'?'selected':''}>Chegou</option>
                             <option value="finalizado" ${a.status==='finalizado'?'selected':''}>Finalizou</option>
                             <option value="faltou" ${a.status==='faltou'?'selected':''}>Faltou</option>
                         </select>
-                        <button class="btn-ghost" style="min-height: 40px;" onclick="cancelBookingAdmin(${a.id})">Bloquear</button>
+                        <button class="btn-ghost" style="min-height: 40px;" onclick="cancelBookingAdmin(${Number(a.id)||0})">Bloquear</button>
                     </div>
                 </div>
             `).join('');
@@ -706,15 +843,15 @@
         function loadConfigForm() {
             document.getElementById('cfg-address').value = state.config.address;
             document.getElementById('cfg-wa').value = state.config.whatsapp;
-            document.getElementById('cfg-pass').value = state.config.adminPass;
+            document.getElementById('cfg-pass').value = '';
             const plan=(state.config.plans||DEFAULT_CONFIG.plans)[0]; document.getElementById('cfg-plan-name').value=plan.name; document.getElementById('cfg-plan-description').value=plan.description; document.getElementById('cfg-plan-price').value=plan.price; document.getElementById('cfg-plan-cuts').value=plan.cutsPerMonth; document.getElementById('cfg-cancel-limit').value = state.config.cancelLimit;
             document.getElementById('cfg-waitlist').checked = state.config.waitlistEnabled;
         }
 
-        function saveConfig() {
-            state.config.address = document.getElementById('cfg-address').value;
-            state.config.whatsapp = document.getElementById('cfg-wa').value;
-            state.config.adminPass = document.getElementById('cfg-pass').value;
+        async function saveConfig() {
+            state.config.address = cleanText(document.getElementById('cfg-address').value,160);
+            state.config.whatsapp = digitsOnly(document.getElementById('cfg-wa').value).slice(0,13);
+            const newAdminPass=document.getElementById('cfg-pass').value; if(newAdminPass){try{await setAdminPassword(newAdminPass);}catch(e){return alert(e.message);}}
             state.config.plans=[{id:1,name:document.getElementById('cfg-plan-name').value,description:document.getElementById('cfg-plan-description').value,price:parseFloat(document.getElementById('cfg-plan-price').value)||0,cutsPerMonth:parseInt(document.getElementById('cfg-plan-cuts').value)||0,note:'Valor de referência a confirmar'}]; state.config.cancelLimit = parseInt(document.getElementById('cfg-cancel-limit').value);
             state.config.waitlistEnabled = document.getElementById('cfg-waitlist').checked;
             saveData();
@@ -726,13 +863,13 @@
             list.innerHTML = state.config.services.map(s => `
                 <div class="card">
                     <div style="display:flex; justify-content: space-between;">
-                        <strong>${s.name}</strong>
+                        <strong>${esc(s.name)}</strong>
                         <span>R$ ${s.price.toFixed(2)}</span>
                     </div>
-                    <p style="font-size: 12px; color: var(--text-dim);">${s.duration} min</p>
+                    <p style="font-size: 12px; color: var(--text-dim);">${Number(s.duration)||0} min</p>
                     <div class="grid-2" style="margin-top: 10px;">
-                        <button class="btn-ghost" style="min-height: 30px;" onclick="editService(${s.id})">Editar</button>
-                        <button class="btn-ghost" style="min-height: 30px;" onclick="deleteService(${s.id})">Excluir</button>
+                        <button class="btn-ghost" style="min-height: 30px;" onclick="editService(${Number(s.id)||0})">Editar</button>
+                        <button class="btn-ghost" style="min-height: 30px;" onclick="deleteService(${Number(s.id)||0})">Excluir</button>
                     </div>
                 </div>
             `).join('');
@@ -778,9 +915,7 @@
         }
 
         function submitWaitlist() {
-            const name = document.getElementById('wl-name').value;
-            const phone = document.getElementById('wl-phone').value;
-            if(!name || !phone) return alert("Preencha os dados");
+            const validClient=validateClient(document.getElementById('wl-name').value,document.getElementById('wl-phone').value); if(validClient.error) return alert(validClient.error); const name=validClient.name; const phone=validClient.phone;
             state.waitlist.push({ name, phone, date: state.currentBooking.date, barberId: state.currentBooking.barberId });
             saveData();
             closeModal('modal-waitlist');
@@ -788,13 +923,13 @@
         }
 
         function exportData() {
-            const data = JSON.stringify(state);
+            if(!confirm('Exportar contém dados pessoais dos agendamentos. Continuar?')) return; const safeExport={config:{...state.config},appointments:state.appointments,waitlist:state.waitlist}; delete safeExport.config.adminPass; const data = JSON.stringify(safeExport,null,2);
             const blob = new Blob([data], {type: 'application/json'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
             a.download = 'primeclub_backup.json';
-            a.click();
+            a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
         }
 
         function importData() {
@@ -803,10 +938,15 @@
             input.onchange = e => {
                 const file = e.target.files[0];
                 const reader = new FileReader();
-                reader.onload = event => {
+                reader.onload = async event => {
+                    if(file.size>1024*1024) return alert('Arquivo muito grande.');
                     const imported = JSON.parse(event.target.result);
-                    state = imported;
-                    saveData();
+                    if(!imported || typeof imported!=='object' || !imported.config || !Array.isArray(imported.appointments) || !Array.isArray(imported.waitlist)) return alert('Arquivo inválido.');
+                    delete imported.config.adminPass;
+                    state.config=Object.assign({},DEFAULT_CONFIG,imported.config);
+                    state.appointments=imported.appointments.slice(0,500).map(a=>({...a,id:Number(a.id)||Date.now(),clientName:cleanText(a.clientName,80),clientPhone:digitsOnly(a.clientPhone).slice(0,13),clientType:safeClientType(a.clientType),status:safeStatus(a.status),note:cleanText(a.note,240)}));
+                    state.waitlist=imported.waitlist.slice(0,500).map(w=>({...w,name:cleanText(w.name,80),phone:digitsOnly(w.phone).slice(0,13)}));
+                    await saveData();
                     location.reload();
                 };
                 reader.readAsText(file);
@@ -815,8 +955,12 @@
         }
 
         // INIT
+        delete state.config.adminPass;
+        localStorage.setItem('prime_config',JSON.stringify(state.config));
+        state.isAdmin=hasAdminSession();
         document.getElementById('admin-filter-date').value = new Date().toISOString().split('T')[0];
         renderHome();
+        loadPersonalData().then(()=>{renderHome(); if(document.getElementById('view-my-bookings').classList.contains('active')) renderMyBookings();});
     </script>
     <script>
     let deferredInstallPrompt=null;
@@ -824,7 +968,7 @@
     document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('install-app');if(b)b.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;b.style.display='none';});});
     window.addEventListener('appinstalled',()=>{const b=document.getElementById('install-app');if(b)b.style.display='none';});
     const _adminLogo=document.getElementById('primeclub-logo-admin'); if(_adminLogo) _adminLogo.src=document.getElementById('primeclub-logo').src;
-    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=3');}catch(e){console.warn('Service worker indisponível',e);}});}
+    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=4');}catch(e){console.warn('Service worker indisponível',e);}});}
     </script>
 </body>
-</html></html>
+</html>
