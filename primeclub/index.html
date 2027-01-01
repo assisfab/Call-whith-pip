@@ -156,8 +156,12 @@
         .contact-visual{display:grid;gap:14px}.contact-row{display:flex;gap:14px;align-items:flex-start}.contact-row .visual-badge{width:48px;height:48px;flex-basis:48px;border-radius:14px}.contact-row p{margin:0}
         .ticket{border:1px solid rgba(245,197,24,.65);border-radius:20px;background:radial-gradient(circle at 90% 8%,rgba(245,197,24,.15),transparent 32%),#151515}
         .admin-badge{border-radius:999px;padding:4px 9px;font-weight:800;letter-spacing:.04em}
+        /* V10 — brilho constante bem leve só nos sprites, sem piscar botões/texto */
+        .icon{animation:primeclub-sprite-glow 5.6s ease-in-out infinite alternate}
+        @keyframes primeclub-sprite-glow{from{opacity:.94;filter:drop-shadow(0 0 2px rgba(245,197,24,.14))}to{opacity:1;filter:drop-shadow(0 0 4px rgba(255,215,0,.28))}}
+        .btn-primary .icon,.nav-item.active .icon,button:disabled .icon,button[disabled] .icon{animation:none;filter:none;opacity:1}
         @media (max-width:380px){.visual-grid{grid-template-columns:1fr 1fr}.visual-tile{min-height:104px;padding:14px}.grid-2{gap:10px}h2{font-size:25px}}
-        @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+        @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.icon{animation:none!important;filter:none!important;opacity:1!important}}
     </style>
 </head>
 <body>
@@ -1493,7 +1497,7 @@ reschedule=function(id){const b=state.appointments.find(x=>x.id===id);const oldD
     document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('install-app');if(b)b.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;b.style.display='none';});});
     window.addEventListener('appinstalled',()=>{const b=document.getElementById('install-app');if(b)b.style.display='none';});
     const _adminLogo=document.getElementById('primeclub-logo-admin'); if(_adminLogo) _adminLogo.src=document.getElementById('primeclub-logo').src;
-    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=9');}catch(e){console.warn('Service worker indisponível',e);}});}
+    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=10');}catch(e){console.warn('Service worker indisponível',e);}});}
     </script>
 </body>
 </html>
