@@ -192,7 +192,15 @@
                     <label>Observação (Opcional)</label>
                     <textarea id="form-note" maxlength="240" rows="2" placeholder="Algum detalhe para o barbeiro?"></textarea>
 
-                    <p id="booking-rules" style="color:var(--text-dim);font-size:13px"></p><button class="btn-primary" onclick="confirmBooking()">FINALIZAR AGENDAMENTO</button>
+                    <div class="card" style="margin:16px 0;border-left-color:var(--primary)">
+<label style="display:flex;gap:10px;align-items:center;color:#fff"><input type="checkbox" id="recurrence-enabled" onchange="renderRecurrencePreview()" style="width:22px;margin:0"><strong>Repetir toda semana</strong></label>
+<p style="color:var(--text-dim);font-size:13px">Ex.: deixar marcado toda sexta. Escolha o dia e o mês, confira as datas e desmarque as que não quiser.</p>
+<div id="recurrence-controls" style="display:none">
+<div class="grid-2"><div><label>Dia da semana</label><select id="recurrence-weekday" onchange="renderRecurrencePreview()"><option value="0">Domingo</option><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="6">Sábado</option></select></div>
+<div><label>Mês</label><input type="month" id="recurrence-month" onchange="renderRecurrencePreview()"></div></div>
+<div id="recurrence-preview"></div><p id="recurrence-summary" style="font-size:14px"></p>
+</div></div>
+<p id="booking-rules" style="color:var(--text-dim);font-size:13px"></p><button class="btn-primary" onclick="confirmBooking()">FINALIZAR AGENDAMENTO</button>
                 </div>
             </div>
         </div>
@@ -1210,7 +1218,7 @@
         if(!hasAdminSession())return showView('admin-login');
         const barberId=parseInt(document.getElementById('admin-filter-barber').value)||0; const date=document.getElementById('admin-filter-date').value||new Date().toISOString().split('T')[0];
         const filtered=state.appointments.filter(a=>(!barberId||a.barberId===barberId)&&a.date===date).sort((a,b)=>a.time.localeCompare(b.time));
-        document.getElementById('admin-agenda-list').innerHTML=filtered.length?filtered.map(a=>{const barber=state.config.barbers.find(b=>b.id===a.barberId)||{name:'Barbeiro'};return '<div class="card"><div style="display:flex;justify-content:space-between"><strong>'+esc(a.time)+' - '+esc(a.clientName)+'</strong><span class="admin-badge badge-'+safeClientType(a.clientType)+'">'+esc(a.clientType.toUpperCase())+'</span></div><p style="margin:5px 0;font-size:14px">'+esc(barber.name)+' | '+esc((state.config.services.find(s=>s.id===a.serviceId)||{}).name||'Serviço')+' | <a href="https://wa.me/'+digitsOnly(a.clientPhone)+'" style="color:var(--primary)">'+esc(a.clientPhone)+'</a></p>'+(a.note?'<p style="font-size:12px;color:#aaa">Obs: '+esc(a.note)+'</p>':'')+'<select onchange="updateStatus('+Number(a.id)+',this.value)" style="margin:8px 0;padding:5px;height:44px">'+['pendente','confirmado','finalizado','faltou','cancelado'].map(st=>'<option value="'+st+'" '+(a.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select><div class="grid-2"><button class="btn-outline" style="min-height:40px" onclick="adminReschedule('+Number(a.id)+')">Reagendar</button><button class="btn-ghost" style="min-height:40px" onclick="cancelBookingAdmin('+Number(a.id)+')">Cancelar</button></div></div>';}).join(''):'<p style="text-align:center;padding:20px;color:var(--text-dim)">Nenhum agendamento para este dia.</p>';
+        document.getElementById('admin-agenda-list').innerHTML=filtered.length?filtered.map(a=>{const barber=state.config.barbers.find(b=>b.id===a.barberId)||{name:'Barbeiro'};return '<div class="card"><div style="display:flex;justify-content:space-between"><strong>'+esc(a.time)+' - '+esc(a.clientName)+'</strong><span class="admin-badge badge-'+safeClientType(a.clientType)+'">'+esc(a.clientType.toUpperCase())+'</span></div><p style="margin:5px 0;font-size:14px">'+esc(barber.name)+' | '+esc((state.config.services.find(s=>s.id===a.serviceId)||{}).name||'Serviço')+' | <a href="https://wa.me/'+digitsOnly(a.clientPhone)+'" style="color:var(--primary)">'+esc(a.clientPhone)+'</a></p>'+(a.seriesId?'<p style="font-size:12px;color:var(--primary)">🔁 Série recorrente • '+esc(DAY_NAMES[a.recurrenceWeekday]||'')+'</p>':'')+(a.note?'<p style="font-size:12px;color:#aaa">Obs: '+esc(a.note)+'</p>':'')+'<select onchange="updateStatus('+Number(a.id)+',this.value)" style="margin:8px 0;padding:5px;height:44px">'+['pendente','confirmado','finalizado','faltou','cancelado'].map(st=>'<option value="'+st+'" '+(a.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select><div class="grid-2"><button class="btn-outline" style="min-height:40px" onclick="adminReschedule('+Number(a.id)+')">Reagendar</button><button class="btn-ghost" style="min-height:40px" onclick="cancelBookingAdmin('+Number(a.id)+')">Cancelar esta</button>'+(a.seriesId?'<button class="btn-ghost" style="min-height:40px;grid-column:1/-1" onclick="cancelSeriesFuture('+Number(a.id)+',true)">Cancelar esta e futuras da série</button>':'')+'</div></div>';}).join(''):'<p style="text-align:center;padding:20px;color:var(--text-dim)">Nenhum agendamento para este dia.</p>';
     }
     function updateStatus(id,status){if(!hasAdminSession())return;const a=state.appointments.find(x=>x.id===id);if(a){a.status=safeStatus(status);saveData();renderAdminAgenda();}}
     function cancelBookingAdmin(id){if(!hasAdminSession())return;if(confirm('Cancelar este agendamento?')){const a=state.appointments.find(x=>x.id===id);if(a){a.status='cancelado';saveData();renderAdminAgenda();}}}
@@ -1306,7 +1314,7 @@ const _renderAccount52=renderAccount;
 renderAccount=function(){_renderAccount52();const client=currentClient();if(!client)return;const {plan,start,end}=planCycle();const used=state.appointments.filter(a=>a.ownerClientId===client.id&&a.status==='finalizado'&&new Date(a.date+'T'+a.time)>=start&&new Date(a.date+'T'+a.time)<end).length;const el=document.getElementById('account-phone-display');if(el)el.innerHTML=esc(client.phone)+'<br><strong style="color:var(--primary)">'+esc(plan.name)+': '+used+'/'+plan.cutsPerMonth+' cortes concluídos • restam '+Math.max(0,plan.cutsPerMonth-used)+'</strong><br><span style="color:var(--text-dim)">Renova/vence em '+end.toLocaleDateString('pt-BR')+(used>=plan.cutsPerMonth?' • créditos acabaram neste ciclo':'')+'</span>';};
 scheduleNotifications=function(b){if(!('Notification' in window))return;Notification.requestPermission();const barber=state.config.barbers.find(x=>x.id===b.barberId)||{name:'barbeiro'};const bTime=new Date(b.date+'T'+b.time);const cfg=state.config.notifications;[cfg.first,cfg.second].filter((v,i,a)=>v>0&&a.indexOf(v)===i).forEach(m=>{let notify=new Date(bTime.getTime()-m*60000);const [h,mm]=cfg.notBefore.split(':').map(Number);const floor=new Date(notify);floor.setHours(h,mm,0,0);if(notify<floor)notify=floor;if(notify>=bTime)return;const delay=notify-new Date();if(delay>0&&delay<2147483647)setTimeout(()=>new Notification('Barbearia Prime Club',{body:'Horário '+b.time+' com '+barber.name+' • '+state.config.address+' • Para cancelar/remarcar, abra Meus Horários ou chame no WhatsApp.',icon:'assets/icon-192.png'}),delay);});};
 const _renderAdminAgenda52=renderAdminAgenda;
-renderAdminAgenda=function(){_renderAdminAgenda52();if(agendaMode!=='week')return;const base=document.getElementById('admin-filter-date').value||new Date().toISOString().split('T')[0];const start=new Date(base+'T12:00:00');const days=[...Array(7)].map((_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);return d.toISOString().split('T')[0];});const barberId=parseInt(document.getElementById('admin-filter-barber').value)||0;const items=state.appointments.filter(a=>days.includes(a.date)&&(!barberId||a.barberId===barberId)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));document.getElementById('admin-agenda-list').innerHTML='<h3 style="margin-bottom:12px">Semana a partir de '+new Date(base+'T00:00').toLocaleDateString('pt-BR')+'</h3>'+(items.length?items.map(a=>{const barber=state.config.barbers.find(b=>b.id===a.barberId)||{name:'Barbeiro'};return '<div class="card"><strong>'+new Date(a.date+'T00:00').toLocaleDateString('pt-BR')+' '+esc(a.time)+' - '+esc(a.clientName)+'</strong><br><span style="color:var(--text-dim)">'+esc(barber.name)+' • '+esc(a.status)+'</span><div class="grid-2" style="margin-top:10px"><button class="btn-outline" style="min-height:40px" onclick="adminReschedule('+Number(a.id)+')">Reagendar</button><button class="btn-ghost" style="min-height:40px" onclick="cancelBookingAdmin('+Number(a.id)+')">Cancelar</button></div></div>';}).join(''):'<p style="color:var(--text-dim)">Nenhum agendamento nesta semana.</p>');};
+renderAdminAgenda=function(){_renderAdminAgenda52();if(agendaMode!=='week')return;const base=document.getElementById('admin-filter-date').value||new Date().toISOString().split('T')[0];const start=new Date(base+'T12:00:00');const days=[...Array(7)].map((_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);return d.toISOString().split('T')[0];});const barberId=parseInt(document.getElementById('admin-filter-barber').value)||0;const items=state.appointments.filter(a=>days.includes(a.date)&&(!barberId||a.barberId===barberId)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));document.getElementById('admin-agenda-list').innerHTML='<h3 style="margin-bottom:12px">Semana a partir de '+new Date(base+'T00:00').toLocaleDateString('pt-BR')+'</h3>'+(items.length?items.map(a=>{const barber=state.config.barbers.find(b=>b.id===a.barberId)||{name:'Barbeiro'};return '<div class="card"><strong>'+new Date(a.date+'T00:00').toLocaleDateString('pt-BR')+' '+esc(a.time)+' - '+esc(a.clientName)+'</strong><br><span style="color:var(--text-dim)">'+esc(barber.name)+' • '+esc(a.status)+'</span><div class="grid-2" style="margin-top:10px"><button class="btn-outline" style="min-height:40px" onclick="adminReschedule('+Number(a.id)+')">Reagendar</button><button class="btn-ghost" style="min-height:40px" onclick="cancelBookingAdmin('+Number(a.id)+')">Cancelar esta</button>'+(a.seriesId?'<button class="btn-ghost" style="min-height:40px;grid-column:1/-1" onclick="cancelSeriesFuture('+Number(a.id)+',true)">Cancelar esta e futuras da série</button>':'')+'</div></div>';}).join(''):'<p style="color:var(--text-dim)">Nenhum agendamento nesta semana.</p>');};
 const _renderAdminAgendaDash=renderAdminAgenda;
 renderAdminAgenda=function(){_renderAdminAgendaDash();const el=document.getElementById('admin-dashboard');if(!el)return;const now=new Date();const next=state.appointments.filter(a=>a.status!=='cancelado'&&new Date(a.date+'T'+a.time)>=now).sort((a,b)=>new Date(a.date+'T'+a.time)-new Date(b.date+'T'+b.time))[0];const faltas=state.appointments.filter(a=>a.status==='faltou').length;const cancels=state.appointments.filter(a=>a.status==='cancelado').length;el.insertAdjacentHTML('beforeend','<div class="card"><strong>Próximo:</strong> '+(next?esc(next.clientName)+' • '+new Date(next.date+'T00:00').toLocaleDateString('pt-BR')+' '+esc(next.time):'nenhum')+'<br><span style="color:var(--text-dim)">Plano '+esc(state.config.plans[0].name)+' R$ '+Number(state.config.plans[0].price).toFixed(2).replace('.',',')+' • faltas '+faltas+' • cancelamentos '+cancels+'</span></div>');};
 const _loadConfig52=loadConfigForm;
@@ -1315,13 +1323,103 @@ const _saveConfig52=saveConfig;
 saveConfig=async function(){await _saveConfig52();state.config.plans[0].renewalDay=Math.min(31,Math.max(1,Number(document.getElementById('cfg-plan-renewal-day').value)||1));state.config=normalizeConfig(state.config);await saveData();renderAccount();};
 renderHome();renderAccount();
 </script>
+
+<script>
+// V8 — agendamento recorrente semanal no mês (pedido de cliente: toda sexta)
+function localIsoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function recurrenceDates(weekday,monthValue){
+  const [y,m]=String(monthValue||'').split('-').map(Number); if(!y||!m)return[];
+  const out=[]; const d=new Date(y,m-1,1,12);
+  while(d.getMonth()===m-1){if(d.getDay()===Number(weekday))out.push(localIsoDate(d)); d.setDate(d.getDate()+1);}
+  return out;
+}
+function recurrenceBarberForDate(date){
+  const service=state.config.services.find(x=>x.id===state.currentBooking.serviceId)||{duration:30};
+  const time=state.currentBooking.time; if(!time)return null;
+  if(new Date(date+'T'+time)<new Date())return null;
+  if(state.currentBooking.barberId)return slotAvailable(date,time,state.currentBooking.barberId,service.duration,null)?state.currentBooking.barberId:null;
+  const b=state.config.barbers.filter(x=>x.active!==false).find(x=>slotAvailable(date,time,x.id,service.duration,null));
+  return b?b.id:null;
+}
+function recurrencePlanInfo(selectedCount){
+  const plan=state.config.plans[0]; const type=document.getElementById('form-type')?.value;
+  if(type!=='assinante')return {plan,warning:''};
+  const month=document.getElementById('recurrence-month')?.value||'';
+  const client=currentClient(); const phone=digitsOnly(document.getElementById('form-phone')?.value||'');
+  const existing=state.appointments.filter(a=>a.status!=='cancelado'&&a.clientType==='assinante'&&a.date.startsWith(month)&&((client&&a.ownerClientId===client.id)||digitsOnly(a.clientPhone).endsWith(phone.slice(-11)))).length;
+  const total=existing+selectedCount; const limit=Number(plan.cutsPerMonth)||4;
+  return {plan,existing,total,limit,warning:total>limit?('Aviso do plano: '+total+' cortes neste mês passam dos '+limit+' do '+plan.name+'. O excedente pode ser cobrado avulso, a confirmar.') : ('Plano '+plan.name+': '+total+'/'+limit+' cortes neste mês.')};
+}
+function renderRecurrencePreview(){
+  const enabled=document.getElementById('recurrence-enabled')?.checked;
+  const controls=document.getElementById('recurrence-controls'); if(!controls)return;
+  controls.style.display=enabled?'block':'none'; if(!enabled)return;
+  const weekdayEl=document.getElementById('recurrence-weekday'); const monthEl=document.getElementById('recurrence-month');
+  if(!monthEl.value&&state.currentBooking.date)monthEl.value=state.currentBooking.date.slice(0,7);
+  const dates=recurrenceDates(weekdayEl.value,monthEl.value);
+  const preview=document.getElementById('recurrence-preview');
+  preview.innerHTML=dates.map(date=>{
+    const barberId=recurrenceBarberForDate(date); const barber=state.config.barbers.find(b=>b.id===barberId);
+    const label=new Date(date+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+    return '<label style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #333;color:'+(barberId?'#fff':'var(--text-dim)')+'"><input type="checkbox" class="recurrence-date" value="'+date+'" '+(barberId?'checked':'disabled')+' onchange="updateRecurrenceSummary()" style="width:22px;margin:0"><span>'+label+' às '+esc(state.currentBooking.time||'')+(barberId?' com '+esc(barber.name):' — conflito/indisponível')+'</span></label>';
+  }).join('')||'<p style="color:var(--text-dim)">Nenhuma data neste mês.</p>';
+  updateRecurrenceSummary();
+}
+function selectedRecurrenceDates(){return [...document.querySelectorAll('.recurrence-date:checked')].map(x=>x.value);}
+function updateRecurrenceSummary(){
+  const dates=selectedRecurrenceDates(); const info=recurrencePlanInfo(dates.length);
+  const el=document.getElementById('recurrence-summary'); if(el)el.innerHTML='<strong>'+dates.length+' data(s) selecionada(s).</strong>'+(info.warning?'<br><span style="color:'+(info.total>info.limit?'#ffb020':'var(--text-dim)')+'">'+esc(info.warning)+'</span>':'');
+}
+const _selectTimeV8=selectTime;
+selectTime=function(time,el){_selectTimeV8(time,el);const d=state.currentBooking.date?new Date(state.currentBooking.date+'T12:00:00'):new Date();const w=document.getElementById('recurrence-weekday');const m=document.getElementById('recurrence-month');if(w)w.value=String(d.getDay());if(m)m.value=localIsoDate(d).slice(0,7);renderRecurrencePreview();};
+document.getElementById('form-type')?.addEventListener('change',updateRecurrenceSummary);
+const _confirmBookingV8=confirmBooking;
+confirmBooking=function(){
+  if(!document.getElementById('recurrence-enabled')?.checked)return _confirmBookingV8();
+  const valid=validateClient(document.getElementById('form-name').value,document.getElementById('form-phone').value); if(valid.error)return alert(valid.error);
+  const service=state.config.services.find(s=>s.id===state.currentBooking.serviceId); if(!service)return alert('Escolha o serviço.');
+  const dates=selectedRecurrenceDates(); if(!dates.length)return alert('Selecione pelo menos 1 data da série.');
+  const assignments=dates.map(date=>({date,barberId:recurrenceBarberForDate(date)}));
+  if(assignments.some(x=>!x.barberId)){renderRecurrencePreview();return alert('Alguma data ficou indisponível. Confira a prévia e desmarque o conflito.');}
+  const info=recurrencePlanInfo(dates.length);
+  if(info.total>info.limit&&!confirm(info.warning+' Confirmar mesmo assim?'))return;
+  const client=currentClient(); const seriesId='serie-'+Date.now(); const weekday=Number(document.getElementById('recurrence-weekday').value);
+  const bookings=assignments.map((x,i)=>({id:Date.now()+i,barberId:x.barberId,serviceId:service.id,date:x.date,time:state.currentBooking.time,seriesId,recurrenceWeekday:weekday,recurrenceMonth:document.getElementById('recurrence-month').value,ownerClientId:client?client.id:null,guest:!client,clientName:valid.name,clientPhone:valid.phone,clientType:safeClientType(document.getElementById('form-type').value),note:cleanText(document.getElementById('form-note').value,240),duration:service.duration,price:service.price,status:'pendente',createdAt:new Date().toISOString()}));
+  state.appointments.push(...bookings); saveData(); renderTicket(bookings[0]);
+  const ticket=document.getElementById('ticket-content');
+  if(ticket)ticket.insertAdjacentHTML('beforeend','<div class="card"><strong>🔁 Série recorrente confirmada: '+bookings.length+' datas</strong><br>'+bookings.map(b=>new Date(b.date+'T12:00:00').toLocaleDateString('pt-BR')+' às '+esc(b.time)).join('<br>')+(info.warning?'<br><span style="color:var(--text-dim)">'+esc(info.warning)+'</span>':'')+'</div>');
+  bookings.forEach(scheduleNotifications); showView('ticket');
+};
+renderMyBookings=function(){
+  const list=document.getElementById('my-bookings-list'); const client=currentClient();
+  const my=state.appointments.filter(a=>ownsBooking(a)&&a.status!=='cancelado').sort((a,b)=>new Date(a.date+'T'+a.time)-new Date(b.date+'T'+b.time));
+  const intro=client?'<p style="color:var(--text-dim)">Conta de '+esc(client.name)+': só seus agendamentos aparecem aqui.</p>':'<p style="color:var(--text-dim)">Visitante neste aparelho. Crie uma conta opcional para separar seus horários.</p>';
+  if(!my.length){list.innerHTML=intro+'<p style="text-align:center;color:var(--text-dim)">Você não tem agendamentos ativos.</p>';return;}
+  list.innerHTML=intro+my.map(a=>{const barber=state.config.barbers.find(x=>x.id===a.barberId)||{name:'Barbeiro'};const service=state.config.services.find(x=>x.id===a.serviceId)||{name:'Serviço'};const dateFmt=new Date(a.date+'T00:00').toLocaleDateString('pt-BR');
+    return '<div class="card"><div style="display:flex;justify-content:space-between"><strong>'+esc(service.name)+'</strong><span class="status-dot status-'+safeStatus(a.status)+'"></span></div><p style="margin:5px 0;font-size:14px">'+dateFmt+' às '+esc(a.time)+' com '+esc(barber.name)+'</p>'+(a.seriesId?'<p style="color:var(--primary);font-size:13px">🔁 Série recorrente • '+esc(DAY_NAMES[a.recurrenceWeekday]||'')+'</p>':'')+'<div class="grid-2" style="margin-top:10px"><button class="btn-ghost" style="min-height:40px" onclick="cancelBooking('+Number(a.id)+')">Cancelar esta</button><button class="btn-outline" style="min-height:40px" onclick="reschedule('+Number(a.id)+')">Remarcar esta</button>'+(a.seriesId?'<button class="btn-ghost" style="min-height:40px;grid-column:1/-1" onclick="cancelSeriesFuture('+Number(a.id)+',false)">Cancelar esta e futuras da série</button>':'')+'</div></div>';}).join('');
+};
+function cancelSeriesFuture(id,isAdmin){
+  if(isAdmin&&!hasAdminSession())return;
+  const first=state.appointments.find(x=>x.id===id); if(!first||!first.seriesId)return;
+  if(!isAdmin&&!ownsBooking(first))return alert('Agendamento não encontrado na sua conta.');
+  const diff=(new Date(first.date+'T'+first.time)-new Date())/3600000;
+  if(!isAdmin&&diff<state.config.cancelLimit)return alert('Cancelamento permitido apenas com '+state.config.cancelLimit+'h de antecedência.');
+  const targets=state.appointments.filter(a=>a.seriesId===first.seriesId&&a.status!=='cancelado'&&new Date(a.date+'T'+a.time)>=new Date(first.date+'T'+first.time)&&new Date(a.date+'T'+a.time)>=new Date());
+  if(!targets.length)return alert('Nenhuma ocorrência futura ativa nesta série.');
+  if(!confirm('Cancelar '+targets.length+' ocorrência(s), esta e as futuras da série?'))return;
+  targets.forEach(a=>a.status='cancelado'); saveData();
+  if(isAdmin)renderAdminAgenda(); else renderMyBookings();
+}
+const _rescheduleV8=reschedule;
+reschedule=function(id){const b=state.appointments.find(x=>x.id===id);const oldDate=b?.date;_rescheduleV8(id);if(b&&b.date!==oldDate){b.recurrenceException=true;saveData();renderMyBookings();}};
+</script>
     <script>
     let deferredInstallPrompt=null;
     window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;const b=document.getElementById('install-app');if(b)b.style.display='flex';});
     document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('install-app');if(b)b.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;b.style.display='none';});});
     window.addEventListener('appinstalled',()=>{const b=document.getElementById('install-app');if(b)b.style.display='none';});
     const _adminLogo=document.getElementById('primeclub-logo-admin'); if(_adminLogo) _adminLogo.src=document.getElementById('primeclub-logo').src;
-    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=7');}catch(e){console.warn('Service worker indisponível',e);}});}
+    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=8');}catch(e){console.warn('Service worker indisponível',e);}});}
     </script>
 </body>
 </html>
