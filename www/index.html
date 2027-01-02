@@ -2154,7 +2154,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
       (function () {
         'use strict';
 
-        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.32';
+        var PREFIX = 'my-mb-call-sala-'; var MB_VERSION = '9.33';
         var STORAGE_KEY = 'my-mb-call-sala-fixa-v1';
         // A mesma chamada rodando como página principal do navegador,
         // fora da prévia do Muse: é pra lá que o botão de escape leva
@@ -2502,15 +2502,21 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             // v9.28: stream refeito com a chamada aberta (reativar
             // camera/mic) tem que trocar as faixas no envio, senao o
             // outro lado fica ouvindo a faixa morta antiga.
+            var at = stream.getAudioTracks()[0], vt2 = stream.getVideoTracks()[0];
+            /* v9.33: pipeline ativo e dono da camera — a faixa nova
+               entra nele, nunca direto no sender/previa (fundo cru). */
+            var viaPipeline = !!(vt2 && window.__mbPipeline && window.__mbPipeline.ativo() &&
+              window.__mbPipeline.trocarCamera(vt2, stream.getAudioTracks()));
             if (state.camCall) {
-              var at = stream.getAudioTracks()[0], vt2 = stream.getVideoTracks()[0];
               if (at) replaceSenderTrack('audio', at);
-              if (vt2) replaceSenderTrack('video', vt2);
+              if (vt2 && !viaPipeline) replaceSenderTrack('video', vt2);
             }
           }
           if (stream) {
-            setVideoStream(els.previewVideo, stream);
-            setVideoStream(els.localVideo, stream);
+            if (!viaPipeline) {
+              setVideoStream(els.previewVideo, stream);
+              setVideoStream(els.localVideo, stream);
+            }
             els.permError.hidden = true;
             refreshDeviceLists();
             // Só esconde o aviso da prévia quando o vídeo realmente
@@ -2588,7 +2594,21 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           }).catch(function () {});
         }
 
+        function streamParaLigacao() {
+          if (window.__mbPipeline && window.__mbPipeline.ativo && window.__mbPipeline.ativo() &&
+              window.__mbPipeline.streamParaEnviar) {
+            var saida = window.__mbPipeline.streamParaEnviar(state.localStream);
+            if (saida) return saida;
+          }
+          return state.localStream || undefined;
+        }
         function replaceSenderTrack(kind, track) {
+          /* v9.33: video da camera com pipeline ativo NUNCA vai direto
+             ao sender; quem troca e o pipeline (tela nao passa aqui). */
+          if (kind === 'video' && track && window.__mbPipeline && window.__mbPipeline.ativo()) {
+            window.__mbPipeline.trocarCamera(track);
+            return;
+          }
           if (!state.camCall || !state.camCall.peerConnection) return;
           var pc = state.camCall.peerConnection;
           // v9.28: sender.track vira null quando a faixa antiga morre;
@@ -2649,13 +2669,16 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           gum({ video: camConstraints() }).then(function (s) {
             var t = s.getVideoTracks()[0];
             if (!t) { toast('Não achei essa câmera.'); return; }
-            var old = state.localStream.getVideoTracks()[0];
-            if (old) { state.localStream.removeTrack(old); old.stop(); }
-            state.localStream.addTrack(t);
             t.enabled = state.camOn;
-            setVideoStream(els.localVideo, state.localStream);
-            setVideoStream(els.previewVideo, state.localStream);
-            replaceSenderTrack('video', t);
+            var viaPipeline = !!(window.__mbPipeline && window.__mbPipeline.ativo() && window.__mbPipeline.trocarCamera(t));
+            var old = state.localStream.getVideoTracks()[0];
+            if (old) { state.localStream.removeTrack(old); if (!viaPipeline) old.stop(); }
+            state.localStream.addTrack(t);
+            if (!viaPipeline) {
+              setVideoStream(els.localVideo, state.localStream);
+              setVideoStream(els.previewVideo, state.localStream);
+              replaceSenderTrack('video', t);
+            }
             els.localAvatar.style.display = state.camOn ? 'none' : 'flex';
             syncControlStates();
             toast('Câmera trocada.');
@@ -3028,7 +3051,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           els.remoteAvatar.textContent = state.otherName.charAt(0);
           els.stageAvatar.textContent = 'MB';
           els.localAvatar.textContent = state.myName.charAt(0);
-          if (state.localStream) setVideoStream(els.localVideo, state.localStream);
+          if (state.localStream && !(window.__mbPipeline && window.__mbPipeline.ativo && window.__mbPipeline.ativo()))
+            setVideoStream(els.localVideo, state.localStream);
           if (state.sharing && state.screenStream) setVideoStream(els.stageSelfScreen, state.screenStream);
           syncControlStates();
           syncShareUI();
@@ -3158,7 +3182,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
                 return;
               }
               preferH264(call.peerConnection);
-              call.answer(state.localStream || undefined);
+              call.answer(streamParaLigacao());
               wireCamCall(call);
               // v9.19: tela NUNCA vai antes da camera conectar. Enviar
               // a segunda ligacao (tela) durante a negociacao da camera
@@ -3238,7 +3262,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           }
           var call = null;
           try {
-            call = state.peer.call(PREFIX + state.roomHash + '-a', state.localStream || undefined, {
+            call = state.peer.call(PREFIX + state.roomHash + '-a', streamParaLigacao(), {
               metadata: { kind: 'cam', name: state.myName, deviceId: state.deviceId, enteredAt: state.enteredAt }
             });
           } catch (e) { call = null; }
@@ -4695,6 +4719,22 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         els.stageCam.addEventListener('loadedmetadata', fitStageCam);
         els.stageCam.addEventListener('resize', fitStageCam);
         window.addEventListener('resize', fitStageCam);
+        var mbWasScreenMode = false;
+        function restaurarPosPips() {
+          ['circleLocal', 'circleRemote'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el || el.ownerDocument !== document) return;
+            var pos = null;
+            try { pos = JSON.parse(localStorage.getItem('mb-pip-' + id) || 'null'); } catch (e) {}
+            if (!pos || !isFinite(pos.x) || !isFinite(pos.y)) return;
+            var dock = els.call.classList.contains('mb-fill') ? 8 : 118;
+            var w = el.offsetWidth || 120, h = el.offsetHeight || 120;
+            var x = Math.max(6, Math.min(pos.x, window.innerWidth - w - 6));
+            var y = Math.max(6, Math.min(pos.y, window.innerHeight - h - dock));
+            el.style.left = x + 'px'; el.style.top = y + 'px';
+            el.style.right = 'auto'; el.style.bottom = 'auto';
+          });
+        }
         function updateStage() {
           fitStageCam();
           var screenMode = !!(state.receivingScreen || (state.sharing && state.connected));
@@ -4709,6 +4749,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           // Era ele que mantinha o círculo da Bia visível junto da
           // câmera grande ao encerrar a transmissão de tela.
           els.call.classList.toggle('mb-sharing', screenMode);
+          if (screenMode && !mbWasScreenMode) restaurarPosPips();
+          mbWasScreenMode = screenMode;
           if (!screenMode) {
             els.call.classList.remove('mb-fill');
             // v9.17: nenhum estilo inline pode segurar o círculo
@@ -4992,8 +5034,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
            Funciona igual dentro da aba e dentro da janelinha
            flutuante: as medidas são sempre as da janela onde o
            círculo está no momento (ownerDocument), não as da aba. */
-        var circleZ = 10;
+        var circleZ = 20;
         function makeDraggable(el) {
+          /* v9.33: dono UNICO do arrasto, em modo tela e fora dele.
+             Antes havia um segundo handler (modo tela) escrevendo
+             left/top/zIndex=20 no mesmo cartao, brigando com este.
+             Margens em modo tela iguais as do clampPips (6 / dock). */
           var startX, startY, origLeft, origTop, dragging = false;
           el.addEventListener('pointerdown', function (e) {
             if (e.target && e.target.closest && e.target.closest('.resize-handle')) return;
@@ -5006,20 +5052,39 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             startX = e.clientX; startY = e.clientY;
             origLeft = rect.left; origTop = rect.top;
             dragging = true;
+            (window.__mbArrastandoIds = window.__mbArrastandoIds || {})[el.id] = true;
             try { el.setPointerCapture(e.pointerId); } catch (err) {}
             e.preventDefault();
           });
           el.addEventListener('pointermove', function (e) {
             if (!dragging) return;
             var view = el.ownerDocument.defaultView;
+            var callEl = document.getElementById('call');
+            var emTela = !!(callEl && el.ownerDocument === document &&
+              callEl.classList.contains('mb-screen-mode'));
+            var margemX = emTela ? 6 : 4;
+            var margemBaixo = emTela ? (callEl.classList.contains('mb-fill') ? 8 : 118) : 16;
             var left = origLeft + (e.clientX - startX);
             var top = origTop + (e.clientY - startY);
-            left = Math.max(4, Math.min(left, view.innerWidth - el.offsetWidth - 4));
-            top = Math.max(4, Math.min(top, view.innerHeight - el.offsetHeight - 16));
+            left = Math.max(margemX, Math.min(left, view.innerWidth - el.offsetWidth - margemX));
+            top = Math.max(emTela ? 6 : 4, Math.min(top, view.innerHeight - el.offsetHeight - margemBaixo));
             el.style.left = left + 'px';
             el.style.top = top + 'px';
           });
-          function end() { dragging = false; }
+          function end() {
+            if (!dragging) return;
+            dragging = false;
+            if (window.__mbArrastandoIds) window.__mbArrastandoIds[el.id] = false;
+            var callEl = document.getElementById('call');
+            if (callEl && el.ownerDocument === document &&
+                callEl.classList.contains('mb-screen-mode')) {
+              try {
+                localStorage.setItem('mb-pip-' + el.id, JSON.stringify({
+                  x: parseInt(el.style.left), y: parseInt(el.style.top)
+                }));
+              } catch (e) {}
+            }
+          }
           el.addEventListener('pointerup', end);
           el.addEventListener('pointercancel', end);
         }
@@ -5061,6 +5126,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
           handle.addEventListener('pointerup', end);
           handle.addEventListener('pointercancel', end);
         }
+        window.__mb933Teste = {
+          forcarTela: function (on) {
+            state.receivingScreen = !!on; state.connected = true; updateStage();
+          }
+        };
         makeDraggable(els.circleLocal);
         makeDraggable(els.circleRemote);
         makeResizable(els.circleLocal);
@@ -5705,26 +5775,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
   document.addEventListener('webkitfullscreenchange',function(){
     if(!document.webkitFullscreenElement && call.classList.contains('mb-fill')) setFill(false);
   });
-  ['circleLocal','circleRemote'].forEach(function(id){
-    var el=$(id); if(!el) return;
-    var drag=null;
-    el.addEventListener('pointerdown',function(e){
-      if(!call.classList.contains('mb-screen-mode')) return;
-      var r=el.getBoundingClientRect();
-      drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
-      el.style.left=r.left+'px';el.style.top=r.top+'px';el.style.right='auto';el.style.bottom='auto';
-      el.style.zIndex=20; el.setPointerCapture(e.pointerId); e.preventDefault();
-    });
-    el.addEventListener('pointermove',function(e){
-      if(!drag) return;
-      var x=Math.max(4,Math.min(e.clientX-drag.dx,innerWidth-el.offsetWidth-4));
-      var y=Math.max(4,Math.min(e.clientY-drag.dy,innerHeight-el.offsetHeight-4));
-      el.style.left=x+'px';el.style.top=y+'px';
-    });
-    function end(){ if(!drag) return; drag=null;
-      try{localStorage.setItem('mb-pip-'+id,JSON.stringify({x:parseInt(el.style.left),y:parseInt(el.style.top)}));}catch(e){} }
-    el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
-  });
+  /* v9.33: arrasto em modo tela removido daqui — makeDraggable e o
+     dono unico (este handler brigava por left/top/zIndex=20). */
   window.__mbScreenMode={toggleFill:toggleFill};
   window.__mbArt = {
     status: function () {
@@ -5774,6 +5826,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
       // o círculo remoto visível ao lado da câmera grande.
       ['circleLocal','circleRemote'].forEach(function(id){
         var el=document.getElementById(id); if(!el) return;
+        /* v9.33: PiP/arrasto tem geometria legitima, nao limpar. */
+        if(el.ownerDocument!==document) return;
+        if(window.__mbArrastandoIds&&window.__mbArrastandoIds[id]) return;
         ['left','top','right','bottom','width','height','zIndex','opacity','visibility','display']
           .forEach(function(k){ el.style[k]=''; });
       });
@@ -5782,6 +5837,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
     var dock=call.classList.contains('mb-fill')?8:118;
     ['circleLocal','circleRemote'].forEach(function(id){
       var el=document.getElementById(id); if(!el) return;
+      /* v9.33: nao reescrever left/top durante o arrasto (cartao
+         pulava: clamp margem 118 contra 4px do arrasto). */
+      if(el.ownerDocument!==document) return;
+      if(window.__mbArrastandoIds&&window.__mbArrastandoIds[id]) return;
       el.style.display=''; /* v9.17: visibilidade é do CSS do modo tela, sem inline */
       if(!el.style.left||!el.style.top) return;
       var x=parseFloat(el.style.left), y=parseFloat(el.style.top);
@@ -6307,7 +6366,7 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
 
 </script>
 <script>
-/* My MB Call 9.32 — pipeline único dono da câmera (plano do Claude).
+/* My MB Call 9.33 — pipeline único dono da câmera (plano do Claude).
    Estágios: desfoque -> cor -> acessórios. 1 faixa de saída, único
    replaceTrack no sender da câmera (tela nunca é filtrada).
    Vigia anti-congelamento, degradação automática, modo seguro. */
@@ -6374,7 +6433,7 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
     function aviso(msg) { var a = document.getElementById('mbFiltroAviso'); if (a) a.textContent = msg || ''; }
     function diag(extra) {
       try {
-        console.info('[mb-fx 9.32]', JSON.stringify(Object.assign({
+        console.info('[mb-fx 9.33]', JSON.stringify(Object.assign({
           estado: estado, facial: facial, cor: cor, intensidade: intensidade, desfoque: blurOn,
           degradacao: degradacao, saida: canvas.width + 'x' + canvas.height,
           fps: Math.round(quadrosJanela.length / 3), mesh: meshEstado, seg: segEstado,
@@ -6411,15 +6470,19 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
 
     /* ---------- WebGL cor (iPhone ignora ctx.filter) ---------- */
     var glCanvas = document.createElement('canvas');
-    var gl = null, glProg = null, glTex = null, glModo = null, glInt = null, glOk = false, gpuRenderer = null;
+    var gl = null, glProg = null, glTex = null, glModo = null, glInt = null, glOk = false, gpuRenderer = null, glLoseExt = null;
     glCanvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); glOk = false; diag({ evento: 'webgl-perdido' }); });
-    glCanvas.addEventListener('webglcontextrestored', function () { gl = null; iniciarGL(); diag({ evento: 'webgl-restaurado' }); });
+    glCanvas.addEventListener('webglcontextrestored', function () { glProg = null; glTex = null; glOk = false; iniciarGL(); diag({ evento: 'webgl-restaurado' }); });
     function iniciarGL() {
       if (glOk) return true;
+      /* v9.33: contexto perdido nao recria programa; espera o
+         webglcontextrestored (aplicarCor cai p/ pixels ate la). */
+      if (gl && gl.isContextLost && gl.isContextLost()) return false;
       try {
         gl = glCanvas.getContext('webgl', { preserveDrawingBuffer: true }) ||
              glCanvas.getContext('experimental-webgl', { preserveDrawingBuffer: true });
         if (!gl) return false;
+        try { glLoseExt = gl.getExtension('WEBGL_lose_context'); } catch (e) {}
         try {
           var ext = gl.getExtension('WEBGL_debug_renderer_info');
           gpuRenderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
@@ -6517,8 +6580,8 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
     /* ---------- UI ---------- */
     var estilo = document.createElement('style');
     estilo.textContent =
-      '#mbFiltros932{margin-top:14px;text-align:left}' +
-      '#mbFiltros932 h4{margin:12px 0 8px;font-size:.92rem;color:#F5B942}' +
+      '#mbFiltros933{margin-top:14px;text-align:left}' +
+      '#mbFiltros933 h4{margin:12px 0 8px;font-size:.92rem;color:#F5B942}' +
       '.mb-filtro-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}' +
       '.mb-filtro-btn{min-height:58px;border-radius:14px;border:1.5px solid rgba(245,185,66,.45);background:rgba(255,243,223,.07);color:#FFF3DF;font:700 .8rem/1.15 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:6px 4px}' +
       '.mb-filtro-btn:disabled{opacity:.45;cursor:wait}' +
@@ -6533,15 +6596,15 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
     function algoLigado() { return facial !== 'nenhum' || cor !== 'nenhuma' || blurOn; }
     function montarUI() {
       var painel = document.getElementById('mbFxPanel');
-      if (!painel || document.getElementById('mbFiltros932')) return !!painel;
-      var caixa = document.createElement('div'); caixa.id = 'mbFiltros932';
+      if (!painel || document.getElementById('mbFiltros933')) return !!painel;
+      var caixa = document.createElement('div'); caixa.id = 'mbFiltros933';
       var sem = document.createElement('button');
       sem.type = 'button'; sem.id = 'mbSemFiltro'; sem.textContent = '🚫 Sem filtro (desliga tudo)';
       sem.hidden = true;
       sem.addEventListener('click', semFiltro);
       caixa.appendChild(sem);
       var blurBtn = document.createElement('button');
-      blurBtn.type = 'button'; blurBtn.id = 'mbDesfoque932'; blurBtn.className = 'mb-filtro-btn';
+      blurBtn.type = 'button'; blurBtn.id = 'mbDesfoque933'; blurBtn.className = 'mb-filtro-btn';
       blurBtn.style.width = '100%'; blurBtn.style.marginTop = '8px';
       blurBtn.innerHTML = '<span>🌫️ Desfoque de fundo</span>';
       blurBtn.addEventListener('click', function () { setBlur(!blurOn); });
@@ -6590,7 +6653,7 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
       });
       var sem = document.getElementById('mbSemFiltro');
       if (sem) sem.hidden = !algoLigado();
-      var bb = document.getElementById('mbDesfoque932');
+      var bb = document.getElementById('mbDesfoque933');
       if (bb) { bb.classList.toggle('ativo', blurOn); bb.setAttribute('aria-pressed', blurOn ? 'true' : 'false'); bb.disabled = efeitosDesativados; }
       var linha = document.getElementById('mbIntensidadeLinha');
       if (linha) linha.hidden = cor === 'nenhuma';
@@ -6645,12 +6708,12 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
       }
       return (faixaCrua && faixaCrua.readyState === 'live') ? faixaCrua : null;
     }
-    function mostrarLocal(stream) {
+    function mostrarLocal(stream, audiosForcados) {
       ['localVideo', 'previewVideo'].forEach(function (id) {
         var v = document.getElementById(id);
         if (!v) return;
         var atual = v.srcObject;
-        var audios = atual && atual.getAudioTracks ? atual.getAudioTracks() : [];
+        var audios = audiosForcados || (atual && atual.getAudioTracks ? atual.getAudioTracks() : []);
         var videos = stream.getVideoTracks();
         v.srcObject = new MediaStream(audios.concat(videos));
         if (v.play) v.play().catch(function () {});
@@ -6856,10 +6919,15 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
         return ok;
       });
     }
-    function trocarCamera(novaFaixa) {
+    function trocarCamera(novaFaixa, audiosNovos) {
       if (!ativo || !novaFaixa) return false;
       var antiga = faixaCrua;
       faixaCrua = novaFaixa;
+      if (faixaSaida) faixaSaida.enabled = novaFaixa.enabled;
+      /* v9.33: previa continua mostrando a SAIDA do pipeline (nunca a
+         faixa crua nova); audios novos entram junto quando o stream
+         inteiro foi refeito. */
+      if (streamSaida) mostrarLocal(streamSaida, audiosNovos || null);
       fonte.srcObject = new MediaStream([novaFaixa]);
       fonte.play().catch(function () {});
       var dim = dimensaoSaida(); canvas.width = dim.w; canvas.height = dim.h;
@@ -7122,6 +7190,10 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
         if (!emTela) {
           [local, remoto].forEach(function (el) {
             if (!el) return;
+            /* v9.33: arrastando ou dentro da janelinha PiP, a geometria
+               inline e legitima — nao limpar no meio do arrasto. */
+            if (el.ownerDocument !== document) return;
+            if (window.__mbArrastandoIds && window.__mbArrastandoIds[el.id]) return;
             var r = el.getBoundingClientRect();
             if (el.style.left || el.style.top || r.height < 40 || r.width < 40) limparGeometriaCartao(el);
           });
@@ -7154,10 +7226,17 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
     montarUI();
     window.__mbPipeline = {
       escolher: escolher, semFiltro: semFiltro, setBlur: setBlur, trocarCamera: trocarCamera,
+      /* v9.33: ligacao nova (placeCall/answer) ja nasce com a faixa de
+         saida do pipeline, nunca com a camera crua. */
+      streamParaEnviar: function (localStream) {
+        if (!ativo || !streamSaida || !faixaSaida) return null;
+        var audios = localStream && localStream.getAudioTracks ? localStream.getAudioTracks() : [];
+        return new MediaStream(audios.concat([faixaSaida]));
+      },
       ativo: function () { return ativo; },
       estado: function () {
         return {
-          versao: '9.32', facial: facial, cor: cor, intensidade: intensidade, desfoque: blurOn,
+          versao: '9.33', facial: facial, cor: cor, intensidade: intensidade, desfoque: blurOn,
           ativo: ativo, estado: estado, degradacao: degradacao, quedas: quedas,
           mesh: meshEstado, seg: segEstado, temRosto: !!landmarks, webgl: glOk, gpu: gpuRenderer,
           saida: canvas.width + 'x' + canvas.height, fps: Math.round(quadrosJanela.length / 3),
@@ -7168,6 +7247,8 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
       },
       faciais: FACIAL.length - 1, cores: COR.length - 1,
       _teste: { // só para testes automatizados
+        perderGL: function () { if (glLoseExt) { glLoseExt.loseContext(); return true; } return false; },
+        restaurarGL: function () { if (glLoseExt) { glLoseExt.restoreContext(); return true; } return false; },
         forcarParada: function () { pausaForcada = true; ultimoDesenho = performance.now() - 3000; },
         aplicarCorEm: function (c, modo, inten) {
           var antes = { cor: cor, intensidade: intensidade };
@@ -7185,8 +7266,8 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
         }
       }
     };
-    window.__mbFiltros932 = window.__mbPipeline;
-  } catch (e) { try { console.error('[mb-fx 9.32]', e); } catch (x) {} }
+    window.__mbFiltros933 = window.__mbPipeline;
+  } catch (e) { try { console.error('[mb-fx 9.33]', e); } catch (x) {} }
 })();
 
 </script>

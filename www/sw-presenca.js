@@ -1,7 +1,7 @@
 // My MB Call — service worker: notificação de presença + cache versionado
 // dos modelos MediaPipe (FaceMesh/segmentação) para funcionar offline
 // depois da 1ª vez. Não cacheia a chamada.
-const FX_CACHE = 'mb-fx-modelos-v932';
+const FX_CACHE = 'mb-fx-modelos-v933';
 self.addEventListener('install', (event) => { self.skipWaiting(); });
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(
