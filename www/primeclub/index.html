@@ -162,7 +162,60 @@
         .btn-primary .icon,.nav-item.active .icon,button:disabled .icon,button[disabled] .icon{animation:none;filter:none;opacity:1}
         @media (max-width:380px){.visual-grid{grid-template-columns:1fr 1fr}.visual-tile{min-height:104px;padding:14px}.grid-2{gap:10px}h2{font-size:25px}}
         @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.icon{animation:none!important;filter:none!important;opacity:1!important}}
-    </style>
+    
+/* v11 fiel Gemini: sprites recortados folhas fundo verde */
+:root{--bg:#0d0c0a;--card:#14120f;--primary:#e6c26e;--text:#f5f3ee;--text-dim:#b8b2a6}
+body{background:#0d0c0a url('assets/gemini-v11/bg-glow.webp') center top/cover fixed}
+.sprite{object-fit:contain;animation:spriteGlow 5.6s ease-in-out infinite alternate}
+@keyframes spriteGlow{from{opacity:.94;filter:drop-shadow(0 0 2px rgba(230,194,110,.14))}to{opacity:1;filter:drop-shadow(0 0 4px rgba(230,194,110,.28))}}
+@media(prefers-reduced-motion:reduce){.sprite{animation:none;filter:none}}
+.btn-primary{background:transparent url('assets/gemini-v11/btn-gold.webp') center/100% 100% no-repeat;color:#171106;border:0;border-radius:999px;min-height:60px;text-shadow:none}
+.btn-primary:active,.btn-primary:focus-visible{background-image:url('assets/gemini-v11/btn-gold-selected.webp')}
+.btn-primary:disabled{background-image:url('assets/gemini-v11/btn-gold-disabled.webp')}
+.btn-outline,.btn-ghost{background:transparent url('assets/gemini-v11/btn-black.webp') center/100% 100% no-repeat;color:#f5f3ee;border:0;border-radius:999px;min-height:56px}
+.btn-outline:active,.btn-ghost:active{background-image:url('assets/gemini-v11/btn-black-selected.webp')}
+.card{background:transparent url('assets/gemini-v11/card-barber.webp') center/100% 100% no-repeat;border:0;border-radius:18px;padding:22px}
+.demo-card{background-image:url('assets/gemini-v11/card-plan.webp')}
+.visual-tile{background:transparent url('assets/gemini-v11/card-service.webp') center/100% 100% no-repeat;border:0;color:#f5f3ee}
+.visual-tile:active{background-image:url('assets/gemini-v11/card-service-selected.webp')}
+.home-barbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 20px}
+.home-barber{background:transparent url('assets/gemini-v11/card-barber.webp') center/100% 100% no-repeat;border:0;color:#f5f3ee;min-height:168px;flex-direction:column;padding:16px 8px}
+.home-barber img{width:92px;height:92px;object-fit:contain}
+.home-barber:active{background-image:url('assets/gemini-v11/card-barber-selected.webp')}
+#barber-list .card{background-image:url('assets/gemini-v11/card-barber.webp')}
+#barber-list .card:active{background-image:url('assets/gemini-v11/card-barber-selected.webp')}
+#service-list .card{background-image:url('assets/gemini-v11/card-service.webp')}
+#service-list .card:active{background-image:url('assets/gemini-v11/card-service-selected.webp')}
+#home-plans-list .card{background-image:url('assets/gemini-v11/card-plan.webp')}
+.plan-seals{display:flex;gap:6px;margin-top:10px}.plan-seals img{width:44px;height:44px}
+.pill,.time-slot{background:transparent url('assets/gemini-v11/chip.webp') center/100% 100% no-repeat;border:0;color:#f5f3ee;min-height:52px;display:flex;align-items:center;justify-content:center}
+.pill.active,.time-slot.active{background-image:url('assets/gemini-v11/chip-selected.webp');color:#171106}
+.time-slot.disabled{background-image:url('assets/gemini-v11/chip-occupied.webp');opacity:.65}
+.nav-bottom{background:#0d0c0a url('assets/gemini-v11/nav-bar.webp') center/100% 100% no-repeat;border:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.nav-item img{width:38px;height:38px;display:block;margin:0 auto 2px}
+#admin-agenda-list{position:relative;padding-left:22px}
+#admin-agenda-list:before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:3px;background:linear-gradient(#e6c26e,#7a5a1a)}
+#admin-agenda-list .card{background-image:url('assets/gemini-v11/card-admin.webp');position:relative}
+#admin-agenda-list .card:before{content:'';position:absolute;left:-21px;top:24px;width:13px;height:13px;border-radius:50%;background:#e6c26e;box-shadow:0 0 8px rgba(230,194,110,.65)}
+.recurrence-visual{background:transparent url('assets/gemini-v11/calendar.webp') center/100% 100% no-repeat;padding:22px;border-radius:18px}
+h2,h3{display:flex;align-items:center;gap:10px}h2 img,h3 img{width:38px;height:38px}
+
+/* especificação Gemini proporções */
+:root{--bg:#0D0C0A;--card:#14120F;--primary:#E6C26E;--gold-mid:#C89D3C;--gold-dark:#7A5A1A;--text:#F5F3EE;--text-dim:#8E8A80;--line:#3A3732;--orange:#D97A1E}
+body{font-family:Inter,Montserrat,Poppins,'Segoe UI',Roboto,Arial,sans-serif}
+.container{padding:3.5vh 5.5% 5vh;max-width:560px}
+h1,h2,h3,button{font-weight:800}label{font-weight:600}h2,h3{text-transform:uppercase;letter-spacing:.08em}
+.btn-primary{min-height:8.5vh;border:1px solid #E6C26E}
+.btn-outline,.btn-ghost{min-height:7vh}
+.pill,.time-slot{min-height:6vh;border-radius:14px}
+.home-barbers{grid-template-columns:46% 46%;gap:3%;justify-content:space-between}
+.home-barber{border-radius:18px}.home-barber:active{outline:3px solid #E6C26E;box-shadow:0 0 18px rgba(230,194,110,.45)}
+#service-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#service-list .card{border-radius:13px;margin:0;min-height:128px}
+@media(min-width:520px){#service-list{grid-template-columns:repeat(4,1fr)}}
+#admin-agenda-list .card{min-height:11vh;border-radius:15px}
+.nav-bottom{min-height:9vh;border-top:1px solid #C89D3C}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -190,28 +243,28 @@
             </div>
             <div class="container">
                 <div class="card demo-card"><strong>MODELO DE DEMONSTRAÇÃO</strong><br><span style="color:var(--text-dim)">Visitante agenda e compartilha livre. Conta do cliente é opcional e local. Admin edita tudo no painel. Valores a confirmar; dias de funcionamento a confirmar.</span></div>
-                <button id="install-app" class="btn-outline" style="display:none;margin-bottom:12px"><svg class="icon" aria-hidden="true"><use href="#icon-install"></use></svg>INSTALAR APP</button>
-                <button class="btn-primary" onclick="startBooking()" style="margin-bottom: 12px; font-size: 18px;"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-calendar"></use></svg>AGENDAR HORÁRIO</button>
-                <div class="grid-2" style="margin-bottom:20px"><button class="btn-outline" onclick="showView('account')"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>MINHA CONTA</button><button class="btn-ghost" onclick="shareApp()"><svg class="icon" aria-hidden="true"><use href="#icon-share"></use></svg>COMPARTILHAR</button></div>
+                <h3><img class="sprite" src="assets/gemini-v11/icon-scissors.webp" alt="">Nossos Barbeiros</h3><div class="home-barbers"><button class="home-barber" onclick="startBooking()"><img class="sprite" src="assets/gemini-v11/avatar-matheus.webp" alt="Matheus"><strong>Matheus</strong></button><button class="home-barber" onclick="startBooking()"><img class="sprite" src="assets/gemini-v11/avatar-poeta.webp" alt="Poeta"><strong>Poeta</strong></button></div><button id="install-app" class="btn-outline" style="display:none;margin-bottom:12px"><img class="sprite" src="assets/gemini-v11/icon-new.webp" alt="" style="width:34px;height:34px">INSTALAR APP</button>
+                <button class="btn-primary" onclick="startBooking()" style="margin-bottom: 12px; font-size: 18px;"><img class="sprite" src="assets/gemini-v11/icon-calendar.webp" alt="" style="width:34px;height:34px">AGENDAR HORÁRIO</button>
+                <div class="grid-2" style="margin-bottom:20px"><button class="btn-outline" onclick="showView('account')"><img class="sprite" src="assets/gemini-v11/icon-user.webp" alt="" style="width:34px;height:34px">MINHA CONTA</button><button class="btn-ghost" onclick="shareApp()"><img class="sprite" src="assets/gemini-v11/icon-star.webp" alt="" style="width:34px;height:34px">COMPARTILHAR</button></div>
                 <div class="visual-grid" aria-label="Atalhos visuais">
-<button type="button" class="visual-tile" onclick="startBooking()"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-scissors"></use></svg><span><strong>Barbeiros</strong><br><span>Matheus, Poeta ou qualquer um</span></span></button>
-<button type="button" class="visual-tile" onclick="startBooking()"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-clock"></use></svg><span><strong>Horários</strong><br><span>Escolha dia e hora livre</span></span></button>
-<button type="button" class="visual-tile" onclick="document.getElementById('home-plans-list').scrollIntoView({behavior:'smooth'})"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-crown"></use></svg><span><strong>Plano Prime</strong><br><span>4 cortes por mês</span></span></button>
-<button type="button" class="visual-tile" onclick="openBusinessWhatsApp()"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-whatsapp"></use></svg><span><strong>WhatsApp</strong><br><span>Responde rapidamente</span></span></button>
+<button type="button" class="visual-tile" onclick="startBooking()"><img class="sprite" src="assets/gemini-v11/icon-scissors.webp" alt="" style="width:34px;height:34px"><span><strong>Barbeiros</strong><br><span>Matheus, Poeta ou qualquer um</span></span></button>
+<button type="button" class="visual-tile" onclick="startBooking()"><img class="sprite" src="assets/gemini-v11/icon-clock.webp" alt="" style="width:34px;height:34px"><span><strong>Horários</strong><br><span>Escolha dia e hora livre</span></span></button>
+<button type="button" class="visual-tile" onclick="document.getElementById('home-plans-list').scrollIntoView({behavior:'smooth'})"><img class="sprite" src="assets/gemini-v11/icon-crown.webp" alt="" style="width:34px;height:34px"><span><strong>Plano Prime</strong><br><span>4 cortes por mês</span></span></button>
+<button type="button" class="visual-tile" onclick="openBusinessWhatsApp()"><img class="sprite" src="assets/gemini-v11/icon-whatsapp.webp" alt="" style="width:34px;height:34px"><span><strong>WhatsApp</strong><br><span>Responde rapidamente</span></span></button>
 </div><p id="account-home-status" style="color:var(--text-dim);font-size:13px;text-align:center"></p>
                 
-                <div id="home-hours-policy"></div><h3><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-crown"></use></svg>Nossos Planos</h3>
+                <div id="home-hours-policy"></div><h3><img class="sprite" src="assets/gemini-v11/icon-crown.webp" alt="" style="width:34px;height:34px">Nossos Planos</h3>
                 <div id="home-plans-list"></div>
                 <p style="color:var(--text-dim);font-size:13px">Instagram em 13/02/2026: planos a partir de R$ 89,90 e corte avulso a partir de R$ 40,00. Plano confirmado pelo Fabrício: R$ 130,00 por 4 cortes no mês. Vigência a confirmar.</p>
 
-                <h3><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-scissors"></use></svg>Serviços Avulsos</h3><p style="color:var(--text-dim);font-size:13px">* Corte a partir de R$ 40,00 conforme Instagram em 13/02/2026. Demais valores de demonstração, a confirmar. Parcerias para alunos: qualquer corte ou barba R$ 45,00 de segunda a quarta, conforme destaques em 09/04/2026; vigência a confirmar.</p>
+                <h3><img class="sprite" src="assets/gemini-v11/icon-scissors.webp" alt="" style="width:34px;height:34px">Serviços Avulsos</h3><p style="color:var(--text-dim);font-size:13px">* Corte a partir de R$ 40,00 conforme Instagram em 13/02/2026. Demais valores de demonstração, a confirmar. Parcerias para alunos: qualquer corte ou barba R$ 45,00 de segunda a quarta, conforme destaques em 09/04/2026; vigência a confirmar.</p>
                 <div id="home-services-list" style="margin-top:10px;"></div>
 
                 <div class="card" style="margin-top: 20px; border-left-color: #555;">
-                    <div class="contact-row"><span class="visual-badge"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-pin"></use></svg></span><p><strong>Endereço:</strong><br><span id="display-address">Rua São Cristóvão, 316, São Cristóvão, Rio de Janeiro RJ, 20940-000, Brasil</span></p></div><div class="contact-row"><span class="visual-badge"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-whatsapp"></use></svg></span><p><strong>WhatsApp comercial:</strong><br><span id="display-whatsapp">+55 21 96556-4206</span><br><span id="display-whatsapp-note" style="color:var(--text-dim)">Responde rapidamente</span></p></div>
+                    <div class="contact-row"><span class="visual-badge"><img class="sprite" src="assets/gemini-v11/icon-location.webp" alt="" style="width:34px;height:34px"></span><p><strong>Endereço:</strong><br><span id="display-address">Rua São Cristóvão, 316, São Cristóvão, Rio de Janeiro RJ, 20940-000, Brasil</span></p></div><div class="contact-row"><span class="visual-badge"><img class="sprite" src="assets/gemini-v11/icon-whatsapp.webp" alt="" style="width:34px;height:34px"></span><p><strong>WhatsApp comercial:</strong><br><span id="display-whatsapp">+55 21 96556-4206</span><br><span id="display-whatsapp-note" style="color:var(--text-dim)">Responde rapidamente</span></p></div>
                     <div class="grid-2">
-                        <button class="btn-ghost" onclick="window.open('https://instagram.com/barbeariaprimeclub')"><svg class="icon" aria-hidden="true"><use href="#icon-share"></use></svg>Instagram</button>
-                        <button class="btn-ghost" onclick="openBusinessWhatsApp()"><svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>WhatsApp</button>
+                        <button class="btn-ghost" onclick="window.open('https://instagram.com/barbeariaprimeclub')"><img class="sprite" src="assets/gemini-v11/icon-star.webp" alt="" style="width:34px;height:34px">Instagram</button>
+                        <button class="btn-ghost" onclick="openBusinessWhatsApp()"><img class="sprite" src="assets/gemini-v11/icon-whatsapp.webp" alt="" style="width:34px;height:34px">WhatsApp</button>
                     </div>
                 </div>
             </div>
@@ -221,7 +274,7 @@
         <div id="view-barber" class="view">
             <div class="container">
                 <button class="btn-ghost" onclick="showView('home')" style="min-height: 40px; margin-bottom: 20px;">← Voltar</button>
-                <h2><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-scissors"></use></svg>Escolha o Barbeiro</h2>
+                <h2><img class="sprite" src="assets/gemini-v11/icon-scissors.webp" alt="" style="width:34px;height:34px">Escolha o Barbeiro</h2>
                 <div id="barber-list" style="margin-top: 20px;"></div>
             </div>
         </div>
@@ -230,7 +283,7 @@
         <div id="view-service" class="view">
             <div class="container">
                 <button class="btn-ghost" onclick="showView('barber')" style="min-height: 40px; margin-bottom: 20px;">← Voltar</button>
-                <h2><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-scissors"></use></svg>Escolha o Serviço</h2>
+                <h2><img class="sprite" src="assets/gemini-v11/icon-scissors.webp" alt="" style="width:34px;height:34px">Escolha o Serviço</h2>
                 <div id="service-list" style="margin-top: 20px;"></div>
             </div>
         </div>
@@ -239,7 +292,7 @@
         <div id="view-datetime" class="view">
             <div class="container">
                 <button class="btn-ghost" onclick="showView('service')" style="min-height: 40px; margin-bottom: 20px;">← Voltar</button>
-                <h2><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-calendar"></use></svg>Data e Horário</h2>
+                <h2><img class="sprite" src="assets/gemini-v11/icon-calendar.webp" alt="" style="width:34px;height:34px">Data e Horário</h2>
                 <div class="pill-scroll" id="date-pills" style="margin: 20px 0;"></div>
                 <div class="time-grid" id="time-slots"></div>
                 <div id="waitlist-container" style="display:none; margin-top: 20px;">
@@ -253,7 +306,7 @@
         <div id="view-form" class="view">
             <div class="container">
                 <button class="btn-ghost" onclick="showView('datetime')" style="min-height: 40px; margin-bottom: 20px;">← Voltar</button>
-                <h2><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-user"></use></svg>Seus Dados</h2>
+                <h2><img class="sprite" src="assets/gemini-v11/icon-user.webp" alt="" style="width:34px;height:34px">Seus Dados</h2>
                 <div class="card" style="margin-top: 20px;">
                     <label>Nome Completo</label>
                     <input type="text" id="form-name" maxlength="80" autocomplete="name" placeholder="Como quer ser chamado?">
@@ -271,9 +324,9 @@
                     <textarea id="form-note" maxlength="240" rows="2" placeholder="Algum detalhe para o barbeiro?"></textarea>
 
                     <div class="card" style="margin:16px 0;border-left-color:var(--primary)">
-<label style="display:flex;gap:10px;align-items:center;color:#fff"><input type="checkbox" id="recurrence-enabled" onchange="renderRecurrencePreview()" style="width:22px;margin:0"><svg class="icon" aria-hidden="true"><use href="#icon-repeat"></use></svg><strong>Repetir toda semana</strong></label>
+<label style="display:flex;gap:10px;align-items:center;color:#fff"><input type="checkbox" id="recurrence-enabled" onchange="renderRecurrencePreview()" style="width:22px;margin:0"><img class="sprite" src="assets/gemini-v11/icon-recurring.webp" alt="" style="width:34px;height:34px"><strong>Repetir toda semana</strong></label>
 <p style="color:var(--text-dim);font-size:13px">Ex.: deixar marcado toda sexta. Escolha o dia e o mês, confira as datas e desmarque as que não quiser.</p>
-<div id="recurrence-controls" style="display:none">
+<div id="recurrence-controls" class="recurrence-visual" style="display:none">
 <div class="grid-2"><div><label>Dia da semana</label><select id="recurrence-weekday" onchange="renderRecurrencePreview()"><option value="0">Domingo</option><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="6">Sábado</option></select></div>
 <div><label>Mês</label><input type="month" id="recurrence-month" onchange="renderRecurrencePreview()"></div></div>
 <div id="recurrence-preview"></div><p id="recurrence-summary" style="font-size:14px"></p>
@@ -299,7 +352,7 @@
         <!-- MEUS HORÁRIOS -->
         <div id="view-my-bookings" class="view">
             <div class="container">
-                <h2><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-clock"></use></svg>Meus Horários</h2>
+                <h2><img class="sprite" src="assets/gemini-v11/icon-clock.webp" alt="" style="width:34px;height:34px">Meus Horários</h2>
                 <div id="my-bookings-list" style="margin-top: 20px;"></div>
                 <button class="btn-primary" onclick="showView('home')" style="margin-top: 20px;">Novo Agendamento</button>
                 <button class="btn-ghost" onclick="deleteAllLocalData()" style="margin-top:10px;color:var(--danger)">Apagar meus dados deste aparelho</button>
@@ -308,7 +361,7 @@
 
         <!-- CONTA CLIENTE -->
         <div id="view-account" class="view"><div class="container">
-            <h2><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-lock"></use></svg>Conta do Cliente</h2>
+            <h2><img class="sprite" src="assets/gemini-v11/icon-lock.webp" alt="" style="width:34px;height:34px">Conta do Cliente</h2>
             <div class="card" style="margin-top:20px">
                 <p style="color:var(--text-dim);margin-top:0">Conta opcional da demonstração, salva só neste aparelho. Visitante agenda e compartilha sem conta. Uso real precisa backend para sincronizar aparelhos e aplicar RLS.</p>
                 <div id="account-logged" style="display:none">
@@ -336,7 +389,7 @@
         <!-- ADMIN LOGIN -->
         <div id="view-admin-login" class="view">
             <div class="container">
-                <h2><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-admin"></use></svg>Acesso Restrito</h2>
+                <h2><img class="sprite" src="assets/gemini-v11/icon-gear.webp" alt="" style="width:34px;height:34px">Acesso Restrito</h2>
                 <div class="card" style="margin-top: 20px;">
                     <p id="admin-login-help" style="color:var(--text-dim);margin-top:0">Digite sua senha de administrador.</p>
                     <label>Senha de Acesso</label>
@@ -353,7 +406,7 @@
         <div id="view-admin-panel" class="view">
             <div class="container">
                 <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h2><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-admin"></use></svg>Painel</h2>
+                    <h2><img class="sprite" src="assets/gemini-v11/icon-gear.webp" alt="" style="width:34px;height:34px">Painel</h2>
                     <button class="btn-ghost" onclick="logoutAdmin()" style="min-height: 30px; padding: 0 15px;">Sair</button>
                 </div>
 
@@ -446,11 +499,11 @@
     </div>
 
     <div class="nav-bottom">
-        <a href="javascript:void(0)" class="nav-item active" id="nav-home" onclick="showView('home')"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg>Início</a>
-        <a href="javascript:void(0)" class="nav-item" id="nav-booking" onclick="startBooking()"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>Agendar</a>
-        <a href="javascript:void(0)" class="nav-item" id="nav-my" onclick="showView('my-bookings')"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>Meus</a>
-        <a href="javascript:void(0)" class="nav-item" id="nav-account" onclick="showView('account')"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>Conta</a>
-        <a href="javascript:void(0)" class="nav-item" id="nav-admin" onclick="showView('admin-login')"><svg class="icon" aria-hidden="true"><use href="#icon-admin"></use></svg>Painel</a>
+        <a href="javascript:void(0)" class="nav-item active" id="nav-home" onclick="showView('home')"><img class="sprite" src="assets/gemini-v11/nav-home.webp" alt="" style="width:38px;height:38px">Início</a>
+        <a href="javascript:void(0)" class="nav-item" id="nav-booking" onclick="startBooking()"><img class="sprite" src="assets/gemini-v11/nav-calendar.webp" alt="" style="width:38px;height:38px">Agendar</a>
+        <a href="javascript:void(0)" class="nav-item" id="nav-my" onclick="showView('my-bookings')"><img class="sprite" src="assets/gemini-v11/nav-user.webp" alt="" style="width:38px;height:38px">Meus</a>
+        <a href="javascript:void(0)" class="nav-item" id="nav-account" onclick="showView('account')"><img class="sprite" src="assets/gemini-v11/icon-lock.webp" alt="" style="width:34px;height:34px">Conta</a>
+        <a href="javascript:void(0)" class="nav-item" id="nav-admin" onclick="showView('admin-login')"><img class="sprite" src="assets/gemini-v11/icon-gear.webp" alt="" style="width:34px;height:34px">Painel</a>
     </div>
 
     <div id="modal-waitlist" class="modal">
@@ -1225,17 +1278,17 @@
     function renderHome(){
         document.getElementById('display-address').innerText=state.config.address; const waDisplay=document.getElementById('display-whatsapp'); if(waDisplay)waDisplay.innerText=state.config.whatsappDisplay||state.config.whatsapp; const waNote=document.getElementById('display-whatsapp-note'); if(waNote)waNote.innerText=state.config.whatsappNote||'';
         const plans=state.config.plans||DEFAULT_CONFIG.plans;
-        document.getElementById('home-plans-list').innerHTML=(state.config.announcement?'<div class="card" style="margin-top:10px;text-align:center"><strong>'+esc(state.config.announcement)+'</strong></div>':'')+plans.map(p=>'<div class="card" style="margin-top:10px"><div class="plan-visual"><span class="visual-badge"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-crown"></use></svg></span><div style="flex:1"><strong style="font-size:18px">'+esc(p.name)+'</strong><br><span style="color:var(--text-dim)">'+esc(p.description)+'</span><br><small style="color:var(--text-dim)">'+esc(p.note||'Valor a confirmar')+'</small></div><div style="text-align:right"><span style="color:var(--primary);font-weight:bold">R$ '+Number(p.price).toFixed(2).replace('.',',')+'</span><br><small>/mês</small></div></div></div>').join('');
-        document.getElementById('home-services-list').innerHTML=state.config.services.filter(s=>s.active!==false).map(s=>'<div class="home-service-row"><span class="visual-badge"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-scissors"></use></svg></span><strong>'+esc(s.name)+'</strong><span class="price">A partir de<br>R$ '+Number(s.price).toFixed(2).replace('.',',')+' *</span></div>').join('');
+        document.getElementById('home-plans-list').innerHTML=(state.config.announcement?'<div class="card" style="margin-top:10px;text-align:center"><strong>'+esc(state.config.announcement)+'</strong></div>':'')+plans.map(p=>'<div class="card" style="margin-top:10px"><div class="plan-visual"><span class="visual-badge"><img class="sprite" src="assets/gemini-v11/icon-crown.webp" alt="" style="width:34px;height:34px"></span><div style="flex:1"><strong style="font-size:18px">'+esc(p.name)+'</strong><br><span style="color:var(--text-dim)">'+esc(p.description)+'</span><br><small style="color:var(--text-dim)">'+esc(p.note||'Valor a confirmar')+'</small></div><div style="text-align:right"><span style="color:var(--primary);font-weight:bold">R$ '+Number(p.price).toFixed(2).replace('.',',')+'</span><br><small>/mês</small></div></div><div class="plan-seals"><img class="sprite" src="assets/gemini-v11/seal-crown.webp" alt=""><img class="sprite" src="assets/gemini-v11/seal-1-4.webp" alt="1 de 4"><img class="sprite" src="assets/gemini-v11/seal-2-4.webp" alt="2 de 4"><img class="sprite" src="assets/gemini-v11/seal-3-4.webp" alt="3 de 4"><img class="sprite" src="assets/gemini-v11/seal-4-4.webp" alt="4 de 4"></div></div>').join('');
+        document.getElementById('home-services-list').innerHTML=state.config.services.filter(s=>s.active!==false).map(s=>'<div class="home-service-row"><span class="visual-badge"><img class="sprite" src="assets/gemini-v11/icon-scissors.webp" alt="" style="width:34px;height:34px"></span><strong>'+esc(s.name)+'</strong><span class="price">A partir de<br>R$ '+Number(s.price).toFixed(2).replace('.',',')+' *</span></div>').join('');
         renderAccount();
     }
-    function barberAvatar(b,size){return b.photo?'<img src="'+b.photo+'" alt="'+esc(b.name)+'" style="width:'+size+'px;height:'+size+'px;object-fit:cover;border-radius:50%;border:1px solid var(--primary)">':'<div style="width:'+size+'px;height:'+size+'px;background:#333;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--primary);border:1px solid var(--primary)">'+esc(b.initial||b.name.charAt(0))+'</div>';}
+    function barberAvatar(b,size){const gemini=/matheus/i.test(b.name)?'assets/gemini-v11/avatar-matheus.webp':/poeta/i.test(b.name)?'assets/gemini-v11/avatar-poeta.webp':'';if(gemini&&!b.photo)return '<img class="sprite" src="'+gemini+'" alt="'+esc(b.name)+'" style="width:'+size+'px;height:'+size+'px;object-fit:contain">';return b.photo?'<img src="'+b.photo+'" alt="'+esc(b.name)+'" style="width:'+size+'px;height:'+size+'px;object-fit:cover;border-radius:50%;border:1px solid var(--primary)">':'<div style="width:'+size+'px;height:'+size+'px;background:#333;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--primary);border:1px solid var(--primary)">'+esc(b.initial||b.name.charAt(0))+'</div>';}
     function startBooking(){
         state.currentBooking={};
         document.getElementById('barber-list').innerHTML=state.config.barbers.filter(b=>b.active!==false).map(b=>'<div class="card" onclick="selectBarber('+Number(b.id)+')"><div style="display:flex;align-items:center;gap:15px">'+barberAvatar(b,72)+'<div style="flex:1"><strong>'+esc(b.name)+'</strong><br><small style="color:var(--text-dim)">'+esc(b.role)+'</small></div><span class="choice-arrow" aria-hidden="true">›</span></div></div>').join('')||'<p>Nenhum barbeiro ativo no momento.</p>';
         showView('barber');
     }
-    function selectBarber(id){state.currentBooking.barberId=id;document.getElementById('service-list').innerHTML=state.config.services.filter(s=>s.active!==false).map(s=>'<div class="card" onclick="selectService('+Number(s.id)+')"><div class="service-visual" style="width:100%"><span class="visual-badge"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-scissors"></use></svg></span><div style="flex:1"><strong>'+esc(s.name)+'</strong><br><small style="color:var(--text-dim)">'+Number(s.duration)+' min</small></div><strong style="color:var(--primary)">R$ '+Number(s.price).toFixed(2)+'*</strong></div></div>').join('');showView('service');}
+    function selectBarber(id){state.currentBooking.barberId=id;document.getElementById('service-list').innerHTML=state.config.services.filter(s=>s.active!==false).map(s=>'<div class="card" onclick="selectService('+Number(s.id)+')"><div class="service-visual" style="width:100%"><span class="visual-badge"><img class="sprite" src="assets/gemini-v11/icon-scissors.webp" alt="" style="width:34px;height:34px"></span><div style="flex:1"><strong>'+esc(s.name)+'</strong><br><small style="color:var(--text-dim)">'+Number(s.duration)+' min</small></div><strong style="color:var(--primary)">R$ '+Number(s.price).toFixed(2)+'*</strong></div></div>').join('');showView('service');}
     function minutesOf(t){const [h,m]=String(t).split(':').map(Number);return h*60+m;}
     function overlaps(aStart,aEnd,bStart,bEnd){return aStart<bEnd&&aEnd>bStart;}
     function slotAvailable(date,time,barberId,duration,ignoreId){
@@ -1296,7 +1349,7 @@
         if(!hasAdminSession())return showView('admin-login');
         const barberId=parseInt(document.getElementById('admin-filter-barber').value)||0; const date=document.getElementById('admin-filter-date').value||new Date().toISOString().split('T')[0];
         const filtered=state.appointments.filter(a=>(!barberId||a.barberId===barberId)&&a.date===date).sort((a,b)=>a.time.localeCompare(b.time));
-        document.getElementById('admin-agenda-list').innerHTML=filtered.length?filtered.map(a=>{const barber=state.config.barbers.find(b=>b.id===a.barberId)||{name:'Barbeiro'};return '<div class="card"><div style="display:flex;justify-content:space-between"><strong>'+esc(a.time)+' - '+esc(a.clientName)+'</strong><span class="admin-badge badge-'+safeClientType(a.clientType)+'">'+esc(a.clientType.toUpperCase())+'</span></div><p style="margin:5px 0;font-size:14px">'+esc(barber.name)+' | '+esc((state.config.services.find(s=>s.id===a.serviceId)||{}).name||'Serviço')+' | <a href="https://wa.me/'+digitsOnly(a.clientPhone)+'" style="color:var(--primary)">'+esc(a.clientPhone)+'</a></p>'+(a.seriesId?'<p style="font-size:12px;color:var(--primary)"><svg class="icon icon-inline" aria-hidden="true"><use href="#icon-repeat"></use></svg>Série recorrente • '+esc(DAY_NAMES[a.recurrenceWeekday]||'')+'</p>':'')+(a.note?'<p style="font-size:12px;color:#aaa">Obs: '+esc(a.note)+'</p>':'')+'<select onchange="updateStatus('+Number(a.id)+',this.value)" style="margin:8px 0;padding:5px;height:44px">'+['pendente','confirmado','finalizado','faltou','cancelado'].map(st=>'<option value="'+st+'" '+(a.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select><div class="grid-2"><button class="btn-outline" style="min-height:40px" onclick="adminReschedule('+Number(a.id)+')">Reagendar</button><button class="btn-ghost" style="min-height:40px" onclick="cancelBookingAdmin('+Number(a.id)+')">Cancelar esta</button>'+(a.seriesId?'<button class="btn-ghost" style="min-height:40px;grid-column:1/-1" onclick="cancelSeriesFuture('+Number(a.id)+',true)">Cancelar esta e futuras da série</button>':'')+'</div></div>';}).join(''):'<p style="text-align:center;padding:20px;color:var(--text-dim)">Nenhum agendamento para este dia.</p>';
+        document.getElementById('admin-agenda-list').innerHTML=filtered.length?filtered.map(a=>{const barber=state.config.barbers.find(b=>b.id===a.barberId)||{name:'Barbeiro'};return '<div class="card"><div style="display:flex;justify-content:space-between"><strong>'+esc(a.time)+' - '+esc(a.clientName)+'</strong><span class="admin-badge badge-'+safeClientType(a.clientType)+'">'+esc(a.clientType.toUpperCase())+'</span></div><p style="margin:5px 0;font-size:14px">'+esc(barber.name)+' | '+esc((state.config.services.find(s=>s.id===a.serviceId)||{}).name||'Serviço')+' | <a href="https://wa.me/'+digitsOnly(a.clientPhone)+'" style="color:var(--primary)">'+esc(a.clientPhone)+'</a></p>'+(a.seriesId?'<p style="font-size:12px;color:var(--primary)"><img class="sprite" src="assets/gemini-v11/icon-recurring.webp" alt="" style="width:34px;height:34px">Série recorrente • '+esc(DAY_NAMES[a.recurrenceWeekday]||'')+'</p>':'')+(a.note?'<p style="font-size:12px;color:#aaa">Obs: '+esc(a.note)+'</p>':'')+'<select onchange="updateStatus('+Number(a.id)+',this.value)" style="margin:8px 0;padding:5px;height:44px">'+['pendente','confirmado','finalizado','faltou','cancelado'].map(st=>'<option value="'+st+'" '+(a.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select><div class="grid-2"><button class="btn-outline" style="min-height:40px" onclick="adminReschedule('+Number(a.id)+')">Reagendar</button><button class="btn-ghost" style="min-height:40px" onclick="cancelBookingAdmin('+Number(a.id)+')">Cancelar esta</button>'+(a.seriesId?'<button class="btn-ghost" style="min-height:40px;grid-column:1/-1" onclick="cancelSeriesFuture('+Number(a.id)+',true)">Cancelar esta e futuras da série</button>':'')+'</div></div>';}).join(''):'<p style="text-align:center;padding:20px;color:var(--text-dim)">Nenhum agendamento para este dia.</p>';
     }
     function updateStatus(id,status){if(!hasAdminSession())return;const a=state.appointments.find(x=>x.id===id);if(a){a.status=safeStatus(status);saveData();renderAdminAgenda();}}
     function cancelBookingAdmin(id){if(!hasAdminSession())return;if(confirm('Cancelar este agendamento?')){const a=state.appointments.find(x=>x.id===id);if(a){a.status='cancelado';saveData();renderAdminAgenda();}}}
@@ -1379,7 +1432,7 @@ state.config=normalizeConfig(state.config);
 function setAgendaMode(mode){agendaMode=mode;renderAdminAgenda();}
 function addHoliday(){if(!hasAdminSession())return;const date=document.getElementById('block-date').value;if(!date)return alert('Escolha a data do feriado.');state.config.blocks.push({id:Date.now(),date,start:'00:00',end:'23:59',barberId:0,reason:'Feriado / fechado'});state.config=normalizeConfig(state.config);saveData();renderBlocks();alert('Feriado bloqueado o dia todo.');}
 const _startBooking52=startBooking;
-startBooking=function(){_startBooking52();document.getElementById('barber-list').insertAdjacentHTML('afterbegin','<div class="card" onclick="selectBarber(0)"><div style="display:flex;align-items:center;gap:15px"><div style="width:50px;height:50px;background:#333;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--primary);border:1px solid var(--primary)"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-scissors"></use></svg></div><div><strong>Qualquer barbeiro</strong><br><small style="color:var(--text-dim)">Primeiro horário livre</small></div></div></div>');};
+startBooking=function(){_startBooking52();document.getElementById('barber-list').insertAdjacentHTML('afterbegin','<div class="card" onclick="selectBarber(0)"><div style="display:flex;align-items:center;gap:15px"><div style="width:50px;height:50px;background:#333;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--primary);border:1px solid var(--primary)"><img class="sprite" src="assets/gemini-v11/icon-scissors.webp" alt="" style="width:34px;height:34px"></div><div><strong>Qualquer barbeiro</strong><br><small style="color:var(--text-dim)">Primeiro horário livre</small></div></div></div>');};
 const _slotAvailable52=slotAvailable;
 slotAvailable=function(date,time,barberId,duration,ignoreId){if(barberId===0)return state.config.barbers.filter(b=>b.active!==false).some(b=>_slotAvailable52(date,time,b.id,duration,ignoreId));return _slotAvailable52(date,time,barberId,duration,ignoreId);};
 function firstAvailableBarber(date,time,duration){const b=state.config.barbers.filter(x=>x.active!==false).find(x=>_slotAvailable52(date,time,x.id,duration,null));return b?b.id:null;}
@@ -1465,7 +1518,7 @@ confirmBooking=function(){
   const bookings=assignments.map((x,i)=>({id:Date.now()+i,barberId:x.barberId,serviceId:service.id,date:x.date,time:state.currentBooking.time,seriesId,recurrenceWeekday:weekday,recurrenceMonth:document.getElementById('recurrence-month').value,ownerClientId:client?client.id:null,guest:!client,clientName:valid.name,clientPhone:valid.phone,clientType:safeClientType(document.getElementById('form-type').value),note:cleanText(document.getElementById('form-note').value,240),duration:service.duration,price:service.price,status:'pendente',createdAt:new Date().toISOString()}));
   state.appointments.push(...bookings); saveData(); renderTicket(bookings[0]);
   const ticket=document.getElementById('ticket-content');
-  if(ticket)ticket.insertAdjacentHTML('beforeend','<div class="card"><strong><svg class="icon icon-inline" aria-hidden="true"><use href="#icon-repeat"></use></svg>Série recorrente confirmada: '+bookings.length+' datas</strong><br>'+bookings.map(b=>new Date(b.date+'T12:00:00').toLocaleDateString('pt-BR')+' às '+esc(b.time)).join('<br>')+(info.warning?'<br><span style="color:var(--text-dim)">'+esc(info.warning)+'</span>':'')+'</div>');
+  if(ticket)ticket.insertAdjacentHTML('beforeend','<div class="card"><strong><img class="sprite" src="assets/gemini-v11/icon-recurring.webp" alt="" style="width:34px;height:34px">Série recorrente confirmada: '+bookings.length+' datas</strong><br>'+bookings.map(b=>new Date(b.date+'T12:00:00').toLocaleDateString('pt-BR')+' às '+esc(b.time)).join('<br>')+(info.warning?'<br><span style="color:var(--text-dim)">'+esc(info.warning)+'</span>':'')+'</div>');
   bookings.forEach(scheduleNotifications); showView('ticket');
 };
 renderMyBookings=function(){
@@ -1474,7 +1527,7 @@ renderMyBookings=function(){
   const intro=client?'<p style="color:var(--text-dim)">Conta de '+esc(client.name)+': só seus agendamentos aparecem aqui.</p>':'<p style="color:var(--text-dim)">Visitante neste aparelho. Crie uma conta opcional para separar seus horários.</p>';
   if(!my.length){list.innerHTML=intro+'<p style="text-align:center;color:var(--text-dim)">Você não tem agendamentos ativos.</p>';return;}
   list.innerHTML=intro+my.map(a=>{const barber=state.config.barbers.find(x=>x.id===a.barberId)||{name:'Barbeiro'};const service=state.config.services.find(x=>x.id===a.serviceId)||{name:'Serviço'};const dateFmt=new Date(a.date+'T00:00').toLocaleDateString('pt-BR');
-    return '<div class="card"><div style="display:flex;justify-content:space-between"><strong>'+esc(service.name)+'</strong><span class="status-dot status-'+safeStatus(a.status)+'"></span></div><p style="margin:5px 0;font-size:14px">'+dateFmt+' às '+esc(a.time)+' com '+esc(barber.name)+'</p>'+(a.seriesId?'<p style="color:var(--primary);font-size:13px"><svg class="icon icon-inline" aria-hidden="true"><use href="#icon-repeat"></use></svg>Série recorrente • '+esc(DAY_NAMES[a.recurrenceWeekday]||'')+'</p>':'')+'<div class="grid-2" style="margin-top:10px"><button class="btn-ghost" style="min-height:40px" onclick="cancelBooking('+Number(a.id)+')">Cancelar esta</button><button class="btn-outline" style="min-height:40px" onclick="reschedule('+Number(a.id)+')">Remarcar esta</button>'+(a.seriesId?'<button class="btn-ghost" style="min-height:40px;grid-column:1/-1" onclick="cancelSeriesFuture('+Number(a.id)+',false)">Cancelar esta e futuras da série</button>':'')+'</div></div>';}).join('');
+    return '<div class="card"><div style="display:flex;justify-content:space-between"><strong>'+esc(service.name)+'</strong><span class="status-dot status-'+safeStatus(a.status)+'"></span></div><p style="margin:5px 0;font-size:14px">'+dateFmt+' às '+esc(a.time)+' com '+esc(barber.name)+'</p>'+(a.seriesId?'<p style="color:var(--primary);font-size:13px"><img class="sprite" src="assets/gemini-v11/icon-recurring.webp" alt="" style="width:34px;height:34px">Série recorrente • '+esc(DAY_NAMES[a.recurrenceWeekday]||'')+'</p>':'')+'<div class="grid-2" style="margin-top:10px"><button class="btn-ghost" style="min-height:40px" onclick="cancelBooking('+Number(a.id)+')">Cancelar esta</button><button class="btn-outline" style="min-height:40px" onclick="reschedule('+Number(a.id)+')">Remarcar esta</button>'+(a.seriesId?'<button class="btn-ghost" style="min-height:40px;grid-column:1/-1" onclick="cancelSeriesFuture('+Number(a.id)+',false)">Cancelar esta e futuras da série</button>':'')+'</div></div>';}).join('');
 };
 function cancelSeriesFuture(id,isAdmin){
   if(isAdmin&&!hasAdminSession())return;
@@ -1497,7 +1550,7 @@ reschedule=function(id){const b=state.appointments.find(x=>x.id===id);const oldD
     document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('install-app');if(b)b.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;b.style.display='none';});});
     window.addEventListener('appinstalled',()=>{const b=document.getElementById('install-app');if(b)b.style.display='none';});
     const _adminLogo=document.getElementById('primeclub-logo-admin'); if(_adminLogo) _adminLogo.src=document.getElementById('primeclub-logo').src;
-    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=10');}catch(e){console.warn('Service worker indisponível',e);}});}
+    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=11');}catch(e){console.warn('Service worker indisponível',e);}});}
     </script>
 </body>
 </html>
