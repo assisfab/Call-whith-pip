@@ -235,6 +235,29 @@ input,select,textarea{width:100%;min-height:52px;padding:13px 14px;border-radius
 .plan-visual>div:last-child{grid-column:2;text-align:left!important}
 #home-plans-list .card span[style*="--primary"]{font-size:26px!important}
 #home-plans-list .card strong{font-size:20px!important}
+
+/* ===== V13 — contagem da assinatura 4 cortes (substitui o papelzinho) ===== */
+.ledger-card{margin:16px 0;padding:18px;border:1px solid rgba(230,194,110,.55);border-radius:18px;background:linear-gradient(180deg,#211a10,#171410);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.ledger-card h3{margin:0 0 6px}
+.ledger-big{font-size:22px;font-weight:800;color:#f0d48a;line-height:1.3;margin:8px 0}
+.ledger-meta{color:var(--text-dim);font-size:14px;line-height:1.5}
+.ledger-seals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 8px}
+.ledger-seal{text-align:center;padding:10px 4px;border-radius:16px;border:1px solid #3d3424;background:#14110d}
+.ledger-seal .sprite{width:52px!important;height:52px!important}
+.ledger-seal-num{width:52px;height:52px;margin:0 auto;display:grid;place-items:center;border-radius:50%;border:2px solid var(--gold);color:#f0d48a;font-weight:800;font-size:18px}
+.ledger-seal strong{display:block;margin-top:6px;font-size:14px;white-space:nowrap}
+.ledger-seal small{display:block;color:var(--text-dim);font-size:12px;line-height:1.35}
+.ledger-seal.done{border-color:rgba(230,194,110,.8);background:#241c0e}
+.ledger-seal.next{outline:2px solid var(--primary);outline-offset:-2px}
+.ledger-seal.locked{opacity:.55}
+.ledger-seal.locked .sprite{filter:grayscale(.7)}
+.ledger-history{margin:14px 0 0;padding:0;list-style:none}
+.ledger-history li{padding:11px 0;border-top:1px solid #332b1e;font-size:14px;line-height:1.5}
+.ledger-history .rev{color:#ff9a9a}
+.ledger-readonly{display:inline-block;margin-top:10px;padding:7px 12px;border-radius:999px;border:1px solid rgba(230,194,110,.55);color:#f0d48a;font-size:13px;font-weight:700}
+.ledger-admin-entry{padding:14px 0;border-top:1px solid #332b1e}
+.ledger-admin-entry:first-child{border-top:0}
+@media(max-width:380px){.ledger-seals{gap:7px}.ledger-seal .sprite{width:44px!important;height:44px!important}.ledger-seal-num{width:44px;height:44px}.ledger-big{font-size:20px}}
 </style>
 </head>
 <body>
@@ -386,6 +409,7 @@ input,select,textarea{width:100%;min-height:52px;padding:13px 14px;border-radius
                 <p style="color:var(--text-dim);margin-top:0">Conta opcional da demonstração, salva só neste aparelho. Visitante agenda e compartilha sem conta. Uso real precisa backend para sincronizar aparelhos e aplicar RLS.</p>
                 <div id="account-logged" style="display:none">
                     <p><strong id="account-name-display"></strong><br><span id="account-phone-display" style="color:var(--text-dim)"></span></p>
+                    <div id="account-plan-ledger" aria-live="polite"></div>
                     <button class="btn-primary" onclick="showView('my-bookings')">Ver meus agendamentos</button>
                     <button class="btn-ghost" style="margin-top:10px" onclick="logoutClient()">Sair da conta</button>
                     <button class="btn-ghost" style="margin-top:10px;color:var(--danger)" onclick="deleteClientAccount()">Apagar minha conta deste aparelho</button>
@@ -432,6 +456,7 @@ input,select,textarea{width:100%;min-height:52px;padding:13px 14px;border-radius
 
                 <div class="pill-scroll" style="margin-bottom: 20px;">
                     <div class="pill active" onclick="setAdminTab('agenda', this)">Agenda</div>
+                    <div class="pill" onclick="setAdminTab('assinatura', this)">Assinatura</div>
                     <div class="pill" onclick="setAdminTab('horarios', this)">Horários</div>
                     <div class="pill" onclick="setAdminTab('barbeiros', this)">Barbeiros</div>
                     <div class="pill" onclick="setAdminTab('servicos', this)">Serviços</div>
@@ -447,6 +472,30 @@ input,select,textarea{width:100%;min-height:52px;padding:13px 14px;border-radius
                         <input type="date" id="admin-filter-date" onchange="renderAdminAgenda()">
                     </div>
                     <div id="admin-dashboard"></div><button class="btn-primary" style="margin-bottom:14px" onclick="adminManualBooking()">+ Agendamento manual / encaixe</button><div class="grid-2" style="margin-bottom:12px"><button class="btn-outline" onclick="setAgendaMode('day')">Agenda do dia</button><button class="btn-ghost" onclick="setAgendaMode('week')">Agenda da semana</button></div><div id="admin-agenda-list"></div>
+                </div>
+
+                <div id="admin-tab-assinatura" style="display:none;">
+                    <div class="card">
+                        <h3>Assinatura — contagem dos 4 cortes</h3>
+                        <p style="color:var(--text-dim);font-size:14px">Substitui o papelzinho assinado: o administrador assina cada corte concluído e a contagem aparece igual no perfil do cliente, que só visualiza e não consegue modificar.</p>
+                        <label>Cliente com conta neste aparelho (opcional)</label>
+                        <select id="ledger-client-select" onchange="ledgerFillFromAccount()"><option value="">Assinar pelo nome e WhatsApp abaixo</option></select>
+                        <label>Nome do cliente assinante</label>
+                        <input type="text" id="ledger-client-name" maxlength="80" autocomplete="off" placeholder="Nome do assinante">
+                        <label>WhatsApp do cliente</label>
+                        <input type="tel" id="ledger-client-phone" maxlength="20" inputmode="tel" autocomplete="off" placeholder="(21) 99999-9999">
+                        <div class="grid-2">
+                            <div><label>Barbeiro que cortou</label><select id="ledger-barber"></select></div>
+                            <div><label>Data do corte</label><input type="date" id="ledger-date"></div>
+                        </div>
+                        <button class="btn-primary" onclick="adminSignPlanCutFromForm()">Assinar corte concluído</button>
+                        <p id="ledger-form-msg" role="alert" style="color:var(--text-dim);font-size:14px;min-height:22px"></p>
+                    </div>
+                    <div class="card">
+                        <h3>Contagem e histórico</h3>
+                        <p style="color:var(--text-dim);font-size:14px">Correção e estorno só pelo administrador, sempre com registro do motivo. O cliente vê a mesma contagem no perfil, sem poder alterar.</p>
+                        <div id="admin-plan-ledger-list"></div>
+                    </div>
                 </div>
 
                 <div id="admin-tab-horarios" style="display:none;"><div class="card">
@@ -1564,13 +1613,322 @@ function cancelSeriesFuture(id,isAdmin){
 const _rescheduleV8=reschedule;
 reschedule=function(id){const b=state.appointments.find(x=>x.id===id);const oldDate=b?.date;_rescheduleV8(id);if(b&&b.date!==oldDate){b.recurrenceException=true;saveData();renderMyBookings();}};
 </script>
+
+    <script>
+    // V13 — contagem da assinatura de 4 cortes: livro de assinaturas (substitui o papelzinho).
+    // Cliente só visualiza no perfil; assinar/corrigir/estornar exige sessão de administrador.
+    const PLAN_LEDGER_KEY='prime_plan_ledger_enc_v13';
+    state.planLedger=[]; state.planLedgerLoaded=false; state.planLedgerMigrated=false;
+    function ledgerPhoneKey(phone){const d=digitsOnly(phone);return d.length>11?d.slice(-11):d;}
+    function ledgerClientKey(clientId,phone){return clientId?('id:'+clientId):('tel:'+ledgerPhoneKey(phone));}
+    function ledgerCycleForDate(dateStr){
+        const plan=state.config.plans[0]||{cutsPerMonth:4,renewalDay:1};
+        const renewal=Math.min(31,Math.max(1,Number(plan.renewalDay)||1));
+        const base=/^\d{4}-\d{2}-\d{2}$/.test(dateStr||'')?new Date(dateStr+'T12:00:00'):new Date();
+        let start=new Date(base.getFullYear(),base.getMonth(),renewal,12);
+        if(base<start)start=new Date(base.getFullYear(),base.getMonth()-1,renewal,12);
+        const end=new Date(start.getFullYear(),start.getMonth()+1,renewal,12);
+        return {plan,start:localIsoDate(start),end:localIsoDate(end),startDate:start,endDate:end};
+    }
+    function ledgerSameClient(e,clientId,phone){
+        return (!!clientId&&e.clientId===clientId)||(!!phone&&ledgerPhoneKey(e.phone)===ledgerPhoneKey(phone));
+    }
+    function ledgerActiveEntries(clientId,phone,cycleStart){
+        return state.planLedger.filter(e=>e.status==='active'&&e.cycleStart===cycleStart&&ledgerSameClient(e,clientId,phone))
+            .sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))||String(a.signedAt).localeCompare(String(b.signedAt)));
+    }
+    function ledgerRenumber(clientId,phone,cycleStart,reason){
+        // Unifica a identidade: corte assinado pelo WhatsApp passa a pertencer à conta quando ela é vinculada.
+        if(clientId)state.planLedger.forEach(e=>{if(ledgerSameClient(e,clientId,phone)){e.clientId=clientId;e.clientKey=ledgerClientKey(clientId,e.phone);}});
+        ledgerActiveEntries(clientId,phone,cycleStart).forEach((e,i)=>{
+            if(e.ordinal!==i+1){e.corrections=e.corrections||[];e.corrections.push({at:new Date().toISOString(),field:'ordinal',from:e.ordinal,to:i+1,reason:reason||'Recontagem após correção/estorno do administrador'});e.ordinal=i+1;}
+        });
+    }
+    function ledgerNormalizeEntry(e){
+        if(!e||typeof e!=='object')return null;
+        const date=/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?e.date:localIsoDate(new Date());
+        const cycle=ledgerCycleForDate(date);
+        return {id:Number(e.id)||Date.now()+Math.floor(Math.random()*1000),clientId:e.clientId||null,
+            clientName:cleanText(e.clientName,80),phone:digitsOnly(e.phone).slice(0,13),
+            clientKey:e.clientKey||ledgerClientKey(e.clientId,e.phone),
+            barberId:Number(e.barberId)||0,barberName:cleanText(e.barberName,60),
+            date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',appointmentId:e.appointmentId||null,
+            cycleStart:e.cycleStart||cycle.start,cycleEnd:e.cycleEnd||cycle.end,
+            ordinal:Math.max(1,parseInt(e.ordinal)||1),status:e.status==='reversed'?'reversed':'active',
+            signedAt:e.signedAt||new Date().toISOString(),signedBy:cleanText(e.signedBy,40)||'administrador',
+            migrated:!!e.migrated,reversedAt:e.reversedAt||'',reverseReason:cleanText(e.reverseReason,240),
+            corrections:Array.isArray(e.corrections)?e.corrections.slice(0,50):[]};
+    }
+    async function loadPlanLedger(){
+        try{
+            const enc=localStorage.getItem(PLAN_LEDGER_KEY);
+            if(enc){const data=await decryptPersonal(enc);
+                if(Array.isArray(data)){state.planLedger=data.map(ledgerNormalizeEntry).filter(Boolean);}
+                else if(data&&Array.isArray(data.entries)){state.planLedger=data.entries.map(ledgerNormalizeEntry).filter(Boolean);state.planLedgerMigrated=!!data.migrated;}
+            }
+        }catch(e){console.warn('Livro de assinaturas não pôde ser lido',e);}
+        state.planLedgerLoaded=true;
+        migrateFinalizedToLedger();
+        renderClientPlanLedger(); renderAdminPlanLedger();
+    }
+    const _saveDataV13=saveData;
+    saveData=async function(){
+        await _saveDataV13();
+        try{localStorage.setItem(PLAN_LEDGER_KEY,await encryptPersonal({entries:state.planLedger,migrated:state.planLedgerMigrated}));}
+        catch(e){console.warn('Não foi possível criptografar o livro de assinaturas',e);}
+    };
+    function ledgerSignInternal(data,opts){
+        opts=opts||{};
+        const cycle=ledgerCycleForDate(data.date);
+        const clientKey=ledgerClientKey(data.clientId,data.phone);
+        if(data.appointmentId&&state.planLedger.some(e=>e.appointmentId===data.appointmentId&&e.status==='active'))
+            return {error:'Este agendamento já tem corte assinado na contagem.'};
+        const active=ledgerActiveEntries(data.clientId,data.phone,cycle.start);
+        const limit=Math.max(1,Number(cycle.plan.cutsPerMonth)||4);
+        if(!opts.allowOverLimit&&active.length>=limit)
+            return {error:'Contagem completa neste ciclo: '+active.length+'/'+limit+' cortes já assinados. Corte excedente não entra na assinatura.'};
+        const barber=state.config.barbers.find(b=>b.id===Number(data.barberId))||{};
+        const entry=ledgerNormalizeEntry({id:Date.now()+Math.floor(Math.random()*1000),clientId:data.clientId||null,
+            clientName:data.clientName,phone:data.phone,clientKey,barberId:Number(data.barberId)||0,
+            barberName:barber.name||data.barberName||'Barbeiro',date:data.date,time:data.time||'',
+            appointmentId:data.appointmentId||null,cycleStart:cycle.start,cycleEnd:cycle.end,
+            ordinal:active.length+1,status:'active',signedAt:new Date().toISOString(),
+            signedBy:opts.migrated?'migração de corte finalizado':'administrador',migrated:!!opts.migrated,corrections:[]});
+        state.planLedger.push(entry);
+        ledgerRenumber(data.clientId,data.phone,cycle.start,'Assinatura de corte concluído pelo administrador');
+        return {entry};
+    }
+    function migrateFinalizedToLedger(){
+        if(!state.planLedgerLoaded||state.planLedgerMigrated)return;
+        const finals=state.appointments.filter(a=>a.status==='finalizado'&&safeClientType(a.clientType)==='assinante')
+            .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+        finals.forEach(a=>ledgerSignInternal({clientId:a.ownerClientId||null,clientName:a.clientName,phone:a.clientPhone,
+            barberId:a.barberId,date:a.date,time:a.time,appointmentId:a.id},{migrated:true,allowOverLimit:true}));
+        state.planLedgerMigrated=true;
+        if(finals.length)saveData();
+    }
+    function ledgerSealSrcs(){
+        const imgs=[...document.querySelectorAll('.plan-seals img')];
+        return imgs.length>=5?imgs.slice(1,5).map(i=>i.src):[];
+    }
+    function ledgerEntryLine(e){
+        const dateFmt=new Date(e.date+'T12:00:00').toLocaleDateString('pt-BR');
+        let line='<strong>'+e.ordinal+'º corte</strong> — '+dateFmt+(e.time?' às '+esc(e.time):'')+' com '+esc(e.barberName||'Barbeiro');
+        if(e.status==='reversed')line+=' <span class="rev">(estornado pelo administrador'+(e.reverseReason?': '+esc(e.reverseReason):'')+')</span>';
+        if(e.corrections&&e.corrections.length)line+='<br><span style="color:var(--text-dim)">Correções registradas: '+e.corrections.map(c=>esc(c.field)+' '+esc(String(c.from))+' → '+esc(String(c.to))+(c.reason?' ('+esc(c.reason)+')':'')).join('; ')+'</span>';
+        return line;
+    }
+    function renderClientPlanLedger(){
+        const box=document.getElementById('account-plan-ledger'); if(!box)return;
+        const client=currentClient(); if(!client){box.innerHTML='';return;}
+        migrateFinalizedToLedger();
+        const phoneEl=document.getElementById('account-phone-display');
+        if(phoneEl)phoneEl.textContent=client.phone; // contagem única: o livro de assinaturas abaixo
+        const cycle=ledgerCycleForDate(localIsoDate(new Date()));
+        const limit=Math.max(1,Number(cycle.plan.cutsPerMonth)||4);
+        const key=ledgerClientKey(client.id,client.phone);
+        const phoneKey=ledgerPhoneKey(client.phone);
+        const mine=state.planLedger.filter(e=>e.clientId===client.id||ledgerPhoneKey(e.phone)===phoneKey);
+        const active=mine.filter(e=>e.status==='active'&&e.cycleStart===cycle.start)
+            .sort((a,b)=>a.ordinal-b.ordinal);
+        const used=Math.min(active.length,limit), remaining=Math.max(0,limit-active.length);
+        const seals=ledgerSealSrcs();
+        const sealHtml=[1,2,3,4].slice(0,limit).map(n=>{
+            const entry=active.find(e=>e.ordinal===n);
+            const cls=entry?'done':(n===used+1?'next':'locked');
+            const label=entry?('Assinado<br>'+new Date(entry.date+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})):(n===used+1?'Próximo':'Depois');
+            const img=seals[n-1]?'<img class="sprite" src="'+seals[n-1]+'" alt="Selo '+n+' de '+limit+'">':'<div class="ledger-seal-num">'+n+'º</div>';
+            return '<div class="ledger-seal '+cls+'">'+img+'<strong>'+n+'º corte</strong><small>'+label+'</small></div>';
+        }).join('');
+        const big=active.length>=limit?('Ciclo completo: '+limit+'º corte assinado')
+            :(active.length?('Último corte assinado: '+active.length+'º • Próximo: '+(active.length+1)+'º')
+            :('Nenhum corte assinado ainda • Próximo: 1º'));
+        const history=mine.slice().sort((a,b)=>String(b.signedAt).localeCompare(String(a.signedAt))).slice(0,12);
+        box.innerHTML='<section class="ledger-card" aria-label="Contagem da sua assinatura">'
+            +'<h3>Minha assinatura — '+esc(cycle.plan.name||'Plano 4 cortes')+'</h3>'
+            +'<div class="ledger-big">'+big+'</div>'
+            +'<div class="ledger-meta">'+used+' de '+limit+' cortes usados neste ciclo • restam '+remaining
+            +'<br>Ciclo de '+cycle.startDate.toLocaleDateString('pt-BR')+' até '+cycle.endDate.toLocaleDateString('pt-BR')+' (renovação)</div>'
+            +'<div class="ledger-seals">'+sealHtml+'</div>'
+            +(history.length?'<ul class="ledger-history">'+history.map(e=>'<li>'+ledgerEntryLine(e)+'</li>').join('')+'</ul>'
+                :'<p class="ledger-meta">Quando o barbeiro concluir seu corte, o administrador assina aqui e o selo acende na hora.</p>')
+            +'<span class="ledger-readonly">Somente leitura — quem assina e corrige é o administrador</span>'
+            +'</section>';
+    }
+    const _renderAccountV13=renderAccount;
+    renderAccount=function(){_renderAccountV13();renderClientPlanLedger();};
+    function ledgerFillFromAccount(){
+        const id=document.getElementById('ledger-client-select').value;
+        const client=state.clients.find(c=>String(c.id)===String(id));
+        if(client){document.getElementById('ledger-client-name').value=client.name;document.getElementById('ledger-client-phone').value=client.phone;}
+    }
+    function renderAdminPlanLedger(){
+        const list=document.getElementById('admin-plan-ledger-list'); if(!list)return;
+        migrateFinalizedToLedger();
+        const sel=document.getElementById('ledger-client-select');
+        if(sel){const keep=sel.value;sel.innerHTML='<option value="">Assinar pelo nome e WhatsApp abaixo</option>'
+            +state.clients.map(c=>'<option value="'+Number(c.id)+'">'+esc(c.name)+' — '+esc(c.phone)+'</option>').join('');sel.value=keep;}
+        const barberSel=document.getElementById('ledger-barber');
+        if(barberSel&&!barberSel.options.length)barberSel.innerHTML=state.config.barbers.map(b=>'<option value="'+Number(b.id)+'">'+esc(b.name)+'</option>').join('');
+        const dateEl=document.getElementById('ledger-date'); if(dateEl&&!dateEl.value)dateEl.value=localIsoDate(new Date());
+        const cycle=ledgerCycleForDate(localIsoDate(new Date()));
+        const limit=Math.max(1,Number(cycle.plan.cutsPerMonth)||4);
+        const entries=state.planLedger.slice().sort((a,b)=>String(b.signedAt).localeCompare(String(a.signedAt)));
+        if(!entries.length){list.innerHTML='<p style="color:var(--text-dim)">Nenhum corte assinado ainda. Assine o primeiro corte concluído no formulário acima ou na agenda.</p>';return;}
+        list.innerHTML=entries.slice(0,60).map(e=>{
+            const activeCount=ledgerActiveEntries(e.clientId,e.phone,e.cycleStart).length;
+            const sameCycle=e.cycleStart===cycle.start;
+            return '<div class="ledger-admin-entry"><strong>'+esc(e.clientName)+'</strong> — '+ledgerEntryLine(e)
+                +'<br><span style="color:var(--text-dim);font-size:13px">Contagem do cliente neste ciclo: '+Math.min(activeCount,limit)+'/'+limit+' usados • restam '+Math.max(0,limit-activeCount)+(sameCycle?'':' • ciclo anterior')+' • '+esc(e.phone)+'</span>'
+                +(e.status==='active'?'<div class="grid-2" style="margin-top:10px"><button class="btn-outline" style="min-height:44px" onclick="adminCorrectPlanEntry('+Number(e.id)+')">Corrigir</button><button class="btn-ghost" style="min-height:44px" onclick="adminReversePlanEntry('+Number(e.id)+')">Estornar</button></div>':'')
+                +'</div>';
+        }).join('');
+    }
+    function adminSignPlanCutFromForm(){
+        const msg=document.getElementById('ledger-form-msg');
+        if(!hasAdminSession()){if(msg)msg.textContent='Sessão de administrador necessária para assinar.';return false;}
+        const accountId=document.getElementById('ledger-client-select').value;
+        const account=state.clients.find(c=>String(c.id)===String(accountId));
+        const valid=validateClient(document.getElementById('ledger-client-name').value,document.getElementById('ledger-client-phone').value);
+        if(valid.error){if(msg)msg.textContent=valid.error;return false;}
+        const linked=account||state.clients.find(c=>ledgerPhoneKey(c.phone)===ledgerPhoneKey(valid.phone));
+        const result=ledgerSignInternal({clientId:linked?linked.id:null,clientName:valid.name,phone:valid.phone,
+            barberId:Number(document.getElementById('ledger-barber').value),date:document.getElementById('ledger-date').value});
+        if(result.error){if(msg)msg.textContent=result.error;return false;}
+        saveData();renderAdminPlanLedger();renderClientPlanLedger();
+        if(msg)msg.textContent='Assinado: '+result.entry.ordinal+'º corte de '+result.entry.clientName+'. A contagem já aparece no perfil do cliente.';
+        return true;
+    }
+    function adminSignAppointment(id){
+        if(!hasAdminSession())return false;
+        const a=state.appointments.find(x=>x.id===id); if(!a)return false;
+        if(safeClientType(a.clientType)!=='assinante'){alert('Este agendamento está como avulso. Para contar na assinatura, o cliente precisa estar como assinante.');return false;}
+        const result=ledgerSignInternal({clientId:a.ownerClientId||null,clientName:a.clientName,phone:a.clientPhone,
+            barberId:a.barberId,date:a.date,time:a.time,appointmentId:a.id});
+        if(result.error){alert(result.error);return false;}
+        a.status='finalizado';saveData();renderAdminAgenda();renderAdminPlanLedger();renderClientPlanLedger();
+        alert('Assinado: '+result.entry.ordinal+'º corte de '+result.entry.clientName+' na contagem da assinatura.');
+        return true;
+    }
+    function adminReversePlanEntry(id,reasonOverride){
+        if(!hasAdminSession())return false;
+        const e=state.planLedger.find(x=>x.id===id&&x.status==='active'); if(!e)return false;
+        const reason=cleanText(reasonOverride!==undefined?reasonOverride:prompt('Motivo do estorno (fica registrado e o cliente vê):',''),240);
+        if(!reason){alert('Estorno cancelado: informe o motivo para ficar registrado.');return false;}
+        e.status='reversed';e.reversedAt=new Date().toISOString();e.reverseReason=reason;
+        ledgerRenumber(e.clientId,e.phone,e.cycleStart,'Recontagem após estorno: '+reason);
+        saveData();renderAdminPlanLedger();renderClientPlanLedger();renderAdminAgenda();
+        return true;
+    }
+    function adminCorrectPlanEntry(id){
+        if(!hasAdminSession())return false;
+        const e=state.planLedger.find(x=>x.id===id&&x.status==='active'); if(!e)return false;
+        const date=prompt('Data correta do corte (AAAA-MM-DD):',e.date); if(!date)return false;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('Data inválida.'),false;
+        const barberText=state.config.barbers.map(b=>b.id+'='+b.name).join(', ');
+        const barberId=Number(prompt('Barbeiro correto ('+barberText+'):',e.barberId)); if(!barberId)return false;
+        const barber=state.config.barbers.find(b=>b.id===barberId); if(!barber)return alert('Barbeiro inválido.'),false;
+        const reason=cleanText(prompt('Motivo da correção (fica registrado):',''),240);
+        if(!reason)return alert('Correção cancelada: informe o motivo.'),false;
+        const oldCycle=e.cycleStart,oldKey=e.clientKey;
+        const newCycle=ledgerCycleForDate(date);
+        if(newCycle.start!==oldCycle){
+            const limit=Math.max(1,Number(newCycle.plan.cutsPerMonth)||4);
+            if(ledgerActiveEntries(e.clientId,e.phone,newCycle.start).length>=limit)return alert('O ciclo da data correta já está completo ('+limit+'/'+limit+').'),false;
+        }
+        e.corrections=e.corrections||[];
+        if(e.date!==date)e.corrections.push({at:new Date().toISOString(),field:'data',from:e.date,to:date,reason});
+        if(e.barberId!==barberId)e.corrections.push({at:new Date().toISOString(),field:'barbeiro',from:e.barberName,to:barber.name,reason});
+        e.date=date;e.barberId=barberId;e.barberName=barber.name;e.cycleStart=newCycle.start;e.cycleEnd=newCycle.end;
+        ledgerRenumber(e.clientId,e.phone,oldCycle,'Recontagem após correção: '+reason);
+        ledgerRenumber(e.clientId,e.phone,newCycle.start,'Recontagem após correção: '+reason);
+        saveData();renderAdminPlanLedger();renderClientPlanLedger();renderAdminAgenda();
+        return true;
+    }
+    const _setAdminTabV13=setAdminTab;
+    setAdminTab=function(tab,el){
+        if(tab==='assinatura'){
+            document.querySelectorAll('#view-admin-panel .pill').forEach(p=>p.classList.remove('active'));
+            if(el)el.classList.add('active');
+            ['agenda','assinatura','horarios','barbeiros','servicos','espera','config'].forEach(t=>{const d=document.getElementById('admin-tab-'+t);if(d)d.style.display=t===tab?'block':'none';});
+            renderAdminPlanLedger();return;
+        }
+        const d=document.getElementById('admin-tab-assinatura'); if(d)d.style.display='none';
+        _setAdminTabV13(tab,el);
+    };
+    const _renderAdminAgendaV13=renderAdminAgenda;
+    renderAdminAgenda=function(){
+        _renderAdminAgendaV13();
+        if(!hasAdminSession())return;
+        migrateFinalizedToLedger();
+        const dash=document.getElementById('admin-dashboard'); if(!dash)return;
+        const date=document.getElementById('admin-filter-date').value||localIsoDate(new Date());
+        const subs=state.appointments.filter(a=>a.date===date&&a.status!=='cancelado'&&safeClientType(a.clientType)==='assinante')
+            .sort((a,b)=>a.time.localeCompare(b.time));
+        if(!subs.length)return;
+        dash.insertAdjacentHTML('beforeend','<div class="card"><strong>Assinatura — assinar corte concluído</strong>'
+            +subs.map(a=>{
+                const entry=state.planLedger.find(e=>e.appointmentId===a.id&&e.status==='active');
+                const cycle=ledgerCycleForDate(a.date);
+                const count=ledgerActiveEntries(a.ownerClientId,a.clientPhone,cycle.start).length;
+                const limit=Math.max(1,Number(cycle.plan.cutsPerMonth)||4);
+                return '<div class="ledger-admin-entry"><strong>'+esc(a.time)+' — '+esc(a.clientName)+'</strong>'
+                    +'<br><span style="color:var(--text-dim);font-size:13px">Contagem atual: '+Math.min(count,limit)+'/'+limit+' cortes assinados neste ciclo</span>'
+                    +(entry?'<br><span style="color:#f0d48a;font-weight:700">'+entry.ordinal+'º corte já assinado</span>'
+                        :'<button class="btn-primary" style="margin-top:10px" onclick="adminSignAppointment('+Number(a.id)+')">Assinar corte concluído ('+(count+1)+'º)</button>')
+                    +'</div>';
+            }).join('')+'</div>');
+    };
+    const _updateStatusV13=updateStatus;
+    updateStatus=function(id,status){
+        if(!hasAdminSession())return;
+        const a=state.appointments.find(x=>x.id===id); if(!a)return;
+        _updateStatusV13(id,status);
+        if(safeClientType(a.clientType)==='assinante'){
+            if(safeStatus(status)==='finalizado'){
+                const r=ledgerSignInternal({clientId:a.ownerClientId||null,clientName:a.clientName,phone:a.clientPhone,barberId:a.barberId,date:a.date,time:a.time,appointmentId:a.id});
+                if(r.error&&!/já tem corte assinado/.test(r.error))alert(r.error);
+            }else{
+                const entry=state.planLedger.find(e=>e.appointmentId===a.id&&e.status==='active');
+                if(entry){entry.status='reversed';entry.reversedAt=new Date().toISOString();
+                    entry.reverseReason='Status do agendamento alterado pelo administrador para '+safeStatus(status);
+                    ledgerRenumber(entry.clientId,entry.phone,entry.cycleStart,entry.reverseReason);}
+            }
+            saveData();renderAdminPlanLedger();renderClientPlanLedger();renderAdminAgenda();
+        }
+    };
+    const _cancelBookingAdminV13=cancelBookingAdmin;
+    cancelBookingAdmin=function(id){
+        if(!hasAdminSession())return;
+        _cancelBookingAdminV13(id);
+        const a=state.appointments.find(x=>x.id===id);
+        if(a&&a.status==='cancelado'){
+            const entry=state.planLedger.find(e=>e.appointmentId===a.id&&e.status==='active');
+            if(entry){entry.status='reversed';entry.reversedAt=new Date().toISOString();
+                entry.reverseReason='Agendamento cancelado pelo administrador';
+                ledgerRenumber(entry.clientId,entry.phone,entry.cycleStart,entry.reverseReason);
+                saveData();renderAdminPlanLedger();renderClientPlanLedger();}
+        }
+    };
+    const _exportDataV13=exportData;
+    exportData=function(){
+        if(!hasAdminSession())return;
+        if(!confirm('Backup completo contém dados pessoais e hashes de contas locais. Continuar?'))return;
+        downloadJson('primeclub_backup_v13.json',{version:13,config:normalizeConfig(state.config),appointments:state.appointments,waitlist:state.waitlist,clients:state.clients,planLedger:state.planLedger,planLedgerMigrated:state.planLedgerMigrated});
+    };
+    const _deleteAllLocalDataV13=deleteAllLocalData;
+    deleteAllLocalData=async function(){localStorage.removeItem(PLAN_LEDGER_KEY);state.planLedger=[];await _deleteAllLocalDataV13();};
+    loadPlanLedger();
+    setTimeout(()=>{migrateFinalizedToLedger();renderClientPlanLedger();renderAdminPlanLedger();},900);
+    setTimeout(()=>{migrateFinalizedToLedger();renderClientPlanLedger();},2500);
+    </script>
     <script>
     let deferredInstallPrompt=null;
     window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;const b=document.getElementById('install-app');if(b)b.style.display='flex';});
     document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('install-app');if(b)b.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;b.style.display='none';});});
     window.addEventListener('appinstalled',()=>{const b=document.getElementById('install-app');if(b)b.style.display='none';});
     const _adminLogo=document.getElementById('primeclub-logo-admin'); if(_adminLogo) _adminLogo.src=document.getElementById('primeclub-logo').src;
-    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=12');}catch(e){console.warn('Service worker indisponível',e);}});}
+    if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('service-worker.js?v=13');}catch(e){console.warn('Service worker indisponível',e);}});}
     </script>
 </body>
 </html>

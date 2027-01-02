@@ -20,3 +20,5 @@ V9 visual: identidade preto/dourado/branco e logo integrado preservados; botões
 V10: brilho constante bem leve somente nos sprites/ícones SVG, ciclo lento de 5,6 s com opacidade e sombra dourada discretas. Botões, textos, ícone do botão principal dourado, navegação ativa e botões desabilitados não piscam. `prefers-reduced-motion` desliga o efeito. Identidade, paleta, logo e fluxo preservados. Gemini revisou os valores do efeito.
 
 V12 limpo: correção visual da v11 — sprites Gemini só como avatar/ícone/selo em alta resolução retina embutidos no HTML, botões/cards/chips/navegação em CSS sólido proporcional ao mobile, sem sprite esticado nem texto sobre imagem. Fluxo preservado.
+
+V13 assinatura: contagem dos 4 cortes substitui o papelzinho assinado. Cliente vê no perfil, somente leitura, último/próximo corte (1º–4º), usados/restantes, selos com data e histórico com barbeiro. Administrador assina corte concluído (aba Assinatura, botão na agenda ou ao finalizar agendamento de assinante), corrige e estorna só com sessão admin e motivo registrado; ambos veem a mesma contagem. Livro criptografado neste aparelho e incluído no backup v13; uso real exige backend/RLS.
