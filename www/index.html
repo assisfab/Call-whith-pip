@@ -3794,6 +3794,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
         }
 
         function restoreCircles() {
+          [els.circleLocal, els.circleRemote].forEach(function (el) {
+            ['left','top','right','bottom','width','height','zIndex','opacity','visibility','display']
+              .forEach(function (k) { el.style[k] = ''; });
+          });
           if (els.circles.classList.contains('in-pip') || els.circles.ownerDocument !== document) {
             els.circles.classList.remove('in-pip');
             els.call.insertBefore(els.circles, els.soundBtn);
@@ -4712,9 +4716,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
             // inline e nunca limpava — duplicação permanente).
             [els.circleRemote, els.circleLocal].forEach(function (el) {
               if (!el) return;
-              el.style.opacity = '';
-              el.style.visibility = '';
+              ['left','top','right','bottom','width','height','zIndex','opacity','visibility','display']
+                .forEach(function (k) { el.style[k] = ''; });
             });
+            playCircleVideos();
           }
           if (state.receivingScreen) {
             els.stageScreen.hidden = false;
@@ -5769,7 +5774,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,#call::-webkit-scrollbar{display
       // o círculo remoto visível ao lado da câmera grande.
       ['circleLocal','circleRemote'].forEach(function(id){
         var el=document.getElementById(id); if(!el) return;
-        el.style.opacity=''; el.style.visibility='';
+        ['left','top','right','bottom','width','height','zIndex','opacity','visibility','display']
+          .forEach(function(k){ el.style[k]=''; });
       });
       return;
     }
@@ -7092,6 +7098,53 @@ window.__mb926={responsive:true,chatIcon:'outline-dots',states:'on-gold-green/of
         if (!efeitosDesativados) { carregarMesh(); }
       }
     }, true);
+
+
+    /* ---------- vigia do cartão local (defeito ao vivo 02/01) ----------
+       Depois de encerrar compartilhamento, inline left/top do arrasto
+       em modo tela + bottom:auto + height:auto colapsava o cartão
+       local numa linha horizontal e a prévia "sumia" nos 2 aparelhos.
+       Aqui: geometria inline limpa fora do modo tela, prévia tocando,
+       faixa restaurada e cartão nunca some sem explicação. */
+    function limparGeometriaCartao(el) {
+      if (!el) return;
+      ['left','top','right','bottom','width','height','zIndex','opacity','visibility','display']
+        .forEach(function (k) { el.style[k] = ''; });
+    }
+    setInterval(function () {
+      try {
+        var call = document.getElementById('call');
+        if (!call || call.hidden) return;
+        var emTela = call.classList.contains('mb-screen-mode');
+        var local = document.getElementById('circleLocal');
+        var remoto = document.getElementById('circleRemote');
+        var video = document.getElementById('localVideo');
+        if (!emTela) {
+          [local, remoto].forEach(function (el) {
+            if (!el) return;
+            var r = el.getBoundingClientRect();
+            if (el.style.left || el.style.top || r.height < 40 || r.width < 40) limparGeometriaCartao(el);
+          });
+        }
+        if (video) {
+          var faixa = video.srcObject && video.srcObject.getVideoTracks
+            ? video.srcObject.getVideoTracks()[0] : null;
+          if (!faixa || faixa.readyState === 'ended') {
+            var reposicao = ativo && streamSaida ? streamSaida
+              : (faixaCrua && faixaCrua.readyState === 'live' ? new MediaStream([faixaCrua]) : null);
+            if (!reposicao) {
+              var preview = document.getElementById('previewVideo');
+              if (preview && preview.srcObject && preview.srcObject.getVideoTracks()[0] &&
+                  preview.srcObject.getVideoTracks()[0].readyState === 'live') reposicao = preview.srcObject;
+            }
+            if (reposicao) { video.srcObject = reposicao; diag({ evento: 'previa-local-restaurada' }); }
+          }
+          if (video.srcObject && video.paused) video.play().catch(function () {});
+          var avatar = document.getElementById('localAvatar');
+          if (avatar && faixa && faixa.enabled && video.videoWidth) avatar.style.display = 'none';
+        }
+      } catch (e) {}
+    }, 1000);
 
     var tentativas = 0;
     var esperaUI = setInterval(function () {
